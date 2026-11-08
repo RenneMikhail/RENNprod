@@ -16,6 +16,24 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(len(self.rows('SELECT * FROM offer')),2)
         with core.connect(self.db) as c:c.execute("UPDATE offer SET deadline='2000-01-01' WHERE status='pending'")
         core.tick(self.db);self.assertFalse(self.rows("SELECT * FROM offer WHERE status='pending'"))
+    def test_archived_specialists_get_no_offers(self):
+        with core.connect(self.db) as c:
+            for r in c.execute('SELECT id,profile FROM specialist').fetchall():
+                prof=json.loads(r['profile']);prof['archived']=True;c.execute('UPDATE specialist SET profile=? WHERE id=?',(json.dumps(prof),r['id']))
+        core.route('simple',self.db)
+        self.assertFalse(self.rows('SELECT * FROM offer'));self.assertEqual(self.rows("SELECT status FROM orders WHERE id='simple'")[0]['status'],'no_candidates')
+    def test_offer_deadline_never_passes_project_start(self):
+        from datetime import datetime,timedelta,timezone
+        soon=(datetime.now(timezone.utc)+timedelta(days=3)).isoformat()
+        d=datetime.fromisoformat(core.offer_deadline(soon));self.assertAlmostEqual((datetime.fromisoformat(soon)-d).total_seconds(),core.OFFER_MARGIN_HOURS*3600,delta=5)
+        self.assertIsNone(core.offer_deadline((datetime.now(timezone.utc)+timedelta(minutes=30)).isoformat()))
+        self.assertIsNone(core.offer_deadline('2020-01-01T00:00:00+00:00'))
+        self.assertTrue(core.offer_deadline('2099-01-01T00:00:00+00:00'))
+    def test_tick_recovers_open_order_left_without_active_offer(self):
+        core.route('simple',self.db)
+        with core.connect(self.db) as c:c.execute("UPDATE offer SET status='withdrawn'");c.execute("UPDATE orders SET status='open' WHERE id='simple'")
+        result=core.tick(self.db)
+        self.assertEqual(result['recovered_orders'],1);self.assertTrue(self.rows("SELECT * FROM offer WHERE status='pending'"))
     def test_busy_interval_edit_cancel(self):
         s=self.rows("SELECT id FROM specialist WHERE name LIKE '%Анна%'")[0]['id'];b=core.block(s,'2026-12-01T10:00','2026-12-01T12:00','Europe/Moscow',self.db)
         core.route('simple',self.db);self.assertNotEqual(self.rows('SELECT * FROM offer')[0]['specialist_id'],s)

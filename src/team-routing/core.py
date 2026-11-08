@@ -112,6 +112,7 @@ def candidates(c,slot):
     o=c.execute('SELECT * FROM orders WHERE id=?',(slot['order_id'],)).fetchone();result=[]
     for s in c.execute('SELECT * FROM specialist WHERE verified=1 ORDER BY id'):
         p=json.loads(s['profile'])
+        if p.get('archived'):continue
         if slot['role'] not in p['roles'] or not set(json.loads(slot['skills']))<=set(p['skills']):continue
         if p['city']!=o['city'] and p['mobility'] not in ['travel','remote']:continue
         if p['mobility']=='remote' and slot['role'] not in ['editor','generative','cg','designer']:continue
@@ -123,8 +124,20 @@ def candidates(c,slot):
 def enqueue(c,oid,sid,event,deadline):
     c.execute('INSERT OR IGNORE INTO notification VALUES(?,?,?,?,?,\'queued\',NULL,?)',(uid(),oid,sid,event,'telegram',deadline))
 OFFER_DAYS=14  # response window for a project offer; expired offers are re-routed by tick()
-def offer_deadline():
-    return (datetime.now(timezone.utc)+timedelta(days=OFFER_DAYS)).isoformat()
+OFFER_MARGIN_HOURS=2  # an offer expires at least this long before the project starts
+
+def _parse_dt(value):
+    try:d=datetime.fromisoformat(str(value).replace('Z','+00:00'))
+    except ValueError:return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+def offer_deadline(start=None):
+    """Now + OFFER_DAYS, but never later than OFFER_MARGIN_HOURS before the project start; None when no time is left."""
+    now_=datetime.now(timezone.utc);limit=now_+timedelta(days=OFFER_DAYS);begin=_parse_dt(start) if start else None
+    if begin:
+        limit=min(limit,begin-timedelta(hours=OFFER_MARGIN_HOURS))
+        if limit<=now_:return None
+    return limit.isoformat()
 
 def deadline_work(hours=4,tz='Europe/Moscow',base=None):
     d=base or datetime.now(timezone.utc);zone=ZoneInfo(tz);minutes=int(hours*60)
@@ -153,7 +166,9 @@ def route(oid,path=None):
             offer_counts={r[0]:r[1] for r in c.execute('SELECT specialist_id,COUNT(*) FROM offer GROUP BY specialist_id')}
             for s in sorted(candidates(c,slot),key=lambda x:offer_counts.get(x['id'],0)):
                 if c.execute('SELECT 1 FROM offer WHERE slot_id=? AND specialist_id=? AND version=?',(slot['id'],s['id'],o['version'])).fetchone():continue
-                p=json.loads(s['profile']);ident=uid();deadline=offer_deadline()
+                deadline=offer_deadline(o['start'])
+                if not deadline:break  # the project starts too soon (or already started): nobody can answer in time
+                p=json.loads(s['profile']);ident=uid()
                 terms={'version':o['version'],'start':o['start'],'end':o['end'],'city':o['city'],'role':slot['role'],'fee':p['rate'],'fee_unit':RATE_UNITS.get(p.get('rate_unit'),'не указано'),'currency':p['currency'],'deliverable':json.loads(o['brief']).get('result','')}
                 c.execute('INSERT INTO offer VALUES(?,?,?,?,?,?,\'pending\')',(ident,slot['id'],s['id'],o['version'],json.dumps(terms),deadline));enqueue(c,oid,s['id'],'offer:'+ident,deadline)
                 offer_counts[s['id']]=offer_counts.get(s['id'],0)+1
@@ -239,10 +254,16 @@ def tick(path=None):
         c.execute('BEGIN IMMEDIATE')
         ids=[r[0] for r in c.execute("SELECT DISTINCT s.order_id FROM offer f JOIN role_slot s ON s.id=f.slot_id WHERE f.status='pending' AND f.deadline<=?",(now(),))]
         retry=[r[0] for r in c.execute("SELECT id FROM orders WHERE status='no_candidates'")]  # a new candidate may have appeared
+        # An open order with an unfilled slot and nobody to answer it (e.g. a re-route failed after archiving) is picked up again.
+        # Only orders that were already offered once: never-routed orders are started by the manager (or auto-assign), not by tick.
+        orphans=[r[0] for r in c.execute("SELECT DISTINCT o.id FROM orders o JOIN role_slot s ON s.order_id=o.id WHERE o.status='open' AND s.status!='filled' "
+            "AND EXISTS (SELECT 1 FROM offer f0 JOIN role_slot s0 ON s0.id=f0.slot_id WHERE s0.order_id=o.id) "
+            "AND NOT EXISTS (SELECT 1 FROM offer f WHERE f.slot_id=s.id AND f.status IN ('pending','responded')) "
+            "AND NOT EXISTS (SELECT 1 FROM assignment a WHERE a.slot_id=s.id)")]
         c.execute("UPDATE offer SET status='expired' WHERE status='pending' AND deadline<=?",(now(),))
         c.execute("UPDATE notification SET status='expired' WHERE status='queued' AND channel='telegram' AND deadline<=?",(now(),));c.commit()
-    for oid in ids+retry:route(oid,path)
-    return {'expired_orders':len(ids),'retried_orders':len(retry)}
+    for oid in dict.fromkeys(ids+retry+orphans):route(oid,path)
+    return {'expired_orders':len(ids),'retried_orders':len(retry),'recovered_orders':len(orphans)}
 
 def workspace_view(oid,sid,path=None):
     with connect(path) as c:

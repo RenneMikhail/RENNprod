@@ -67,6 +67,18 @@ class OwnerAdminTests(unittest.TestCase):
   self.assertEqual(self.request('/api/owner/order/delete',{'order':order},cookie=owner)[0],200)
   self.assertEqual(self.request('/api/owner/order/delete',{'order':order},cookie=owner)[0],400)
 
+ def test_deactivate_frees_telegram_binding_and_role_skills_are_validated(self):
+  import owner_admin,telegram_link
+  with auth.connect() as a:
+   owner={'id':a.execute("SELECT id FROM account WHERE username='owner'").fetchone()[0],'role':'owner','permissions':['*']};mid=a.execute("SELECT id FROM account WHERE username='manager'").fetchone()[0]
+  with core.connect() as c:
+   telegram_link.schema(c);c.execute('INSERT INTO telegram_account VALUES(?,?)',(mid,9100))
+  owner_admin.deactivate_account(owner,mid)
+  with core.connect() as c:self.assertIsNone(c.execute('SELECT 1 FROM telegram_account WHERE telegram_id=9100').fetchone())
+  with core.connect() as c:
+   oid=c.execute('SELECT id FROM orders LIMIT 1').fetchone()[0]
+   with self.assertRaises(ValueError):owner_admin.add_role_slot(c,owner,oid,'camera',['no-such-skill'],1000)
+   self.assertEqual(owner_admin.add_role_slot(c,owner,oid,'camera',['multicam'],1000)['status'],'saved')
  def test_owner_cannot_deactivate_self_or_owner_account(self):
   owner=self.login('owner')
   with auth.connect() as a:

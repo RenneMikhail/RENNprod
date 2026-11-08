@@ -56,7 +56,7 @@ async function load(){
   for(const p of digest.no_role)nr.appendChild(card(p.title,['Начало: '+(p.start||'').slice(0,16),'Роль не добавлена: распределение не начнётся']));
   if(!digest.no_role.length)nr.textContent='Всё в порядке.';
   const rp=$('#repeats');rp.replaceChildren();
-  for(const r of digest.repeats)rp.appendChild(card(r.contact,['Заявок: '+r.count,'Номера: '+r.intake_ids.join(', ')]));
+  for(const r of digest.repeats)rp.appendChild(r.contact?card(r.contact,['Заявок: '+r.count,'Номера: '+r.intake_ids.join(', ')]):card('Контакт скрыт',['Заявок: '+r.count,'Контакты видны при праве contacts:read']));
   if(!digest.repeats.length)rp.textContent='Повторных заявок нет.';
 }
 $('#time').addEventListener('submit',async e=>{e.preventDefault();

@@ -60,6 +60,10 @@ def deactivate_account(actor, account_id, path=None):
             raise ValueError('Владельца нельзя отключить')
         a.execute('UPDATE account SET active=0 WHERE id=?', (account_id,))
         a.execute('DELETE FROM session WHERE user_id=?', (account_id,))
+    # Free the Telegram binding so the person can be invited again later.
+    with core.connect() as c:
+        if c.execute("SELECT 1 FROM sqlite_master WHERE name='telegram_account'").fetchone():
+            c.execute('DELETE FROM telegram_account WHERE account_id=?', (account_id,))
     return {'status': 'deactivated', 'id': account_id}
 
 def payout_groups(terms_list):
@@ -133,7 +137,7 @@ def add_role_slot(c, actor, order_id, role, skills, budget):
     if not actor or actor.get('role') not in ('owner','manager') or not (actor.get('role')=='owner' or 'tasks:approve' in actor.get('permissions',[])):
         raise PermissionError('Нет права добавлять роли')
     if role not in ROLE_CODES:raise ValueError('Неизвестная роль')
-    if not isinstance(skills,list) or not all(isinstance(x,str) for x in skills):raise ValueError('Навыки: список кодов')
+    if not isinstance(skills,list) or len(skills)>len(core.SKILLS) or not all(isinstance(x,str) and x in core.SKILLS for x in skills):raise ValueError('Навыки: список кодов из справочника')
     if isinstance(budget,bool) or not isinstance(budget,(int,float)) or not math.isfinite(budget) or budget<=0 or float(budget)!=int(budget):raise ValueError('Бюджет: целое положительное число')
     if not c.execute('SELECT 1 FROM orders WHERE id=?',(order_id,)).fetchone():raise ValueError('Заказ не найден')
     slot_id=core.uid()
