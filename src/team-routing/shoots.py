@@ -7,10 +7,14 @@ Who sees what:
 - operator: only the shoots they are assigned to, the approved location, the latest published brief,
   the regulation, the Google Drive folder, their own messages and setup checks.
 Telegram notices go through shoot_notice (an outbox); see shoot_delivery.py."""
-import json, re
+import json, os, re, shutil
+from pathlib import Path
 import core, documents, projects
 
 URL_RE = re.compile(r'^https?://[^\s<>"\']{3,480}$')
+MEDIA_RE = re.compile(r'^/shoot-media/[A-Za-z0-9._-]{1,120}$')
+MEDIA = (Path(os.environ['RENN_DATA_DIR']) if os.environ.get('RENN_DATA_DIR') else core.ROOT / 'data') / 'shoot-media'
+IMAGE_EXT = ('.jpg', '.jpeg', '.png', '.webp')
 FIT = ('hi', 'mid', 'lo')
 LOC_STATUS = ('sel', 'cand', 'rej')
 LOC_ASK = ('none', 'sent', 'yes', 'no')
@@ -71,8 +75,11 @@ def schema(c):
     ''')
     if 'film_id' not in {r['name'] for r in c.execute('PRAGMA table_info(shoot)')}:
         c.execute('ALTER TABLE shoot ADD COLUMN film_id TEXT REFERENCES project_film(id)')
-    if 'links' not in {r['name'] for r in c.execute('PRAGMA table_info(shoot_location)')}:
-        c.execute("ALTER TABLE shoot_location ADD COLUMN links TEXT NOT NULL DEFAULT '[]'")
+    loc_cols = {r['name'] for r in c.execute('PRAGMA table_info(shoot_location)')}
+    if 'links' not in loc_cols:c.execute("ALTER TABLE shoot_location ADD COLUMN links TEXT NOT NULL DEFAULT '[]'")
+    if 'pin' not in loc_cols:c.execute("ALTER TABLE shoot_location ADD COLUMN pin TEXT NOT NULL DEFAULT ''")
+    if 'map' not in {r['name'] for r in c.execute('PRAGMA table_info(shoot)')}:
+        c.execute("ALTER TABLE shoot ADD COLUMN map TEXT NOT NULL DEFAULT '{}'")
 
 
 # ---------- small helpers ----------
@@ -210,6 +217,7 @@ def _shoot_values(c, p, partial):
     if 'status' in p:
         if p['status'] not in SHOOT_STATUS:raise ValueError('Неизвестный статус съёмки')
         out['status'] = p['status']
+    if 'map' in p:out['map'] = json.dumps(_map(p.get('map')), ensure_ascii=False)
     if 'film_id' in p:
         film = p.get('film_id') or None
         if film and not c.execute('SELECT 1 FROM project_film WHERE id=?', (film,)).fetchone():raise ValueError('Фильм не найден')
@@ -272,13 +280,29 @@ def remove_speaker(c, actor, shoot_id, speaker_id):
 
 LOC_FIELDS = {'name': 200, 'name_en': 300, 'address': 300, 'contact': 300, 'why': 1200, 'risk': 1200}
 
+def _image(value, field='Фото'):
+    """An https link or a picture stored on this server (/shoot-media/...)."""
+    value = _text(value, field, 480, True)
+    if MEDIA_RE.match(value):return value
+    return _url(value, field, True)
+
+def _map(value):
+    """{img, cr, legend: [[pin, name, note]]}: a site map with numbered pins above the locations."""
+    if not value:return {}
+    if not isinstance(value, dict):raise ValueError('Карта: нужен объект')
+    legend = value.get('legend') or []
+    if not isinstance(legend, list) or len(legend) > 40:raise ValueError('Легенда: до 40 строк')
+    rows = [[_text(r[0], 'Метка', 8, True), _text(r[1], 'Название', 160, True), _text(r[2] if len(r) > 2 else '', 'Описание', 400)]
+            for r in legend if isinstance(r, list) and len(r) >= 2]
+    return {'img': _image(value['img'], 'Карта') if value.get('img') else '', 'cr': _text(value.get('cr'), 'Подпись', 400), 'legend': rows}
+
 def _photos(value):
     photos = value or []
     if not isinstance(photos, list) or len(photos) > 12:raise ValueError('Фото: до 12 ссылок')
     out = []
     for item in photos:
         src, caption = (item[0], item[1] if len(item) > 1 else '') if isinstance(item, list) and item else (item, '')
-        out.append([_url(src, 'Фото', True), _text(caption, 'Подпись', 300)])
+        out.append([_image(src), _text(caption, 'Подпись', 300)])
     return out
 
 def _links(value):
@@ -300,6 +324,7 @@ def save_location(c, actor, shoot_id, p):
     values['fit'] = fit
     values['photos'] = json.dumps(_photos(p.get('photos')), ensure_ascii=False)
     values['links'] = json.dumps(_links(p.get('links')), ensure_ascii=False)
+    values['pin'] = _text(p.get('pin'), 'Метка', 8)
     if p.get('id'):
         old = c.execute('SELECT * FROM shoot_location WHERE id=? AND shoot_id=?', (p['id'], shoot_id)).fetchone()
         if not old:raise ValueError('Локация не найдена')
@@ -457,7 +482,7 @@ def view(c, actor, shoot_id):
     out = {'id': s['id'], 'order_id': s['order_id'], 'project': order['title'] if order else '', 'level': lvl,
            'film': dict(film) if film else None, 'film_id': s['film_id'],
            'city': s['city'], 'date': s['date_text'], 'timezone': s['timezone'], 'institution': s['institution'], 'address': s['address'],
-           'status': s['status'], 'drive_url': s['drive_url'], 'kit': json.loads(s['kit']), 'operator_id': s['operator_id'],
+           'status': s['status'], 'drive_url': s['drive_url'], 'map': json.loads(s['map'] or '{}'), 'kit': json.loads(s['kit']), 'operator_id': s['operator_id'],
            'operator': _operator_name(c, s), 'operator_label': s['operator_label'],
            'speakers': [dict(r) for r in c.execute('SELECT * FROM shoot_speaker WHERE shoot_id=? ORDER BY position', (shoot_id,))],
            'regulation': regulation(c, s['order_id']),
@@ -497,8 +522,25 @@ def operators(c, actor):
 
 # ---------- import from the pre-production board ----------
 
+def board_image(src):
+    """https links stay; 'img/x.jpg' from the board becomes /shoot-media/x.jpg when that file was copied in (import_board.py)."""
+    if not isinstance(src, str):return None
+    if URL_RE.match(src):return src
+    name = src.replace('\\', '/').rsplit('/', 1)[-1]
+    if re.fullmatch(r'[A-Za-z0-9._-]{1,120}', name) and name.lower().endswith(IMAGE_EXT) and (MEDIA / name).is_file():
+        return '/shoot-media/' + name
+    return None
+
+def copy_media(folder):
+    """Copy the board's pictures into the server's media folder; returns how many were copied."""
+    MEDIA.mkdir(parents=True, exist_ok=True);n = 0
+    for f in Path(folder).iterdir():
+        if f.is_file() and not f.is_symlink() and re.fullmatch(r'[A-Za-z0-9._-]{1,120}', f.name) and f.suffix.lower() in IMAGE_EXT and f.stat().st_size <= 15 * 1024 * 1024:
+            shutil.copyfile(f, MEDIA / f.name);n += 1
+    return n
+
 def import_board(c, actor, order_id, board):
-    """Idempotent import of the pre-production board JSON (versions 2–5): films, shoots, speakers, locations.
+    """Idempotent import of the pre-production board JSON (versions 2–11): films, shoots, speakers, locations.
     Re-importing updates shoots and locations by their board ids and replaces speakers; operator, briefs and statuses decided here stay."""
     _need_project(c, actor, order_id, ('owner', 'manager'))
     if not isinstance(board, dict) or not isinstance(board.get('shoots'), list):raise ValueError('Нужен JSON доски препродакшна с полем shoots')
@@ -517,6 +559,9 @@ def import_board(c, actor, order_id, board):
         fields = {'city': item.get('city'), 'date_text': item.get('date'), 'institution': item.get('inst'), 'address': item.get('address'),
                   'operator_label': item.get('operator'), 'kit': item.get('kit') or []}
         if item.get('film') in films:fields['film_id'] = films[item['film']]
+        if isinstance(item.get('map'), dict):
+            m = dict(item['map']);m['img'] = board_image(m.get('img')) or ''
+            fields['map'] = m
         row = c.execute('SELECT id FROM shoot WHERE order_id=? AND ext_id=?', (order_id, ext)).fetchone()
         if row:
             values = _shoot_values(c, fields, partial=True);values['updated_at'] = core.now()
@@ -529,9 +574,9 @@ def import_board(c, actor, order_id, board):
             if isinstance(sp, dict) and sp.get('name'):save_speaker(c, actor, shoot_id, sp)
         for loc in (item.get('locs') or [])[:40]:
             if not isinstance(loc, dict) or not loc.get('name'):continue
-            photos = [[p[0], p[1] if len(p) > 1 else ''] for p in (loc.get('photos') or []) if isinstance(p, list) and p and isinstance(p[0], str) and URL_RE.match(p[0])]
+            photos = [[board_image(p[0]), p[1] if len(p) > 1 else ''] for p in (loc.get('photos') or []) if isinstance(p, list) and p and board_image(p[0])]
             links = [[str(x[0])[:120], x[1]] for x in (loc.get('links') or []) if isinstance(x, list) and len(x) == 2 and isinstance(x[1], str) and URL_RE.match(x[1])]
-            data = {'links': links[:12], 'name': loc.get('name'), 'name_en': loc.get('en'), 'address': loc.get('addr'), 'contact': loc.get('contact'),
+            data = {'links': links[:12], 'pin': str(loc.get('pin') or '')[:8], 'name': loc.get('name'), 'name_en': loc.get('en'), 'address': loc.get('addr'), 'contact': loc.get('contact'),
                     'why': loc.get('why'), 'risk': loc.get('risk'), 'fit': loc.get('fit') if loc.get('fit') in FIT else 'mid', 'photos': photos,
                     'ext_id': _text(loc.get('id'), 'id', 64) or None}
             old = c.execute('SELECT id FROM shoot_location WHERE shoot_id=? AND ext_id=?', (shoot_id, data['ext_id'])).fetchone() if data['ext_id'] else None

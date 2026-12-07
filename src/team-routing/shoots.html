@@ -47,6 +47,7 @@ td:first-child{color:var(--muted);width:38%}
 pre{white-space:pre-wrap;font:inherit;margin:0}
 .drive{display:block;text-align:center;padding:12px;border:1px dashed var(--accent);border-radius:8px;color:var(--accent);text-decoration:none;margin:10px 0}
 details summary{cursor:pointer;color:var(--accent);padding:4px 0}
+.pin{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--accent);color:#17170f;font-weight:700;font-size:13px;padding:0 4px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -80,7 +81,7 @@ check_status:{pending:'ждёт решения',ok:'принято',fix:'поп�
 messages:'Переписка',messages_hidden:'Переписка скрыта: менеджер не открыл её продюсеру.',write:'Сообщение',send:'Отправить',no_messages:'Сообщений пока нет. Ответы в Telegram на уведомления тоже попадают сюда.',
 operator_side:'Оператор',manager_side:'Менеджер',open_drive:'Открыть папку для загрузки материала',no_drive:'Папку для материала менеджер ещё не добавил.',
 level:{owner:'владелец',manager:'менеджер',producer:'продюсер',operator:'оператор'},
-speaker_for:'Спикер',film:'Фильм',where:'Где',when:'Когда',kit_title:'Техника'},
+speaker_for:'Спикер',film:'Фильм',map:'Карта локаций',pin:'Метка на карте',where:'Где',when:'Когда',kit_title:'Техника'},
 en:{
 title:'Shoots',nav_shoots:'Shoots',nav_projects:'Projects',nav_account:'Account',lang:'RU',loading:'Loading…',saved:'Saved',back:'← Back',
 my_shoots:'My shoots',no_shoots:'No shoots assigned yet. When the manager publishes a brief, it appears here and in Telegram.',
@@ -104,12 +105,12 @@ check_status:{pending:'waiting',ok:'approved',fix:'needs a fix'},accept:'Approve
 messages:'Messages',messages_hidden:'Messages are hidden: the manager has not opened them to the producer.',write:'Message',send:'Send',no_messages:'No messages yet. Telegram replies to notices also land here.',
 operator_side:'Operator',manager_side:'Manager',open_drive:'Open the folder to upload footage',no_drive:'The manager has not added a footage folder yet.',
 level:{owner:'owner',manager:'manager',producer:'producer',operator:'operator'},
-speaker_for:'Speaker',film:'Film',where:'Where',when:'When',kit_title:'Kit'}};
+speaker_for:'Speaker',film:'Film',map:'Location map',pin:'Map pin',where:'Where',when:'When',kit_title:'Kit'}};
 let LANG=localStorage.getItem('rp_lang')||'ru';
 const t=k=>k.split('.').reduce((o,x)=>o&&o[x],T[LANG])??k;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?esc(u):'#';
+const safeUrl=u=>/^(https?:\/\/|\/shoot-media\/[A-Za-z0-9._-]+$)/i.test(String(u||''))?esc(u):'#';
 const say=m=>{$('#status').textContent=m||''};
 async function api(path,body){
  const r=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':SESSION},body:JSON.stringify(body??{})});
@@ -202,8 +203,8 @@ async function shootView(id){
  h+=`<h2>${t('speakers')}</h2>`+s.speakers.map(sp=>`<div class="card"><h3>${esc(sp.name)}${sp.pending?pill('wait',t('pending')):''}</h3><div class="muted">${esc(sp.kind)}</div>${sp.role?`<p>${esc(sp.role)}</p>`:''}${sp.film&&!op?`<p><b>${t('speaker_film')}:</b> ${esc(sp.film)}</p>`:''}${sp.fit?`<p><b>${t('speaker_fit')}:</b> ${esc(sp.fit)}</p>`:''}${sp.src&&!op?`<p class="muted">${t('speaker_src')}: ${esc(sp.src)}</p>`:''}${boss?`<button class="act danger" data-rmsp="${esc(sp.id)}">${t('remove')}</button>`:''}</div>`).join('');
  if(boss||prod)h+=`<details class="card"><summary>${t('add_speaker')}</summary><form id="spform"><div class="grid"><label>${t('name')}<input name="name" required></label><label>${t('speaker_kind')}<input name="kind"></label></div><label>${t('speaker_role')}<textarea name="role"></textarea></label><label>${t('speaker_film')}<textarea name="film"></textarea></label><label>${t('speaker_fit')}<input name="fit"></label><label>${t('speaker_src')}<input name="src"></label><button class="primary">${t('save')}</button></form></details>`;
  // Locations.
- h+=`<h2>${t('locations')}</h2>`+s.locations.map(l=>locHtml(l,boss,op)).join('');
- if(boss||prod)h+=`<details class="card"><summary>${t('add_location')}</summary><form id="locform"><div class="grid"><label>${t('name')}<input name="name" required></label><label>${t('name_en')}<input name="name_en"></label><label>${t('address')}<input name="address"></label><label>${t('contact')}<input name="contact"></label><label>${t('fit')}<select name="fit"><option value="hi">${t('fits.hi')}</option><option value="mid" selected>${t('fits.mid')}</option><option value="lo">${t('fits.lo')}</option></select></label></div><label>${t('why')}<textarea name="why"></textarea></label><label>${t('risk')}<textarea name="risk"></textarea></label><label>${t('photos')}<textarea name="photos"></textarea></label><label>${t('loc_links')}<textarea name="links"></textarea></label><button class="primary">${t('save')}</button></form></details>`;
+ h+=`<h2>${t('locations')}</h2>`+mapHtml(s.map,op?s.locations.map(l=>l.pin).filter(Boolean):null)+s.locations.map(l=>locHtml(l,boss,op)).join('');
+ if(boss||prod)h+=`<details class="card"><summary>${t('add_location')}</summary><form id="locform"><div class="grid"><label>${t('name')}<input name="name" required></label><label>${t('name_en')}<input name="name_en"></label><label>${t('address')}<input name="address"></label><label>${t('contact')}<input name="contact"></label><label>${t('pin')}<input name="pin" maxlength="8"></label><label>${t('fit')}<select name="fit"><option value="hi">${t('fits.hi')}</option><option value="mid" selected>${t('fits.mid')}</option><option value="lo">${t('fits.lo')}</option></select></label></div><label>${t('why')}<textarea name="why"></textarea></label><label>${t('risk')}<textarea name="risk"></textarea></label><label>${t('photos')}<textarea name="photos"></textarea></label><label>${t('loc_links')}<textarea name="links"></textarea></label><button class="primary">${t('save')}</button></form></details>`;
  if(!op)h+=`<details class="card"><summary>${t('letter')}</summary><button class="act" id="mkletter">${t('make_letter')}</button><pre id="letter" style="margin-top:10px"></pre><button class="act" id="cpletter" hidden>${t('copy')}</button></details>`;
  // Regulation + setup check.
  h+=regulationHtml(s.regulation,op);
@@ -238,12 +239,17 @@ async function shootView(id){
   $('#briefform').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));act(()=>api('/api/shoots/brief/publish',{id,body:f.body,location_id:f.location_id||null}),t('published'))};
   $('#tpl').onclick=()=>{const f=$('#briefform');const loc=s.locations.find(l=>l.id===f.location_id.value);f.body.value=template(s,loc)}}}
 
+function mapHtml(m,only){
+ if(!m||(!m.img&&!(m.legend||[]).length))return '';
+ const rows=(m.legend||[]).filter(r=>!only||only.includes(r[0]));
+ return `<div class="card">${m.img?`<a href="${safeUrl(m.img)}" target="_blank" rel="noopener"><img src="${safeUrl(m.img)}" alt="${t('map')}" style="width:100%;border-radius:6px;border:1px solid var(--line)"></a>`:''}${m.cr?`<div class="muted">${esc(m.cr)}</div>`:''}
+ ${rows.length?`<table style="margin-top:8px">${rows.map(([n,name,note])=>`<tr><td style="width:auto"><span class="pin">${esc(n)}</span> ${esc(name)}</td><td>${esc(note)}</td></tr>`).join('')}</table>`:''}</div>`}
 function locHtml(l,boss,op){
  const ph=(l.photos||[]).map(([src,cap])=>`<a href="${safeUrl(src)}" target="_blank" rel="noopener"><img src="${safeUrl(src)}" alt="${esc(cap)}" loading="lazy"></a>`).join('');
  const st={sel:'ok',cand:'',rej:'no'}[l.status];
- let h=`<div class="card"><h3>${esc(l.name)}${op?'':pill(st,t('loc_'+l.status))}${pill({hi:'ok',mid:'wait',lo:'no'}[l.fit],t('fit')+': '+t('fits.'+l.fit))}</h3>${l.name_en?`<div class="muted">${esc(l.name_en)}</div>`:''}${l.address?`<div>${esc(l.address)}</div>`:''}
+ let h=`<div class="card"><h3>${l.pin?`<span class="pin">${esc(l.pin)}</span> `:''}${esc(l.name)}${op?'':pill(st,t('loc_'+l.status))}${pill({hi:'ok',mid:'wait',lo:'no'}[l.fit],t('fit')+': '+t('fits.'+l.fit))}</h3>${l.name_en?`<div class="muted">${esc(l.name_en)}</div>`:''}${l.address?`<div>${esc(l.address)}</div>`:''}
   ${ph?`<div class="photos">${ph}</div>`:''}${(l.links||[]).length?`<div>${l.links.map(([cap,u])=>`<a class="link" href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(cap)}</a>`).join(' · ')}</div>`:''}${l.why?`<p><b>${t('why')}:</b> ${esc(l.why)}</p>`:''}${l.risk?`<p><b>${t('risk')}:</b> ${esc(l.risk)}</p>`:''}${l.contact?`<p class="muted">${t('contact')}: ${esc(l.contact)}</p>`:''}`;
- if(!op&&l.ask)h+=`<div class="muted">${t('ask')}: ${t('asks.'+l.ask)}</div>`;
+ if(!op&&!boss&&l.ask)h+=`<div class="muted">${t('ask')}: ${t('asks.'+l.ask)}</div>`;
  if(boss)h+=`<div>${['sel','cand','rej'].map(x=>`<button class="act ${x===l.status?'on':''}" data-locst="${esc(l.id)}:${x}">${t('loc_'+x)}</button>`).join('')}<label style="margin-top:8px">${t('ask')}<select data-locask="${esc(l.id)}">${['none','sent','yes','no'].map(x=>`<option value="${x}" ${x===l.ask?'selected':''}>${t('asks.'+x)}</option>`).join('')}</select></label><button class="act danger" data-rmloc="${esc(l.id)}">${t('remove')}</button></div>`;
  return h+`</div>`}
 

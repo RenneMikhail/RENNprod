@@ -70,6 +70,14 @@ class AccessMixin:
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    body=(core.ROOT/'shoots.html').read_text().replace('__SESSION__',self.session_value()).replace('__ROLE__',p['role']).encode('utf-8')
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
+  if route.startswith('/shoot-media/'):
+   if not p or p['role'] not in ('owner','manager','employee'):return self.send({'error':'Войдите в систему'},401)
+   name=route[len('/shoot-media/'):]
+   if not shoots.MEDIA_RE.match(route) or not name.lower().endswith(shoots.IMAGE_EXT):return self.send({'error':'Not found'},404)
+   f=shoots.MEDIA/name
+   if f.is_symlink() or not f.is_file():return self.send({'error':'Not found'},404)
+   raw=f.read_bytes();typ={'png':'image/png','webp':'image/webp'}.get(name.rsplit('.',1)[-1].lower(),'image/jpeg')
+   self.send_response(200);self.send_header('Content-Type',typ);self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','private, max-age=86400');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(raw);return
   if route=='/api/shoots/photo':
    if not p:return self.send({'error':'Войдите в систему'},401)
    q=parse_qs(urlparse(self.path).query)

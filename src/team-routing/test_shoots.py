@@ -3,11 +3,11 @@ from unittest.mock import patch
 import core, auth, documents, projects, shoots, shoot_delivery, bot, telegram_link
 
 BOARD = {'v': 3, 'films': [{'id': 'short', 'name': 'Короткий контент', 'doc': 'Короткий контент'}], 'shoots': [
-    {'id': 'sf', 'film': 'short', 'date': '14.12', 'city': 'Стэнфорд', 'inst': 'Stanford Medicine', 'address': '401 Quarry Rd', 'operator': 'Оператор SF',
+    {'id': 'sf', 'film': 'short', 'map': {'img': 'img/sf_map.jpg', 'cr': 'Google Maps', 'legend': [['1', 'Psychiatry', '401 Quarry Rd']]}, 'date': '14.12', 'city': 'Стэнфорд', 'inst': 'Stanford Medicine', 'address': '401 Quarry Rd', 'operator': 'Оператор SF',
      'kit': ['Sony FX3', '70-180 f2.8'],
      'speakers': [{'name': 'Anna Lembke, MD', 'kind': 'Врач', 'role': 'Профессор', 'fit': 'кабинет, книги'}],
-     'locs': [{'id': 'l1', 'name': 'Кабинет', 'en': "Dr. Lembke's office", 'fit': 'hi', 'status': 'sel', 'ask': 'none',
-               'photos': [['https://example.org/a.jpg', 'кабинет'], ['javascript:alert(1)', 'bad']],
+     'locs': [{'id': 'l1', 'pin': '1', 'name': 'Кабинет', 'en': "Dr. Lembke's office", 'fit': 'hi', 'status': 'sel', 'ask': 'none',
+               'photos': [['https://example.org/a.jpg', 'кабинет'], ['javascript:alert(1)', 'bad'], ['img/office.jpg', 'локально'], ['img/missing.jpg', 'нет файла']],
                'links': [['карта', 'https://maps.example.org/x'], ['плохая', 'javascript:1']]},
               {'id': 'l2', 'name': 'Библиотека', 'en': 'Lane Library', 'fit': 'mid', 'status': 'rej', 'ask': 'none'}]},
     {'id': 'bos', 'date': '11.12', 'city': 'Бостон', 'inst': '', 'operator': 'Оператор Бостон', 'speakers': [{'name': '?', 'pending': True}], 'locs': []}]}
@@ -52,6 +52,10 @@ class ShootTests(unittest.TestCase):
             return [dict(r) for r in c.execute('SELECT * FROM shoot_notice' + (' WHERE kind=?' if kind else ''), (kind,) if kind else ())]
 
     def test_import_is_idempotent_and_filters_bad_photos(self):
+        media = pathlib.Path(self.tmp.name) / 'media'; src = pathlib.Path(self.tmp.name) / 'img'; src.mkdir()
+        (src / 'office.jpg').write_bytes(b'jpg'); (src / 'sf_map.jpg').write_bytes(b'jpg'); (src / 'evil.sh').write_text('x')
+        self.patches.append(patch.object(shoots, 'MEDIA', media)); self.patches[-1].start()
+        self.assertEqual(shoots.copy_media(src), 2)
         with core.connect() as c:
             r1 = shoots.import_board(c, self.mgr, self.oid, BOARD)
             r2 = shoots.import_board(c, self.mgr, self.oid, BOARD)
@@ -62,7 +66,9 @@ class ShootTests(unittest.TestCase):
         self.assertEqual(len(ov['shoots']), 2)
         self.assertEqual(len(v['speakers']), 1)
         self.assertEqual([l['status'] for l in v['locations']], ['sel', 'rej'])
-        self.assertEqual(v['locations'][0]['photos'], [['https://example.org/a.jpg', 'кабинет']])
+        self.assertEqual(v['locations'][0]['photos'], [['https://example.org/a.jpg', 'кабинет'], ['/shoot-media/office.jpg', 'локально']])
+        self.assertEqual(v['locations'][0]['pin'], '1')
+        self.assertEqual(v['map'], {'img': '/shoot-media/sf_map.jpg', 'cr': 'Google Maps', 'legend': [['1', 'Psychiatry', '401 Quarry Rd']]})
         self.assertEqual(sf['locations'], 1)
         self.assertEqual(v['locations'][0]['links'], [['карта', 'https://maps.example.org/x']])
         self.assertEqual(sf['film'], 'Короткий контент'); self.assertEqual(v['film']['name'], 'Короткий контент'); self.assertEqual(len(ov['films']), 1)
