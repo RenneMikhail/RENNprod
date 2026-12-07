@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RENN Prod · Проекты</title>
+<style>
+:root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{padding:18px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{color:var(--accent)}
+header a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+main{padding:14px 16px 60px;max-width:900px;margin:auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;margin:10px 0}
+.card h3,.card h2{margin:0 0 6px;font-size:16px}
+.muted{color:var(--muted);font-size:13px}
+.ok{color:var(--ok)}
+button.act{min-height:40px;padding:8px 12px;margin:6px 6px 0 0;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px;font:inherit;cursor:pointer}
+button.act.danger{color:var(--danger);border-color:var(--danger)}
+button.primary{min-height:44px;padding:10px 14px;background:var(--accent);color:#17170f;border:0;border-radius:6px;font:inherit;font-weight:700;cursor:pointer;width:100%}
+input,select,textarea{width:100%;min-height:42px;padding:8px;margin:4px 0 10px;background:#101510;color:var(--text);border:1px solid #6e685a;border-radius:4px;font:inherit;box-sizing:border-box}
+textarea{min-height:80px}
+label{display:block;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+#status{min-height:22px;color:var(--accent);margin:8px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+details summary{cursor:pointer;color:var(--accent);padding:6px 0}
+a.link{color:var(--accent);word-break:break-all}
+</style>
+</head>
+<body>
+<header><b>RENN Prod</b> · проекты <a href="/projects">Проекты</a> <a href="/documents">Документы</a> <a href="/manager">Менеджер</a> <a href="/account">Аккаунт</a></header>
+<main>
+<div id="status" role="status"></div>
+<section id="list-view">
+  <details id="new-box">
+    <summary>+ Новый проект</summary>
+    <form id="new-form" class="card" autocomplete="off">
+      <label>Название проекта<input name="title" required maxlength="160"></label>
+      <div class="grid">
+        <label>Тип работ<select name="kind"><option value="shoot">Съёмка</option><option value="edit">Монтаж</option><option value="generate">Генерация / графика</option><option value="event">Мероприятие</option></select></label>
+        <label>Город или страны<input name="city" required maxlength="160" placeholder="Например: Москва, Тбилиси, Мадрид"></label>
+        <label>Начало<input name="start" type="datetime-local" required></label>
+        <label>Конец<input name="end" type="datetime-local" required></label>
+        <label>Часовой пояс дат<select name="timezone"><option>Europe/Moscow</option><option>Europe/Madrid</option><option>Asia/Tbilisi</option><option>Europe/London</option><option>UTC</option></select></label>
+      </div>
+      <label>Описание проекта<textarea name="brief" maxlength="4000" placeholder="О чём проект, что снимаем, кто участвует"></textarea></label>
+      <div class="grid">
+        <label>Ссылка на материалы (необязательно)<input name="link_url" type="url" placeholder="https://docs.google.com/..."></label>
+        <label>Название ссылки<input name="link_title" maxlength="160" placeholder="Например: Документ продюсера"></label>
+      </div>
+      <button class="primary" type="submit">Создать проект</button>
+    </form>
+  </details>
+  <div id="projects"></div>
+</section>
+<section id="detail-view" hidden>
+  <button class="act" id="back" type="button">← К списку проектов</button>
+  <div id="detail"></div>
+</section>
+</main>
+<script>
+const session='__SESSION__';
+const $=s=>document.querySelector(s);
+let currentOrder=null,lookups=null;
+function status(t){$('#status').textContent=t||'';}
+async function call(path,body){
+  const r=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':session},body:JSON.stringify(body??{})});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||('Ошибка '+r.status));
+  return data;
+}
+async function guard(fn){try{status('');await fn();}catch(e){status(e.message);}}
+function el(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}
+  for(const kid of kids)if(kid!=null)e.append(kid);
+  return e;
+}
+function btn(label,fn,danger){return el('button',{type:'button',class:'act'+(danger?' danger':''),onclick:()=>guard(fn),text:label});}
+const fmt=s=>s?s.replace('T',' ').slice(0,16)+' UTC':'';
+const KINDS={shoot:'Съёмка',edit:'Монтаж',generate:'Генерация / графика',event:'Мероприятие'};
+const STATUS={human_review:'нет ролей',open:'идёт набор',awaiting_manager:'ждёт руководителя',no_candidates:'нет кандидатов',staffing:'набор команды',staffed:'команда собрана'};
+
+async function loadList(){
+  const {projects}=await call('/api/projects/list');
+  const box=$('#projects');box.replaceChildren();
+  if(!projects.length)box.append(el('div',{class:'muted',text:'Проектов пока нет. Создайте первый.'}));
+  for(const p of projects){
+    const c=el('div',{class:'card'},
+      el('h3',{text:p.title}),
+      el('div',{class:'muted',text:[KINDS[p.kind]||p.kind,p.city,fmt(p.start)+' — '+fmt(p.end)].join(' · ')}),
+      el('div',{class:'muted',text:'Роли: '+p.filled+' из '+p.slots+' заняты · материалов: '+p.links+' · '+(STATUS[p.status]||p.status)}),
+      btn('Открыть',()=>openProject(p.id)));
+    box.append(c);
+  }
+}
+$('#new-form').addEventListener('submit',e=>{e.preventDefault();guard(async()=>{
+  const f=new FormData(e.target),links=[];
+  if(f.get('link_url'))links.push({title:f.get('link_title'),url:f.get('link_url')});
+  const r=await call('/api/projects/create',{title:f.get('title'),kind:f.get('kind'),city:f.get('city'),start:f.get('start'),end:f.get('end'),timezone:f.get('timezone'),brief:f.get('brief'),links});
+  e.target.reset();$('#new-box').open=false;status('Проект создан.');await openProject(r.order_id);
+});});
+$('#back').addEventListener('click',()=>{currentOrder=null;$('#detail-view').hidden=true;$('#list-view').hidden=false;guard(loadList);});
+
+async function getLookups(){
+  if(lookups)return lookups;
+  const [sp,mg]=await Promise.all([call('/api/projects/specialists'),call('/api/managers/list')]);
+  lookups={specialists:sp.specialists,roles:sp.roles,managers:mg.managers};return lookups;
+}
+function select(options,placeholder){
+  const s=el('select');s.append(el('option',{value:'',text:placeholder}));
+  for(const [v,t] of options)s.append(el('option',{value:v,text:t}));return s;
+}
+async function openProject(id){
+  currentOrder=id;$('#list-view').hidden=true;$('#detail-view').hidden=false;await renderProject();
+}
+async function renderProject(){
+  const [d,lk]=await Promise.all([call('/api/projects/get',{order:currentOrder}),getLookups()]);
+  const canEdit=d.level!=='producer';const root=$('#detail');root.replaceChildren();
+  root.append(el('div',{class:'card'},el('h2',{text:d.title}),
+    el('div',{class:'muted',text:[KINDS[d.kind]||d.kind,d.city,fmt(d.start)+' — '+fmt(d.end)].join(' · ')}),
+    el('div',{class:'muted',text:'Статус: '+(STATUS[d.status]||d.status)+' · ваша роль: '+d.level_label+' · менеджер проекта: '+(d.manager||'—')}),
+    d.note?el('p',{text:d.note}):null));
+
+  // Materials: links
+  const mat=el('div',{class:'card'},el('h3',{text:'Материалы проекта'}));
+  if(!d.links.length)mat.append(el('div',{class:'muted',text:'Ссылок пока нет.'}));
+  for(const l of d.links){
+    const row=el('div',{class:'row'},el('a',{class:'link',href:l.url,target:'_blank',rel:'noopener noreferrer',text:l.title}));
+    if(canEdit)row.append(btn('Убрать',async()=>{await call('/api/projects/link/remove',{order:d.id,id:l.id});await renderProject();},true));
+    mat.append(row);
+  }
+  const lt=el('input',{placeholder:'Название',maxlength:'160'}),lu=el('input',{type:'url',placeholder:'https://docs.google.com/...'});
+  mat.append(el('div',{class:'row'},lt,lu,btn('Добавить ссылку',async()=>{await call('/api/projects/link/add',{order:d.id,title:lt.value,url:lu.value});await renderProject();status('Ссылка добавлена.');})));
+  mat.append(el('div',{class:'muted'},'Файлы (договоры, акты, счета) — ',el('a',{class:'link',href:d.documents_url,text:'раздел «Документы»'})));
+  root.append(mat);
+
+  // Team
+  const team=el('div',{class:'card'},el('h3',{text:'Команда'}));
+  if(!d.slots.length)team.append(el('div',{class:'muted',text:'Роли ещё не добавлены.'}));
+  for(const s of d.slots){
+    const row=el('div',{class:'row'});
+    row.append(el('div',{text:s.label+(s.assigned?' — ':''),}));
+    if(s.assigned){
+      row.lastChild.append(el('b',{class:'ok',text:s.assigned.name}));
+      if(canEdit)row.append(btn('Снять',async()=>{await call('/api/projects/unassign',{order:d.id,slot:s.id});await renderProject();},true));
+    }else if(canEdit){
+      const people=lk.specialists.filter(x=>x.roles.includes(s.role)).map(x=>[x.id,x.name+(x.verified?'':' (не проверен)')]);
+      const pick=select(people,people.length?'Выбрать человека':'Нет подходящих в базе');
+      row.append(pick,btn('Назначить',async()=>{if(!pick.value)throw new Error('Выберите человека');await call('/api/projects/assign',{order:d.id,slot:s.id,specialist:pick.value});await renderProject();status('Человек назначен. Ему придёт уведомление, если привязан Telegram.');}));
+    }else row.append(el('span',{class:'muted',text:'не назначен'}));
+    team.append(row);
+  }
+  if(canEdit){
+    const role=select(Object.entries(lk.roles),'Добавить роль…'),budget=el('input',{type:'number',min:'1',step:'1',placeholder:'Бюджет, ₽'});
+    team.append(el('div',{class:'row'},role,budget,btn('Добавить роль',async()=>{await call('/api/projects/role/add',{order:d.id,role:role.value,budget:Number(budget.value)});await renderProject();})));
+    team.append(el('div',{class:'muted',text:'Назначение напрямую не рассылает предложения. Человек должен быть в базе сотрудников и проверен владельцем.'}));
+  }
+  root.append(team);
+
+  // Producer
+  const prod=el('div',{class:'card'},el('h3',{text:'Продюсер'}));
+  if(!d.producers.length)prod.append(el('div',{class:'muted',text:'Продюсер не назначен.'}));
+  for(const p of d.producers){const row=el('div',{class:'row'},el('div',{text:p.name}));if(canEdit)row.append(btn('Убрать',async()=>{await call('/api/projects/producer/remove',{order:d.id,account:p.id});await renderProject();},true));prod.append(row);}
+  if(canEdit){
+    const pick=select(lk.managers.map(m=>[m.id,m.username]),'Выбрать аккаунт продюсера');
+    prod.append(el('div',{class:'row'},pick,btn('Назначить продюсером',async()=>{if(!pick.value)throw new Error('Выберите аккаунт');await call('/api/projects/producer/add',{order:d.id,account:pick.value});await renderProject();})));
+    prod.append(el('div',{class:'muted',text:'Продюсер видит проект, команду, материалы и документы, но не меняет команду. Аккаунт создаётся владельцем (вкладка «Менеджеры» → приглашение).'}));
+  }
+  root.append(prod);
+}
+guard(loadList);
+</script>
+</body>
+</html>

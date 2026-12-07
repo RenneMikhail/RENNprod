@@ -7,7 +7,7 @@ class DeliveryTests(unittest.TestCase):
    core.init()
    with core.connect() as c:
     ident=intake_delivery.save(c,{'kind':'client','city':'TEST','contact':'PRIVATE'})
-    fields={'id':ident,'title':'TEST','start':'2026-12-01T10:00','end':'2026-12-01T11:00','timezone':'Europe/Moscow'}
+    fields={'id':ident,'title':'TEST','start':'2099-12-01T10:00','end':'2099-12-01T11:00','timezone':'Europe/Moscow'}
     for invalid in ({'timezone':'Invalid/Zone'},{'title':''},{'id':'missing'},{'end':fields['start']}):
      with self.assertRaises(ValueError):intake_delivery.create_project(c,{**fields,**invalid})
     intake_delivery.set_status(c,ident,'archive')

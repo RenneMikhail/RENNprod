@@ -16,6 +16,8 @@ def _allowed(actor):
 def schema_orders(c):
     c.execute('CREATE TABLE IF NOT EXISTS order_manager(order_id TEXT PRIMARY KEY,account_id TEXT NOT NULL,assigned_at TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS order_transfer(id TEXT PRIMARY KEY,order_id TEXT NOT NULL,from_account TEXT,to_account TEXT NOT NULL,at TEXT NOT NULL)')
+    c.execute('CREATE TABLE IF NOT EXISTS project_link(id TEXT PRIMARY KEY,order_id TEXT NOT NULL,title TEXT NOT NULL,url TEXT NOT NULL,added_by TEXT,added_at TEXT NOT NULL)')
+    c.execute('CREATE TABLE IF NOT EXISTS project_member(order_id TEXT NOT NULL,account_id TEXT NOT NULL,kind TEXT NOT NULL,added_at TEXT NOT NULL,PRIMARY KEY(order_id,account_id,kind))')
 
 def assign_order_manager(c, order_id, account_id):
     """The manager who creates a project from a request keeps it; documents follow the project."""
@@ -28,12 +30,16 @@ def _manages(c, actor, order_id):
     schema_orders(c)
     return bool(actor) and bool(c.execute('SELECT 1 FROM order_manager WHERE order_id=? AND account_id=?', (order_id, actor['id'])).fetchone())
 
+def _is_producer(c, actor, order_id):
+    schema_orders(c)
+    return bool(actor) and bool(c.execute("SELECT 1 FROM project_member WHERE order_id=? AND account_id=? AND kind='producer'", (order_id, actor['id'])).fetchone())
+
 def _can_see_doc(c, actor, row):
     if actor and actor.get('role') == 'owner':
         return True
     if row['owner_kind'] != 'order':
         return False
-    return _manages(c, actor, row['owner_id'])
+    return _manages(c, actor, row['owner_id']) or _is_producer(c, actor, row['owner_id'])
 
 def transfer_order(c, actor, order_id, to_account):
     """Owner or the current manager hands a project and its documents to another manager."""

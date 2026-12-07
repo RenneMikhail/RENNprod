@@ -187,13 +187,13 @@ def transact(key,fn,path=None):
         if old:return json.loads(old['result'])
         result=fn(c);c.execute('INSERT INTO command VALUES(?,?)',(key,json.dumps(result)));c.commit();return result
 
-def assign(c,offer):
+def assign(c,offer,lead_ok=False):
     s=c.execute('SELECT * FROM role_slot WHERE id=?',(offer['slot_id'],)).fetchone();o=c.execute('SELECT * FROM orders WHERE id=?',(s['order_id'],)).fetchone()
     if offer['version']!=o['version']:raise ValueError('Условия изменились: нужно новое предложение')
     if c.execute('SELECT 1 FROM assignment WHERE slot_id=?',(s['id'],)).fetchone():raise ValueError('Место уже занято')
     if busy(c,offer['specialist_id'],o['start'],o['end']):raise ValueError('Конфликт занятости')
     if not c.execute('SELECT 1 FROM specialist WHERE id=? AND verified=1',(offer['specialist_id'],)).fetchone():raise ValueError('Нужна проверка квалификации')
-    if len(c.execute('SELECT id FROM role_slot WHERE order_id=?',(o['id'],)).fetchall())>1 and not c.execute("SELECT 1 FROM manager_acceptance WHERE order_id=? AND status='accepted'",(o['id'],)).fetchone():raise ValueError('Руководство ещё не принято')
+    if len(c.execute('SELECT id FROM role_slot WHERE order_id=?',(o['id'],)).fetchall())>1 and not lead_ok and not c.execute("SELECT 1 FROM manager_acceptance WHERE order_id=? AND status='accepted'",(o['id'],)).fetchone():raise ValueError('Руководство ещё не принято')
     c.execute('INSERT INTO assignment VALUES(?,?,?,?,?)',(uid(),s['id'],offer['specialist_id'],offer['id'],now()))
     c.execute("UPDATE offer SET status=CASE WHEN id=? THEN 'assigned' ELSE 'closed' END WHERE slot_id=? AND status IN ('pending','responded')",(offer['id'],s['id']))
     c.execute("UPDATE role_slot SET status='filled' WHERE id=?",(s['id'],))
@@ -206,6 +206,31 @@ def assign(c,offer):
     c.execute('UPDATE orders SET status=? WHERE id=?',('staffing' if remaining else 'staffed',o['id']))
     enqueue(c,o['id'],offer['specialist_id'],'assigned:'+offer['id'],deadline_work())
     return {'status':'assigned'}
+
+def direct_assign(c,slot_id,specialist_id):
+    """The project manager puts a known specialist on a role without sending offers; checks (verified, not archived, role, busy) still apply."""
+    slot=c.execute('SELECT * FROM role_slot WHERE id=?',(slot_id,)).fetchone()
+    if not slot:raise ValueError('Роль не найдена')
+    if slot['status']=='filled':raise ValueError('Место уже занято')
+    sp=c.execute('SELECT * FROM specialist WHERE id=?',(specialist_id,)).fetchone()
+    if not sp:raise ValueError('Сотрудник не найден')
+    p=json.loads(sp['profile'])
+    if p.get('archived'):raise ValueError('Сотрудник в архиве')
+    if slot['role'] not in p['roles']:raise ValueError('У сотрудника нет такой роли в анкете')
+    o=c.execute('SELECT * FROM orders WHERE id=?',(slot['order_id'],)).fetchone()
+    terms={'version':o['version'],'start':o['start'],'end':o['end'],'city':o['city'],'role':slot['role'],'fee':p['rate'],'fee_unit':RATE_UNITS.get(p.get('rate_unit'),'не указано'),'currency':p['currency'],'deliverable':json.loads(o['brief']).get('result',''),'direct':True}
+    c.execute('BEGIN IMMEDIATE')
+    try:
+        c.execute("UPDATE offer SET status='withdrawn' WHERE slot_id=? AND status IN ('pending','responded') AND specialist_id<>?",(slot_id,specialist_id))
+        old=c.execute('SELECT id FROM offer WHERE slot_id=? AND specialist_id=? AND version=?',(slot_id,specialist_id,o['version'])).fetchone()
+        if old:
+            ident=old['id'];c.execute("UPDATE offer SET status='responded',terms=? WHERE id=?",(json.dumps(terms),ident))
+        else:
+            ident=uid();c.execute("INSERT INTO offer VALUES(?,?,?,?,?,?,'responded')",(ident,slot_id,specialist_id,o['version'],json.dumps(terms),now()))
+        result=assign(c,c.execute('SELECT * FROM offer WHERE id=?',(ident,)).fetchone(),lead_ok=True)
+        c.commit();return result
+    except Exception:
+        c.rollback();raise
 
 def respond_in_connection(c,offer_id,sid,decision,version):
     x=c.execute('SELECT * FROM offer WHERE id=? AND specialist_id=?',(offer_id,sid)).fetchone()
@@ -282,6 +307,6 @@ def seed(path=None):
         with connect(path) as c:c.execute('UPDATE specialist SET verified=1 WHERE id=?',(sid,))
     with connect(path) as c:
         for oid,title,kind,roles,auto in [('simple','Интервью · один оператор','shoot',['camera'],1),('crew','Событие · команда','shoot',['camera','camera','editor'],0),('unknown','Нестандартная идея','unknown',['generative'],0)]:
-            brief={'address':'Демо-студия, ул. Примерная, 1','task':'Записать интервью / событие','result':'Исходники + согласованный ролик','deadline':'2026-12-15','responsible':'Владелец; менеджер после принятия','materials':['Тестовый бриф, реальные файлы не загружены']}
-            c.execute('INSERT INTO orders VALUES(?,?,?,?,?,?,?,?,?,1)',(oid,title,kind,'Москва','2026-12-01T07:00:00+00:00','2026-12-01T15:00:00+00:00',json.dumps(brief,ensure_ascii=False),auto,'open'))
+            brief={'address':'Демо-студия, ул. Примерная, 1','task':'Записать интервью / событие','result':'Исходники + согласованный ролик','deadline':'2099-12-15','responsible':'Владелец; менеджер после принятия','materials':['Тестовый бриф, реальные файлы не загружены']}
+            c.execute('INSERT INTO orders VALUES(?,?,?,?,?,?,?,?,?,1)',(oid,title,kind,'Москва','2099-12-01T07:00:00+00:00','2099-12-01T15:00:00+00:00',json.dumps(brief,ensure_ascii=False),auto,'open'))
             for j,r in enumerate(roles):c.execute('INSERT INTO role_slot VALUES(?,?,?,?,?,\'open\')',(oid+'-'+str(j),oid,r,json.dumps(['editing'] if r=='editor' else ['interview'] if r=='camera' else ['generation']),18000))

@@ -45,7 +45,7 @@ class HTTPAccessTests(unittest.TestCase):
   self.assertEqual(json.loads(self.request('/api/questions',cookie=manager)[1]),[])
  def test_project_from_intake(self):
   ident=json.loads(self.request('/api/intake',{'kind':'client','city':'TEST City','idea':'TEST brief','contact':'PRIVATE'})[1])['id']
-  body={'id':ident,'title':'TEST project','start':'2026-12-01T10:00','end':'2026-12-01T12:00','timezone':'Europe/Moscow'}
+  body={'id':ident,'title':'TEST project','start':'2099-12-01T10:00','end':'2099-12-01T12:00','timezone':'Europe/Moscow'}
   self.assertEqual(self.request('/api/intake/project',body)[0],401)
   for name in ('employee',):  # managers hold tasks:approve by design
    self.assertEqual(self.request('/api/intake/project',body,cookie=self.login(name))[0],403)

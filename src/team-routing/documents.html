@@ -19,7 +19,7 @@ button.act{width:auto;min-height:40px;background:transparent;color:var(--accent)
 </style>
 </head>
 <body>
-<header><b>RENN Prod</b> · документы</header>
+<header><b>RENN Prod</b> · документы <a href="/projects" style="color:#ffad29;margin-left:12px">Проекты</a></header>
 <main>
 <p id="status" role="status"></p>
 <form id="upload" class="card">
@@ -92,6 +92,7 @@ $('#transfer').addEventListener('submit',async e=>{e.preventDefault();
   catch(err){status(err.message);}
 });
 call('/api/managers/list',{}).then(({managers})=>{const sel=$('#managers');sel.replaceChildren();for(const m of managers){const o=document.createElement('option');o.value=m.id;o.textContent=m.username;sel.appendChild(o);}}).catch(()=>{});
+{const q=new URLSearchParams(location.search).get('order');if(q){$('#filter').value=q;const f=document.querySelector('input[name=owner_id]');if(f)f.value=q;}}
 loadList().catch(e=>status(e.message));
 </script>
 </body>

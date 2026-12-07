@@ -2,7 +2,7 @@
 import io,json,html,sqlite3,os
 from http.cookies import SimpleCookie
 from urllib.parse import urlparse,parse_qs,urlencode
-import auth,core,intake_delivery,telegram_link,question_delivery,documents
+import auth,core,intake_delivery,telegram_link,question_delivery,documents,projects
 LOGIN='''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RENN Prod · Вход</title><style>body{background:#111315;color:#eee;font:18px/1.5 system-ui;max-width:420px;margin:10vh auto;padding:20px}input,button{box-sizing:border-box;display:block;width:100%;padding:14px;margin:12px 0;font:inherit}button{background:#ffad29;border:0}a{color:#ffad29}</style><h1>Вход в RENN Prod</h1><form><label>Имя пользователя<input name="username" autocomplete="username" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button>Войти</button></form><p role="status" id="status"></p><script>document.querySelector('form').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});const j=await r.json();if(!r.ok)throw Error(j.error);location.assign(j.role==='employee'?'/employee':'/crm/')}catch(e){document.querySelector('#status').textContent=e.message}}</script></html>'''
 SECURE=os.environ.get('RENN_SECURE')=='1'  # set behind an HTTPS reverse proxy
 SCHEME='https' if SECURE else 'http'
@@ -59,6 +59,11 @@ class AccessMixin:
    if not p or p['role'] not in ('owner','manager'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    body=(core.ROOT/'manager.html').read_text().replace('__SESSION__',self.session_value()).encode('utf-8')
+   self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
+  if route=='/projects':
+   if not p or p['role'] not in ('owner','manager'):
+    self.send_response(303);self.send_header('Location','/login');self.end_headers();return
+   body=(core.ROOT/'projects.html').read_text().replace('__SESSION__',self.session_value()).encode('utf-8')
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
   if route=='/documents':
    if not p or p['role'] not in ('owner','manager'):
@@ -141,6 +146,26 @@ class AccessMixin:
     if set(p)!={'current_password','new_password'}:raise ValueError('Invalid password fields')
     auth.change_password(user,p['current_password'],p['new_password'])
     return self.response_cookie({'status':'signed_out','message':'Пароль изменён. Войдите заново.'},'rp_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+   if route.startswith('/api/projects/'):
+    if user['role'] not in ('owner','manager'):return self.send({'error':'Нет доступа'},403)
+    try:
+     p=self.body()
+     with core.connect() as c:
+      if route=='/api/projects/list':result={'projects':projects.listing(c,user)}
+      elif route=='/api/projects/create':result=projects.create(c,user,p)
+      elif route=='/api/projects/get':result=projects.card(c,user,p.get('order'))
+      elif route=='/api/projects/link/add':result=projects.add_link(c,user,p.get('order'),p.get('title'),p.get('url'))
+      elif route=='/api/projects/link/remove':result=projects.remove_link(c,user,p.get('order'),p.get('id'))
+      elif route=='/api/projects/producer/add':result=projects.add_producer(c,user,p.get('order'),p.get('account'))
+      elif route=='/api/projects/producer/remove':result=projects.remove_producer(c,user,p.get('order'),p.get('account'))
+      elif route=='/api/projects/role/add':result=projects.add_role(c,user,p.get('order'),p.get('role'),p.get('budget'))
+      elif route=='/api/projects/assign':result=projects.assign(c,user,p.get('order'),p.get('slot'),p.get('specialist'))
+      elif route=='/api/projects/unassign':result=projects.unassign(c,user,p.get('order'),p.get('slot'))
+      elif route=='/api/projects/specialists':result={'specialists':projects.specialists(c,user),'roles':core.ROLE_LABELS}
+      else:return self.send({'error':'Not found'},404)
+     return self.send(result)
+    except PermissionError as e:return self.send({'error':str(e)},403)
+    except (ValueError,KeyError,TypeError) as e:return self.send({'error':str(e) or 'Запрос отклонён'},400)
    if route.startswith('/api/documents/') or route in ('/api/orders/transfer','/api/managers/list','/api/manager/digest','/api/reminders/time'):
     try:
      p=self.body()

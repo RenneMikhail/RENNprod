@@ -35,9 +35,9 @@ class RoutingTests(unittest.TestCase):
         result=core.tick(self.db)
         self.assertEqual(result['recovered_orders'],1);self.assertTrue(self.rows("SELECT * FROM offer WHERE status='pending'"))
     def test_busy_interval_edit_cancel(self):
-        s=self.rows("SELECT id FROM specialist WHERE name LIKE '%Анна%'")[0]['id'];b=core.block(s,'2026-12-01T10:00','2026-12-01T12:00','Europe/Moscow',self.db)
+        s=self.rows("SELECT id FROM specialist WHERE name LIKE '%Анна%'")[0]['id'];b=core.block(s,'2099-12-01T10:00','2099-12-01T12:00','Europe/Moscow',self.db)
         core.route('simple',self.db);self.assertNotEqual(self.rows('SELECT * FROM offer')[0]['specialist_id'],s)
-        core.update_block(b,s,'2026-12-02T10:00','2026-12-02T12:00','Europe/Moscow',self.db);core.update_block(b,s,path=self.db)
+        core.update_block(b,s,'2099-12-02T10:00','2099-12-02T12:00','Europe/Moscow',self.db);core.update_block(b,s,path=self.db)
         self.assertEqual(self.rows('SELECT active FROM availability')[0]['active'],0)
     def test_busy_details_persist_and_validate(self):
         sid=self.rows('SELECT id FROM specialist')[0]['id']
@@ -89,7 +89,7 @@ class RoutingTests(unittest.TestCase):
         with self.assertRaises(ValueError):core.respond(b['id'],b['specialist_id'],'accept',1,'r'+b['id'],self.db)
         core.select_offer(a['id'],'owner','a',self.db)
         with self.assertRaises(ValueError):core.select_offer(b['id'],'owner','b',self.db)
-        with self.assertRaises(ValueError):core.block(a['specialist_id'],'2026-12-01T11:00','2026-12-01T12:00','Europe/Moscow',self.db)
+        with self.assertRaises(ValueError):core.block(a['specialist_id'],'2099-12-01T11:00','2099-12-01T12:00','Europe/Moscow',self.db)
         core.route('simple',self.db);o=self.rows("SELECT * FROM offer WHERE status='pending' AND slot_id='simple-0'")
         if o:
             with core.connect(self.db) as c:c.execute("UPDATE orders SET version=2 WHERE id='simple'")
@@ -119,7 +119,7 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(reply,send(117,'ДА'))
             row=self.rows('SELECT * FROM specialist WHERE telegram_id=12345')[0]
             self.assertEqual(row['verified'],0);self.assertFalse(json.loads(row['profile'])['contact_verified'])
-            self.assertIn('Занятость сохранена',send(118,'/busy 2026-12-02T10:00|2026-12-02T12:00|Europe/Moscow'))
+            self.assertIn('Занятость сохранена',send(118,'/busy 2099-12-02T10:00|2099-12-02T12:00|Europe/Moscow'))
             block=self.rows('SELECT id FROM availability WHERE specialist_id=?',(row['id'],))[0]['id']
             self.assertIn('отменена',send(119,'/unblock '+block))
     def test_stale_terms_and_unauthorized_reply(self):

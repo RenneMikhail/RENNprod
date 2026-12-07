@@ -15,8 +15,8 @@ class ReminderTests(unittest.TestCase):
         with core.connect() as c:
             reminders.schema(c); telegram_link.schema(c)
             c.execute("INSERT INTO telegram_account VALUES(?,?)", (self.mgr_a, 7001))
-            c.execute("INSERT INTO orders(id,title,kind,city,start,end,brief) VALUES('o1','Проект A','shoot','Москва','2026-12-01T07:00:00+00:00','2026-12-01T15:00:00+00:00','{}')")
-            c.execute("INSERT INTO orders(id,title,kind,city,start,end,brief) VALUES('o2','Проект B','shoot','Москва','2026-12-02T07:00:00+00:00','2026-12-02T15:00:00+00:00','{}')")
+            c.execute("INSERT INTO orders(id,title,kind,city,start,end,brief) VALUES('o1','Проект A','shoot','Москва','2099-12-01T07:00:00+00:00','2099-12-01T15:00:00+00:00','{}')")
+            c.execute("INSERT INTO orders(id,title,kind,city,start,end,brief) VALUES('o2','Проект B','shoot','Москва','2099-12-02T07:00:00+00:00','2099-12-02T15:00:00+00:00','{}')")
             documents.assign_order_manager(c, 'o1', self.mgr_a)
             documents.assign_order_manager(c, 'o2', self.mgr_b)
             for i, contact in enumerate(['@same', '@same', '@other']):

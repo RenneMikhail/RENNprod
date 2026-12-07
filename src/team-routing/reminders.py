@@ -50,17 +50,18 @@ def normalize_contact(value):
     if len(digits) >= 7 and re.fullmatch(r'[\d\s()+.\-]+', v): return digits
     return re.sub(r'\s+', '', v)
 
-def digest(c, actor):
+def digest(c, actor, now=None):
     """What this person must look at: active projects without roles they manage, and repeat requests from the same contact."""
     schema(c)
-    now_iso = core.now()
+    now = now or datetime.now(timezone.utc)
+    now_iso = now.isoformat()
     base = ("SELECT o.id,o.title,o.start FROM orders o {join} WHERE {who} NOT EXISTS (SELECT 1 FROM role_slot r WHERE r.order_id=o.id) "
             "AND o.status NOT IN (%s) AND (o.end IS NULL OR o.end>=?) ORDER BY o.start" % ','.join('?' * len(CLOSED_STATUSES)))
     if actor.get('role') == 'owner':
         scope = c.execute(base.format(join='', who=''), (*CLOSED_STATUSES, now_iso)).fetchall()
     else:
         scope = c.execute(base.format(join='JOIN order_manager m ON m.order_id=o.id', who='m.account_id=? AND'), (actor['id'], *CLOSED_STATUSES, now_iso)).fetchall()
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=REPEAT_WINDOW_DAYS)).isoformat()
+    cutoff = (now - timedelta(days=REPEAT_WINDOW_DAYS)).isoformat()
     groups = {}
     for ident, contact in c.execute("SELECT id, json_extract(payload,'$.contact') FROM intake WHERE kind='client' AND (created_at IS NULL OR created_at>=?)", (cutoff,)):
         key = normalize_contact(contact)
@@ -87,7 +88,7 @@ def due(c, now=None):
         if c.execute('SELECT 1 FROM reminder_log WHERE account_id=? AND day=?', (m['id'], today)).fetchone(): continue
         tg = c.execute('SELECT telegram_id FROM telegram_account WHERE account_id=?', (m['id'],)).fetchone()
         if not tg: continue
-        d = digest(c, dict(m, permissions=json.loads(m['permissions'] or '[]')))
+        d = digest(c, dict(m, permissions=json.loads(m['permissions'] or '[]')), now)
         if not d['no_role'] and not d['repeats']:
             c.execute('INSERT OR IGNORE INTO reminder_log VALUES(?,?)', (m['id'], today)); continue
         out.append({'account_id': m['id'], 'telegram_id': tg[0], 'day': today, 'digest': d})

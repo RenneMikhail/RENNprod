@@ -37,7 +37,7 @@ class RoleCatalogTests(unittest.TestCase):
   self.assertFalse(eligible())
   with core.connect() as c:c.execute('UPDATE specialist SET verified=1 WHERE id=?',(sid,))
   self.assertTrue(eligible());slot['budget']=9999;self.assertFalse(eligible());slot['budget']=12000
-  core.block(sid,'2026-12-01T08:00','2026-12-01T09:00','UTC');self.assertFalse(eligible())
+  core.block(sid,'2099-12-01T08:00','2099-12-01T09:00','UTC');self.assertFalse(eligible())
  def test_new_roles_multiselect_done_duplicate_stale_and_wrong_actor(self):
   with core.connect() as c:
    c.execute('INSERT INTO bot_state VALUES(42,2,?)',(json.dumps({'name':'TEST','city':'Москва'}),));ui=bot.prompt(42,c)
