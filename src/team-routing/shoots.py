@@ -63,10 +63,14 @@ def schema(c):
       comment TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL,decided_at TEXT,decided_by TEXT);
     CREATE TABLE IF NOT EXISTS project_setting(order_id TEXT PRIMARY KEY REFERENCES orders(id),stage TEXT NOT NULL DEFAULT 'preprod',
       producer_sees_chat INTEGER NOT NULL DEFAULT 0,regulation_id TEXT);
+    CREATE TABLE IF NOT EXISTS project_film(id TEXT PRIMARY KEY,order_id TEXT NOT NULL REFERENCES orders(id),ext_id TEXT,name TEXT NOT NULL,doc TEXT NOT NULL DEFAULT '',
+      UNIQUE(order_id,ext_id));
     CREATE TABLE IF NOT EXISTS shoot_notice(id TEXT PRIMARY KEY,shoot_id TEXT NOT NULL,kind TEXT NOT NULL,ref TEXT NOT NULL,chat_id INTEGER NOT NULL,
       payload TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,sent INTEGER NOT NULL DEFAULT 0,tg_message_id INTEGER,created_at TEXT NOT NULL,
       UNIQUE(kind,ref,chat_id));
     ''')
+    if 'film_id' not in {r['name'] for r in c.execute('PRAGMA table_info(shoot)')}:
+        c.execute('ALTER TABLE shoot ADD COLUMN film_id TEXT REFERENCES project_film(id)')
 
 
 # ---------- small helpers ----------
@@ -151,13 +155,15 @@ def project_overview(c, actor, order_id):
     st = _settings(c, order_id)
     rows = c.execute('SELECT * FROM shoot WHERE order_id=? ORDER BY date_text,city', (order_id,)).fetchall()
     return {'order_id': order_id, 'level': lvl, 'stage': st['stage'], 'stages': list(STAGES), 'producer_sees_chat': bool(st['producer_sees_chat']),
-            'regulation': regulation(c, order_id), 'shoots': [_summary(c, r) for r in rows]}
+            'regulation': regulation(c, order_id), 'shoots': [_summary(c, r) for r in rows],
+            'films': [dict(r) for r in c.execute('SELECT id,name,doc FROM project_film WHERE order_id=? ORDER BY name', (order_id,))]}
 
 def _summary(c, r):
     brief = c.execute('SELECT id,version FROM shoot_brief WHERE shoot_id=? ORDER BY version DESC LIMIT 1', (r['id'],)).fetchone()
     acked = bool(brief and r['operator_id'] and c.execute('SELECT 1 FROM shoot_brief_ack WHERE brief_id=? AND specialist_id=?', (brief['id'], r['operator_id'])).fetchone())
     check = c.execute('SELECT status FROM setup_check WHERE shoot_id=? ORDER BY created_at DESC LIMIT 1', (r['id'],)).fetchone()
-    return {'id': r['id'], 'city': r['city'], 'date': r['date_text'], 'institution': r['institution'], 'status': r['status'],
+    film = c.execute('SELECT name FROM project_film WHERE id=?', (r['film_id'],)).fetchone() if r['film_id'] else None
+    return {'id': r['id'], 'film': film['name'] if film else '', 'city': r['city'], 'date': r['date_text'], 'institution': r['institution'], 'status': r['status'],
             'operator': _operator_name(c, r), 'brief_version': brief['version'] if brief else 0, 'brief_acked': acked,
             'setup': check['status'] if check else None,
             'locations': c.execute("SELECT COUNT(*) FROM shoot_location WHERE shoot_id=? AND status!='rej'", (r['id'],)).fetchone()[0]}
@@ -202,6 +208,10 @@ def _shoot_values(c, p, partial):
     if 'status' in p:
         if p['status'] not in SHOOT_STATUS:raise ValueError('Неизвестный статус съёмки')
         out['status'] = p['status']
+    if 'film_id' in p:
+        film = p.get('film_id') or None
+        if film and not c.execute('SELECT 1 FROM project_film WHERE id=?', (film,)).fetchone():raise ValueError('Фильм не найден')
+        out['film_id'] = film
     if 'operator_id' in p:
         op = p.get('operator_id') or None
         if op and not c.execute('SELECT 1 FROM specialist WHERE id=?', (op,)).fetchone():raise ValueError('Оператор не найден')
@@ -430,7 +440,9 @@ def view(c, actor, shoot_id):
     latest = briefs[0] if briefs else None
     acked = bool(latest and s['operator_id'] and c.execute('SELECT 1 FROM shoot_brief_ack WHERE brief_id=? AND specialist_id=?', (latest['id'], s['operator_id'])).fetchone())
     locs = [dict(r, photos=json.loads(r['photos'])) for r in c.execute("SELECT * FROM shoot_location WHERE shoot_id=? ORDER BY CASE status WHEN 'sel' THEN 0 WHEN 'cand' THEN 1 ELSE 2 END,created_at", (shoot_id,))]
+    film = c.execute('SELECT id,name,doc FROM project_film WHERE id=?', (s['film_id'],)).fetchone() if s['film_id'] else None
     out = {'id': s['id'], 'order_id': s['order_id'], 'project': order['title'] if order else '', 'level': lvl,
+           'film': dict(film) if film else None, 'film_id': s['film_id'],
            'city': s['city'], 'date': s['date_text'], 'timezone': s['timezone'], 'institution': s['institution'], 'address': s['address'],
            'status': s['status'], 'drive_url': s['drive_url'], 'kit': json.loads(s['kit']), 'operator_id': s['operator_id'],
            'operator': _operator_name(c, s), 'operator_label': s['operator_label'],
@@ -473,16 +485,25 @@ def operators(c, actor):
 # ---------- import from the pre-production board ----------
 
 def import_board(c, actor, order_id, board):
-    """Idempotent import of the pre-production board JSON (version 2): shoots, speakers, locations.
+    """Idempotent import of the pre-production board JSON (versions 2–3): films, shoots, speakers, locations.
     Re-importing updates shoots and locations by their board ids and replaces speakers; operator, briefs and statuses decided here stay."""
     _need_project(c, actor, order_id, ('owner', 'manager'))
     if not isinstance(board, dict) or not isinstance(board.get('shoots'), list):raise ValueError('Нужен JSON доски препродакшна с полем shoots')
     made = updated = locs = 0
+    films = {}
+    for f in (board.get('films') or [])[:30]:
+        if not isinstance(f, dict) or not f.get('id') or not f.get('name'):continue
+        ext = _text(f['id'], 'id', 64, True);name = _text(f['name'], 'Фильм', 200, True);doc = _text(f.get('doc'), 'Документ', 300)
+        row = c.execute('SELECT id FROM project_film WHERE order_id=? AND ext_id=?', (order_id, ext)).fetchone()
+        if row:c.execute('UPDATE project_film SET name=?,doc=? WHERE id=?', (name, doc, row['id']));films[ext] = row['id']
+        else:
+            films[ext] = core.uid();c.execute('INSERT INTO project_film VALUES(?,?,?,?,?)', (films[ext], order_id, ext, name, doc))
     for item in board['shoots'][:50]:
         if not isinstance(item, dict):continue
         ext = _text(item.get('id'), 'id', 64, True)
         fields = {'city': item.get('city'), 'date_text': item.get('date'), 'institution': item.get('inst'), 'address': item.get('address'),
                   'operator_label': item.get('operator'), 'kit': item.get('kit') or []}
+        if item.get('film') in films:fields['film_id'] = films[item['film']]
         row = c.execute('SELECT id FROM shoot WHERE order_id=? AND ext_id=?', (order_id, ext)).fetchone()
         if row:
             values = _shoot_values(c, fields, partial=True);values['updated_at'] = core.now()

@@ -80,7 +80,7 @@ check_status:{pending:'ждёт решения',ok:'принято',fix:'поп�
 messages:'Переписка',messages_hidden:'Переписка скрыта: менеджер не открыл её продюсеру.',write:'Сообщение',send:'Отправить',no_messages:'Сообщений пока нет. Ответы в Telegram на уведомления тоже попадают сюда.',
 operator_side:'Оператор',manager_side:'Менеджер',open_drive:'Открыть папку для загрузки материала',no_drive:'Папку для материала менеджер ещё не добавил.',
 level:{owner:'владелец',manager:'менеджер',producer:'продюсер',operator:'оператор'},
-speaker_for:'Спикер',where:'Где',when:'Когда',kit_title:'Техника'},
+speaker_for:'Спикер',film:'Фильм',where:'Где',when:'Когда',kit_title:'Техника'},
 en:{
 title:'Shoots',nav_shoots:'Shoots',nav_projects:'Projects',nav_account:'Account',lang:'RU',loading:'Loading…',saved:'Saved',back:'← Back',
 my_shoots:'My shoots',no_shoots:'No shoots assigned yet. When the manager publishes a brief, it appears here and in Telegram.',
@@ -104,7 +104,7 @@ check_status:{pending:'waiting',ok:'approved',fix:'needs a fix'},accept:'Approve
 messages:'Messages',messages_hidden:'Messages are hidden: the manager has not opened them to the producer.',write:'Message',send:'Send',no_messages:'No messages yet. Telegram replies to notices also land here.',
 operator_side:'Operator',manager_side:'Manager',open_drive:'Open the folder to upload footage',no_drive:'The manager has not added a footage folder yet.',
 level:{owner:'owner',manager:'manager',producer:'producer',operator:'operator'},
-speaker_for:'Speaker',where:'Where',when:'When',kit_title:'Kit'}};
+speaker_for:'Speaker',film:'Film',where:'Where',when:'When',kit_title:'Kit'}};
 let LANG=localStorage.getItem('rp_lang')||'ru';
 const t=k=>k.split('.').reduce((o,x)=>o&&o[x],T[LANG])??k;
 const $=s=>document.querySelector(s);
@@ -140,7 +140,7 @@ async function mine(){
  $('#view').innerHTML=`<h1>${t('my_shoots')}</h1>`+(shoots.length?`<div class="list">${shoots.map(card).join('')}</div>`:`<p class="muted">${t('no_shoots')}</p>`);
  bindCards()}
 function card(s){return `<div class="card" data-id="${esc(s.id)}" tabindex="0" role="link"><h3>${esc(s.city)}, ${esc(s.date)}${statusPill(s.status)}</h3>
- <div class="muted">${esc(s.project||s.institution||'')} · ${t('operator')}: ${esc(s.operator||'—')} · ${t('brief')}: ${s.brief_version?('v'+s.brief_version+' '+(s.brief_acked?'✓':'…')):'—'}${s.setup?' · '+t('setup')+': '+esc(t('check_status.'+s.setup)):''}</div></div>`}
+ <div class="muted">${s.film?esc(s.film)+' · ':''}${esc(s.project||s.institution||'')} · ${t('operator')}: ${esc(s.operator||'—')} · ${t('brief')}: ${s.brief_version?('v'+s.brief_version+' '+(s.brief_acked?'✓':'…')):'—'}${s.setup?' · '+t('setup')+': '+esc(t('check_status.'+s.setup)):''}</div></div>`}
 function bindCards(){document.querySelectorAll('.list>.card').forEach(e=>{const open=()=>go('id='+encodeURIComponent(e.dataset.id));e.onclick=open;e.onkeydown=ev=>{if(ev.key==='Enter')open()}})}
 
 async function projectView(order){
@@ -173,13 +173,15 @@ async function shootView(id){
  const s=await api('/api/shoots/get',{id});const lv=s.level,boss=lv==='owner'||lv==='manager',op=lv==='operator',prod=lv==='producer';
  let ops=[];if(boss){try{ops=(await api('/api/shoots/operators')).operators}catch(e){}}
  const back=op?'':'order='+encodeURIComponent(s.order_id);
- let h=`<p><a class="link" href="#" id="back">${t('back')}</a></p><h1>${esc(s.city)}, ${esc(s.date)}${statusPill(s.status)}</h1><div class="muted">${esc(s.project)} · ${t('level.'+lv)}</div>`;
+ let h=`<p><a class="link" href="#" id="back">${t('back')}</a></p><h1>${esc(s.city)}, ${esc(s.date)}${statusPill(s.status)}</h1><div class="muted">${s.film?t('film')+': '+esc(s.film.name)+' · ':''}${esc(s.project)} · ${t('level.'+lv)}</div>`;
+ let films=[];if(boss){try{films=(await api('/api/shoots/project',{order:s.order_id})).films}catch(e){}}
  // Main facts, editable for the manager.
  if(boss){h+=`<form class="card" id="info"><div class="grid">
   <label>${t('city')}<input name="city" value="${esc(s.city)}" required></label><label>${t('date')}<input name="date_text" value="${esc(s.date)}"></label>
   <label>${t('inst')}<input name="institution" value="${esc(s.institution)}"></label><label>${t('address')}<input name="address" value="${esc(s.address)}"></label>
   <label>${t('operator')}<select name="operator_id"><option value="">${t('none')}</option>${ops.map(o=>`<option value="${esc(o.id)}" ${o.id===s.operator_id?'selected':''}>${esc(o.name)}${o.city?' · '+esc(o.city):''}</option>`).join('')}</select></label>
   <label>${t('operator_label')}<input name="operator_label" value="${esc(s.operator_label)}"></label>
+  <label>${t('film')}<select name="film_id"><option value="">${t('none')}</option>${films.map(f=>`<option value="${esc(f.id)}" ${f.id===s.film_id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
   <label>${t('tz')}<input name="timezone" value="${esc(s.timezone)}"></label>
   <label>${t('status')}<select name="status">${Object.keys(T[LANG].statuses).map(k=>`<option value="${k}" ${k===s.status?'selected':''}>${t('statuses.'+k)}</option>`).join('')}</select></label></div>
   <label>${t('drive')}<input name="drive_url" value="${esc(s.drive_url)}" placeholder="https://drive.google.com/drive/folders/..."></label>

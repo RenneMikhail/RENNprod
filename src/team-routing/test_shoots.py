@@ -2,8 +2,8 @@ import unittest, tempfile, pathlib, json
 from unittest.mock import patch
 import core, auth, documents, projects, shoots, shoot_delivery, bot, telegram_link
 
-BOARD = {'v': 2, 'shoots': [
-    {'id': 'sf', 'date': '14.12', 'city': 'Стэнфорд', 'inst': 'Stanford Medicine', 'address': '401 Quarry Rd', 'operator': 'Оператор SF',
+BOARD = {'v': 3, 'films': [{'id': 'short', 'name': 'Короткий контент', 'doc': 'Короткий контент'}], 'shoots': [
+    {'id': 'sf', 'film': 'short', 'date': '14.12', 'city': 'Стэнфорд', 'inst': 'Stanford Medicine', 'address': '401 Quarry Rd', 'operator': 'Оператор SF',
      'kit': ['Sony FX3', '70-180 f2.8'],
      'speakers': [{'name': 'Anna Lembke, MD', 'kind': 'Врач', 'role': 'Профессор', 'fit': 'кабинет, книги'}],
      'locs': [{'id': 'l1', 'name': 'Кабинет', 'en': "Dr. Lembke's office", 'fit': 'hi', 'status': 'sel', 'ask': 'none',
@@ -63,6 +63,7 @@ class ShootTests(unittest.TestCase):
         self.assertEqual([l['status'] for l in v['locations']], ['sel', 'rej'])
         self.assertEqual(v['locations'][0]['photos'], [['https://example.org/a.jpg', 'кабинет']])
         self.assertEqual(sf['locations'], 1)
+        self.assertEqual(sf['film'], 'Короткий контент'); self.assertEqual(v['film']['name'], 'Короткий контент'); self.assertEqual(len(ov['films']), 1)
 
     def test_operator_sees_only_own_shoot_and_chosen_location(self):
         sid = self.shoot(self.op1)
