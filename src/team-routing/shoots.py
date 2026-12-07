@@ -71,6 +71,8 @@ def schema(c):
     ''')
     if 'film_id' not in {r['name'] for r in c.execute('PRAGMA table_info(shoot)')}:
         c.execute('ALTER TABLE shoot ADD COLUMN film_id TEXT REFERENCES project_film(id)')
+    if 'links' not in {r['name'] for r in c.execute('PRAGMA table_info(shoot_location)')}:
+        c.execute("ALTER TABLE shoot_location ADD COLUMN links TEXT NOT NULL DEFAULT '[]'")
 
 
 # ---------- small helpers ----------
@@ -279,6 +281,16 @@ def _photos(value):
         out.append([_url(src, 'Фото', True), _text(caption, 'Подпись', 300)])
     return out
 
+def _links(value):
+    """[[caption, url], ...]: map, virtual tour, video."""
+    links = value or []
+    if not isinstance(links, list) or len(links) > 12:raise ValueError('Ссылки: до 12')
+    out = []
+    for item in links:
+        if not isinstance(item, list) or len(item) != 2:raise ValueError('Ссылка: пара [подпись, url]')
+        out.append([_text(item[0], 'Подпись', 120) or 'ссылка', _url(item[1], 'Ссылка', True)])
+    return out
+
 def save_location(c, actor, shoot_id, p):
     """Manager and producer propose rooms; only the manager changes status (sel/cand/rej) and the institute's answer."""
     lvl = _need(c, actor, shoot_id, ('owner', 'manager', 'producer'))
@@ -287,6 +299,7 @@ def save_location(c, actor, shoot_id, p):
     if fit not in FIT:raise ValueError('Оценка локации: hi, mid или lo')
     values['fit'] = fit
     values['photos'] = json.dumps(_photos(p.get('photos')), ensure_ascii=False)
+    values['links'] = json.dumps(_links(p.get('links')), ensure_ascii=False)
     if p.get('id'):
         old = c.execute('SELECT * FROM shoot_location WHERE id=? AND shoot_id=?', (p['id'], shoot_id)).fetchone()
         if not old:raise ValueError('Локация не найдена')
@@ -439,7 +452,7 @@ def view(c, actor, shoot_id):
     briefs = c.execute('SELECT * FROM shoot_brief WHERE shoot_id=? ORDER BY version DESC', (shoot_id,)).fetchall()
     latest = briefs[0] if briefs else None
     acked = bool(latest and s['operator_id'] and c.execute('SELECT 1 FROM shoot_brief_ack WHERE brief_id=? AND specialist_id=?', (latest['id'], s['operator_id'])).fetchone())
-    locs = [dict(r, photos=json.loads(r['photos'])) for r in c.execute("SELECT * FROM shoot_location WHERE shoot_id=? ORDER BY CASE status WHEN 'sel' THEN 0 WHEN 'cand' THEN 1 ELSE 2 END,created_at", (shoot_id,))]
+    locs = [dict(r, photos=json.loads(r['photos']), links=json.loads(r['links'])) for r in c.execute("SELECT * FROM shoot_location WHERE shoot_id=? ORDER BY CASE status WHEN 'sel' THEN 0 WHEN 'cand' THEN 1 ELSE 2 END,created_at", (shoot_id,))]
     film = c.execute('SELECT id,name,doc FROM project_film WHERE id=?', (s['film_id'],)).fetchone() if s['film_id'] else None
     out = {'id': s['id'], 'order_id': s['order_id'], 'project': order['title'] if order else '', 'level': lvl,
            'film': dict(film) if film else None, 'film_id': s['film_id'],
@@ -485,7 +498,7 @@ def operators(c, actor):
 # ---------- import from the pre-production board ----------
 
 def import_board(c, actor, order_id, board):
-    """Idempotent import of the pre-production board JSON (versions 2–3): films, shoots, speakers, locations.
+    """Idempotent import of the pre-production board JSON (versions 2–5): films, shoots, speakers, locations.
     Re-importing updates shoots and locations by their board ids and replaces speakers; operator, briefs and statuses decided here stay."""
     _need_project(c, actor, order_id, ('owner', 'manager'))
     if not isinstance(board, dict) or not isinstance(board.get('shoots'), list):raise ValueError('Нужен JSON доски препродакшна с полем shoots')
@@ -517,7 +530,8 @@ def import_board(c, actor, order_id, board):
         for loc in (item.get('locs') or [])[:40]:
             if not isinstance(loc, dict) or not loc.get('name'):continue
             photos = [[p[0], p[1] if len(p) > 1 else ''] for p in (loc.get('photos') or []) if isinstance(p, list) and p and isinstance(p[0], str) and URL_RE.match(p[0])]
-            data = {'name': loc.get('name'), 'name_en': loc.get('en'), 'address': loc.get('addr'), 'contact': loc.get('contact'),
+            links = [[str(x[0])[:120], x[1]] for x in (loc.get('links') or []) if isinstance(x, list) and len(x) == 2 and isinstance(x[1], str) and URL_RE.match(x[1])]
+            data = {'links': links[:12], 'name': loc.get('name'), 'name_en': loc.get('en'), 'address': loc.get('addr'), 'contact': loc.get('contact'),
                     'why': loc.get('why'), 'risk': loc.get('risk'), 'fit': loc.get('fit') if loc.get('fit') in FIT else 'mid', 'photos': photos,
                     'ext_id': _text(loc.get('id'), 'id', 64) or None}
             old = c.execute('SELECT id FROM shoot_location WHERE shoot_id=? AND ext_id=?', (shoot_id, data['ext_id'])).fetchone() if data['ext_id'] else None

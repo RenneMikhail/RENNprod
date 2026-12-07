@@ -7,7 +7,8 @@ BOARD = {'v': 3, 'films': [{'id': 'short', 'name': 'Короткий конте�
      'kit': ['Sony FX3', '70-180 f2.8'],
      'speakers': [{'name': 'Anna Lembke, MD', 'kind': 'Врач', 'role': 'Профессор', 'fit': 'кабинет, книги'}],
      'locs': [{'id': 'l1', 'name': 'Кабинет', 'en': "Dr. Lembke's office", 'fit': 'hi', 'status': 'sel', 'ask': 'none',
-               'photos': [['https://example.org/a.jpg', 'кабинет'], ['javascript:alert(1)', 'bad']]},
+               'photos': [['https://example.org/a.jpg', 'кабинет'], ['javascript:alert(1)', 'bad']],
+               'links': [['карта', 'https://maps.example.org/x'], ['плохая', 'javascript:1']]},
               {'id': 'l2', 'name': 'Библиотека', 'en': 'Lane Library', 'fit': 'mid', 'status': 'rej', 'ask': 'none'}]},
     {'id': 'bos', 'date': '11.12', 'city': 'Бостон', 'inst': '', 'operator': 'Оператор Бостон', 'speakers': [{'name': '?', 'pending': True}], 'locs': []}]}
 
@@ -63,6 +64,7 @@ class ShootTests(unittest.TestCase):
         self.assertEqual([l['status'] for l in v['locations']], ['sel', 'rej'])
         self.assertEqual(v['locations'][0]['photos'], [['https://example.org/a.jpg', 'кабинет']])
         self.assertEqual(sf['locations'], 1)
+        self.assertEqual(v['locations'][0]['links'], [['карта', 'https://maps.example.org/x']])
         self.assertEqual(sf['film'], 'Короткий контент'); self.assertEqual(v['film']['name'], 'Короткий контент'); self.assertEqual(len(ov['films']), 1)
 
     def test_operator_sees_only_own_shoot_and_chosen_location(self):
