@@ -2,7 +2,7 @@
 import io,json,html,sqlite3,os
 from http.cookies import SimpleCookie
 from urllib.parse import urlparse,parse_qs,urlencode
-import auth,core,intake_delivery,telegram_link,question_delivery,documents,projects
+import auth,core,intake_delivery,telegram_link,question_delivery,documents,projects,shoots
 LOGIN='''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RENN Prod · Вход</title><style>body{background:#111315;color:#eee;font:18px/1.5 system-ui;max-width:420px;margin:10vh auto;padding:20px}input,button{box-sizing:border-box;display:block;width:100%;padding:14px;margin:12px 0;font:inherit}button{background:#ffad29;border:0}a{color:#ffad29}</style><h1>Вход в RENN Prod</h1><form><label>Имя пользователя<input name="username" autocomplete="username" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button>Войти</button></form><p role="status" id="status"></p><script>document.querySelector('form').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});const j=await r.json();if(!r.ok)throw Error(j.error);location.assign(j.role==='employee'?'/employee':'/crm/')}catch(e){document.querySelector('#status').textContent=e.message}}</script></html>'''
 SECURE=os.environ.get('RENN_SECURE')=='1'  # set behind an HTTPS reverse proxy
 SCHEME='https' if SECURE else 'http'
@@ -65,6 +65,26 @@ class AccessMixin:
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    body=(core.ROOT/'projects.html').read_text().replace('__SESSION__',self.session_value()).encode('utf-8')
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
+  if route=='/shoots':
+   if not p or p['role'] not in ('owner','manager','employee'):
+    self.send_response(303);self.send_header('Location','/login');self.end_headers();return
+   body=(core.ROOT/'shoots.html').read_text().replace('__SESSION__',self.session_value()).replace('__ROLE__',p['role']).encode('utf-8')
+   self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
+  if route=='/api/shoots/photo':
+   if not p:return self.send({'error':'Войдите в систему'},401)
+   q=parse_qs(urlparse(self.path).query)
+   try:
+    with core.connect() as c:
+     shoots.schema(c)
+     row=c.execute('SELECT shoot_id,photos FROM setup_check WHERE id=?',(q.get('check',[''])[0],)).fetchone()
+     if not row or shoots.level(c,p,row['shoot_id']) is None:return self.send({'error':'Нет доступа'},403)
+     kind,value=json.loads(row['photos'])[int(q.get('n',['0'])[0])]
+    if kind!='tg':return self.send({'error':'Not found'},404)
+    import shoot_delivery
+    raw=shoot_delivery.telegram_file(value)
+   except (ValueError,IndexError,KeyError):return self.send({'error':'Not found'},404)
+   except RuntimeError:return self.send({'error':'Telegram недоступен'},502)
+   self.send_response(200);self.send_header('Content-Type','image/jpeg');self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','private, max-age=3600');self.end_headers();self.wfile.write(raw);return
   if route=='/documents':
    if not p or p['role'] not in ('owner','manager'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
@@ -146,6 +166,40 @@ class AccessMixin:
     if set(p)!={'current_password','new_password'}:raise ValueError('Invalid password fields')
     auth.change_password(user,p['current_password'],p['new_password'])
     return self.response_cookie({'status':'signed_out','message':'Пароль изменён. Войдите заново.'},'rp_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+   if route.startswith('/api/shoots/'):
+    if user['role'] not in ('owner','manager','employee'):return self.send({'error':'Нет доступа'},403)
+    try:
+     p=self.body()
+     with core.connect() as c:
+      shoots.schema(c);g=p.get
+      handlers={
+       '/api/shoots/mine':lambda:{'shoots':shoots.my_shoots(c,user)},
+       '/api/shoots/project':lambda:shoots.project_overview(c,user,g('order')),
+       '/api/shoots/get':lambda:shoots.view(c,user,g('id')),
+       '/api/shoots/create':lambda:shoots.create_shoot(c,user,g('order'),g('shoot') or {}),
+       '/api/shoots/update':lambda:shoots.update_shoot(c,user,g('id'),g('shoot') or {}),
+       '/api/shoots/delete':lambda:shoots.delete_shoot(c,user,g('id')),
+       '/api/shoots/operators':lambda:{'operators':shoots.operators(c,user)},
+       '/api/shoots/speaker/save':lambda:shoots.save_speaker(c,user,g('id'),g('speaker') or {}),
+       '/api/shoots/speaker/remove':lambda:shoots.remove_speaker(c,user,g('id'),g('speaker_id')),
+       '/api/shoots/location/save':lambda:shoots.save_location(c,user,g('id'),g('location') or {}),
+       '/api/shoots/location/status':lambda:shoots.set_location_status(c,user,g('id'),g('location_id'),g('status'),g('ask')),
+       '/api/shoots/location/remove':lambda:shoots.remove_location(c,user,g('id'),g('location_id')),
+       '/api/shoots/letter':lambda:shoots.request_letter(c,user,g('id')),
+       '/api/shoots/brief/publish':lambda:shoots.publish_brief(c,user,g('id'),g('body'),g('location_id')),
+       '/api/shoots/brief/ack':lambda:shoots.ack_brief(c,user,g('id'),g('brief_id')),
+       '/api/shoots/message':lambda:shoots.post_message(c,user,g('id'),g('body'),auth.profile(user).get('display_name') or user['username']),
+       '/api/shoots/setup/submit':lambda:shoots.submit_setup(c,user,g('id'),g('photos'),g('checklist'),g('note') or ''),
+       '/api/shoots/setup/decide':lambda:shoots.decide_setup(c,user,g('check'),g('decision'),g('comment') or ''),
+       '/api/shoots/stage':lambda:shoots.set_stage(c,user,g('order'),g('stage')),
+       '/api/shoots/producer-chat':lambda:shoots.set_producer_chat(c,user,g('order'),bool(g('enabled'))),
+       '/api/shoots/regulation':lambda:shoots.set_regulation(c,user,g('order'),g('regulation')),
+       '/api/shoots/import':lambda:shoots.import_board(c,user,g('order'),g('board'))}
+      if route not in handlers:return self.send({'error':'Not found'},404)
+      result=handlers[route]()
+     return self.send(result)
+    except PermissionError as e:return self.send({'error':str(e)},403)
+    except (ValueError,KeyError,TypeError) as e:return self.send({'error':str(e) or 'Запрос отклонён'},400)
    if route.startswith('/api/projects/'):
     if user['role'] not in ('owner','manager'):return self.send({'error':'Нет доступа'},403)
     try:
