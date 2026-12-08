@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RENN Prod · Съёмки</title>
+<style>
+:root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;--wait:#f2c14e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{color:var(--accent)}
+header a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+header .sp{flex:1}
+main{padding:14px 16px 80px;max-width:960px;margin:auto}
+h1{font-size:22px;margin:8px 0}
+h2{font-size:18px;margin:18px 0 8px}
+h3{font-size:15px;margin:0 0 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.muted{color:var(--muted);font-size:13px}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:currentColor}.pill.no{color:var(--danger);border-color:currentColor}.pill.wait{color:var(--wait);border-color:currentColor}
+button{font:inherit;cursor:pointer}
+button.act{min-height:40px;padding:6px 12px;margin:6px 6px 0 0;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px}
+button.act.on{background:var(--accent);color:#17170f}
+button.act.danger{color:var(--danger);border-color:var(--danger)}
+button.primary{min-height:44px;padding:10px 16px;background:var(--accent);color:#17170f;border:0;border-radius:6px;font-weight:700}
+button.lang{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px}
+input,select,textarea{width:100%;min-height:42px;padding:8px;margin:4px 0 10px;background:#101214;color:var(--text);border:1px solid #6e685a;border-radius:6px;font:inherit;box-sizing:border-box}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:680px){.grid{grid-template-columns:1fr 1fr}}
+#status{min-height:22px;color:var(--accent);margin:6px 0;position:sticky;top:0;background:var(--bg);z-index:2}
+.list>.card{cursor:pointer}
+.list>.card:hover{border-color:var(--accent)}
+a.link{color:var(--accent);word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);width:38%}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.photos img{width:150px;height:110px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.msg{padding:8px 10px;border-radius:8px;margin:6px 0;background:#23272b;max-width:85%}
+.msg.mine{margin-left:auto;background:#2d2a1f}
+.chk li{list-style:none;display:flex;gap:10px;align-items:flex-start;margin:4px 0}
+.chk{padding:0}
+.chk input{width:22px;min-height:22px;height:22px;margin:2px 0 0;flex:none}
+pre{white-space:pre-wrap;font:inherit;margin:0}
+.drive{display:block;text-align:center;padding:12px;border:1px dashed var(--accent);border-radius:8px;color:var(--accent);text-decoration:none;margin:10px 0}
+details summary{cursor:pointer;color:var(--accent);padding:4px 0}
+.pin{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--accent);color:#17170f;font-weight:700;font-size:13px;padding:0 4px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<header><b>RENN Prod</b><a href="/shoots" data-t="nav_shoots"></a><a href="/projects" data-role="staff" data-t="nav_projects"></a><a href="/account" data-t="nav_account"></a><span class="sp"></span><button class="lang" id="lang" type="button"></button></header>
+<main>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="view"></div>
+</main>
+<script>
+const SESSION='__SESSION__',ROLE='__ROLE__';
+const T={ru:{
+title:'Съёмки',nav_shoots:'Съёмки',nav_projects:'Проекты',nav_account:'Аккаунт',lang:'EN',loading:'Загрузка…',saved:'Сохранено',back:'← Назад',
+my_shoots:'Мои съёмки',no_shoots:'Назначенных съёмок пока нет. Когда менеджер опубликует ТЗ, оно появится здесь и в Telegram.',
+project:'Проект',choose_project:'Выберите проект',no_projects:'Проектов пока нет. Создайте проект в разделе «Проекты».',
+stage:'Этап проекта',stages:{request:'Заявка',preprod:'Препродакшн',shooting:'Съёмки',editing:'Монтаж',delivery:'Сдача',done:'Готово'},
+producer_chat:'Продюсер видит переписку с операторами',shoots:'Съёмки проекта',new_shoot:'+ Новая съёмка',create:'Создать',
+import:'Импорт из приложения препродакшна',import_hint:'Вставьте JSON доски препродакшна (блок seed или сохранённые данные). Повторный импорт обновит съёмки, спикеров и локации; оператор, ТЗ и решения сохранятся.',import_btn:'Импортировать',
+city:'Город',date:'Дата',tz:'Часовой пояс',inst:'Институт / место',address:'Адрес',operator:'Оператор',operator_label:'Оператор (подпись, если ещё не в базе)',drive:'Папка Google Drive для материала',kit:'Техника (по строке)',status:'Статус',
+statuses:{prep:'Подготовка',brief:'ТЗ отправлено',ready:'Кадр на проверке',filming:'Можно писать',delivered:'Материал сдан'},
+none:'— не выбран —',save:'Сохранить',delete_shoot:'Удалить съёмку',
+speakers:'Спикеры',speaker_kind:'Кто он',speaker_role:'Роль и биография',speaker_film:'Задача в фильме',speaker_fit:'Какая локация подходит',speaker_src:'Источник',pending:'не подтверждено',add_speaker:'+ Спикер',name:'Имя',remove:'Удалить',edit:'Изменить',
+locations:'Локации',loc_sel:'Просим (приоритет)',loc_cand:'В списке',loc_rej:'Не просим',ask:'Ответ института',asks:{none:'не спрашивали',sent:'запрос отправлен',yes:'разрешили',no:'отказали'},
+fit:'Подходит',fits:{hi:'отлично',mid:'средне',lo:'слабо'},name_en:'Название для письма (EN)',contact:'Контакт',why:'Почему',risk:'Риски',photos:'Фото (ссылки, по строке; можно «ссылка | подпись»)',add_location:'+ Локация',loc_links:'Ссылки: карта, тур, видео (по строке, «подпись | ссылка»)',
+letter:'Письмо в институт (EN)',make_letter:'Собрать письмо',copy:'Скопировать',copied:'Скопировано',
+brief:'ТЗ оператору',brief_version:'Версия',brief_none:'ТЗ ещё не опубликовано.',brief_location:'Утверждённая локация',brief_template:'Заполнить по шаблону',publish:'Опубликовать и отправить оператору',published:'ТЗ опубликовано, оператор получит его в Telegram',
+acked:'Оператор подтвердил',not_acked:'Оператор ещё не подтвердил',ack_btn:'Я прочитал ТЗ',ack_done:'Спасибо, отмечено',history:'История версий',
+regulation:'Регламент: одинаково в каждом городе',camera:'Камера',light:'Свет и звук',checklist:'Перед REC: отправить менеджеру и дождаться «Принято»',
+setup:'Проверка кадра',setup_photos:'Ссылки на фото кадра и площадки сбоку (по строке)',setup_note:'Комментарий',setup_send:'Отправить на проверку',setup_sent:'Отправлено менеджеру. Не начинайте запись до «Принято».',
+setup_tg:'Проще всего прислать фото боту в Telegram: ответьте фото на сообщение с ТЗ.',checks:'Проверки',
+check_status:{pending:'ждёт решения',ok:'принято',fix:'поправить'},accept:'Принято',fix:'Поправить',comment:'Комментарий оператору',ticks:'Чек-лист',
+messages:'Переписка',messages_hidden:'Переписка скрыта: менеджер не открыл её продюсеру.',write:'Сообщение',send:'Отправить',no_messages:'Сообщений пока нет. Ответы в Telegram на уведомления тоже попадают сюда.',
+operator_side:'Оператор',manager_side:'Менеджер',open_drive:'Открыть папку для загрузки материала',no_drive:'Папку для материала менеджер ещё не добавил.',
+level:{owner:'владелец',manager:'менеджер',producer:'продюсер',operator:'оператор'},
+speaker_for:'Спикер',film:'Фильм',day:'Тайминг съёмочного дня',day_start:'Начало',window_end:'Институт даёт до',point:'Точка',other_point:'другая точка (название ниже)',point_label:'Название точки',do_interview:'Интервью',do_beauty:'Бьюти-шоты',travel_min:'Переезд сюда, мин',add_point:'+ Точка',no_day:'Тайминг ещё не составлен.',ends:'Окончание',total:'Всего',fits:'укладываемся в окно',not_fits:'не укладываемся в окно института',kinds:{travel:'Переезд',arrive:'Заход, пропуск',setup:'Постановка кадра',interview:'Интервью',beauty:'Бьюти-шоты',wrap:'Сбор техники'},norms:'Нормы времени, мин',pdf:'PDF для продюсера',min:'мин',map:'Карта локаций',pin:'Метка на карте',where:'Где',when:'Когда',kit_title:'Техника'},
+en:{
+title:'Shoots',nav_shoots:'Shoots',nav_projects:'Projects',nav_account:'Account',lang:'RU',loading:'Loading…',saved:'Saved',back:'← Back',
+my_shoots:'My shoots',no_shoots:'No shoots assigned yet. When the manager publishes a brief, it appears here and in Telegram.',
+project:'Project',choose_project:'Choose a project',no_projects:'No projects yet. Create one under Projects.',
+stage:'Project stage',stages:{request:'Request',preprod:'Pre-production',shooting:'Shooting',editing:'Editing',delivery:'Delivery',done:'Done'},
+producer_chat:'Producer can see the chat with operators',shoots:'Project shoots',new_shoot:'+ New shoot',create:'Create',
+import:'Import from the pre-production board',import_hint:'Paste the board JSON (the seed block or saved data). Importing again updates shoots, speakers and locations; operator, briefs and decisions are kept.',import_btn:'Import',
+city:'City',date:'Date',tz:'Time zone',inst:'Institution / venue',address:'Address',operator:'Operator',operator_label:'Operator (label, if not in the database yet)',drive:'Google Drive folder for footage',kit:'Kit (one per line)',status:'Status',
+statuses:{prep:'Preparing',brief:'Brief sent',ready:'Frame under review',filming:'Cleared to record',delivered:'Footage delivered'},
+none:'— not set —',save:'Save',delete_shoot:'Delete shoot',
+speakers:'Speakers',speaker_kind:'Who they are',speaker_role:'Role and bio',speaker_film:'Part in the film',speaker_fit:'Which location suits them',speaker_src:'Source',pending:'unconfirmed',add_speaker:'+ Speaker',name:'Name',remove:'Remove',edit:'Edit',
+locations:'Locations',loc_sel:'Request (priority)',loc_cand:'Listed',loc_rej:'Not requesting',ask:'Institution answer',asks:{none:'not asked',sent:'request sent',yes:'approved',no:'declined'},
+fit:'Fit',fits:{hi:'great',mid:'fair',lo:'weak'},name_en:'Name for the letter (EN)',contact:'Contact',why:'Why',risk:'Risks',photos:'Photos (links, one per line; "link | caption" works)',add_location:'+ Location',loc_links:'Links: map, tour, video (one per line, "caption | link")',
+letter:'Letter to the institution',make_letter:'Build the letter',copy:'Copy',copied:'Copied',
+brief:'Brief for the operator',brief_version:'Version',brief_none:'No brief published yet.',brief_location:'Approved location',brief_template:'Fill from template',publish:'Publish and send to the operator',published:'Brief published; the operator gets it in Telegram',
+acked:'Operator confirmed',not_acked:'Operator has not confirmed yet',ack_btn:'I have read the brief',ack_done:'Thanks, noted',history:'Version history',
+regulation:'Setup standard: the same in every city',camera:'Camera',light:'Light and sound',checklist:'Before REC: send to the manager and wait for "Approved"',
+setup:'Frame check',setup_photos:'Links to photos of the frame and a side view of the set (one per line)',setup_note:'Comment',setup_send:'Send for review',setup_sent:'Sent to the manager. Do not record until "Approved".',
+setup_tg:'Easiest: send the photos to the Telegram bot as a reply to the brief message.',checks:'Checks',
+check_status:{pending:'waiting',ok:'approved',fix:'needs a fix'},accept:'Approved',fix:'Needs a fix',comment:'Comment for the operator',ticks:'Checklist',
+messages:'Messages',messages_hidden:'Messages are hidden: the manager has not opened them to the producer.',write:'Message',send:'Send',no_messages:'No messages yet. Telegram replies to notices also land here.',
+operator_side:'Operator',manager_side:'Manager',open_drive:'Open the folder to upload footage',no_drive:'The manager has not added a footage folder yet.',
+level:{owner:'owner',manager:'manager',producer:'producer',operator:'operator'},
+speaker_for:'Speaker',film:'Film',day:'Shoot-day timing',day_start:'Start',window_end:'Institution allows until',point:'Stop',other_point:'other stop (name below)',point_label:'Stop name',do_interview:'Interview',do_beauty:'Beauty shots',travel_min:'Travel here, min',add_point:'+ Stop',no_day:'No timing yet.',ends:'Ends',total:'Total',fits:'fits the window',not_fits:'does not fit the institution window',kinds:{travel:'Travel',arrive:'Arrival, badges',setup:'Frame setup',interview:'Interview',beauty:'Beauty shots',wrap:'Wrap'},norms:'Time norms, min',pdf:'Producer PDF',min:'min',map:'Location map',pin:'Map pin',where:'Where',when:'When',kit_title:'Kit'}};
+let LANG=localStorage.getItem('rp_lang')||'ru';
+const t=k=>k.split('.').reduce((o,x)=>o&&o[x],T[LANG])??k;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^(https?:\/\/|\/shoot-media\/[A-Za-z0-9._-]+$)/i.test(String(u||''))?esc(u):'#';
+const say=m=>{$('#status').textContent=m||''};
+async function api(path,body){
+ const r=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':SESSION},body:JSON.stringify(body??{})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||r.status);return j}
+function chrome(){
+ document.documentElement.lang=LANG;document.title='RENN Prod · '+t('title');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=(e.dataset.t==='title'?' · ':'')+t(e.dataset.t));
+ document.querySelectorAll('[data-role=staff]').forEach(e=>e.hidden=ROLE==='employee');
+ $('#lang').textContent=t('lang')}
+$('#lang').onclick=()=>{LANG=LANG==='ru'?'en':'ru';localStorage.setItem('rp_lang',LANG);chrome();route()};
+const params=()=>new URLSearchParams(location.search);
+function go(q){history.pushState(null,'','/shoots'+(q?'?'+q:''));route()}
+window.onpopstate=route;
+const pill=(cls,txt)=>`<span class="pill ${cls}">${esc(txt)}</span>`;
+const statusPill=s=>pill({filming:'ok',delivered:'ok',ready:'wait',brief:'wait'}[s]||'',t('statuses.'+s));
+const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+
+async function route(){
+ chrome();const p=params();say(t('loading'));
+ try{
+  if(p.get('id'))await shootView(p.get('id'));
+  else if(ROLE==='employee')await mine();
+  else await projectView(p.get('order'));
+  say('')}catch(e){say(e.message)}}
+
+async function mine(){
+ const {shoots}=await api('/api/shoots/mine');
+ $('#view').innerHTML=`<h1>${t('my_shoots')}</h1>`+(shoots.length?`<div class="list">${shoots.map(card).join('')}</div>`:`<p class="muted">${t('no_shoots')}</p>`);
+ bindCards()}
+function card(s){return `<div class="card" data-id="${esc(s.id)}" tabindex="0" role="link"><h3>${esc(s.city)}, ${esc(s.date)}${statusPill(s.status)}</h3>
+ <div class="muted">${s.film?esc(s.film)+' · ':''}${esc(s.project||s.institution||'')} · ${t('operator')}: ${esc(s.operator||'—')} · ${t('brief')}: ${s.brief_version?('v'+s.brief_version+' '+(s.brief_acked?'✓':'…')):'—'}${s.setup?' · '+t('setup')+': '+esc(t('check_status.'+s.setup)):''}</div></div>`}
+function bindCards(){document.querySelectorAll('.list>.card').forEach(e=>{const open=()=>go('id='+encodeURIComponent(e.dataset.id));e.onclick=open;e.onkeydown=ev=>{if(ev.key==='Enter')open()}})}
+
+async function projectView(order){
+ const {projects}=await api('/api/projects/list');
+ let html=`<label>${t('project')}<select id="pick"><option value="">${t('choose_project')}</option>${projects.map(p=>`<option value="${esc(p.id)}" ${p.id===order?'selected':''}>${esc(p.title)} · ${esc(p.city)}</option>`).join('')}</select></label>`;
+ if(!projects.length)html+=`<p class="muted">${t('no_projects')}</p>`;
+ if(!order){$('#view').innerHTML=html;$('#pick').onchange=e=>go(e.target.value?'order='+e.target.value:'');return}
+ const ov=await api('/api/shoots/project',{order});const boss=ov.level!=='producer';
+ html+=`<div class="card"><div class="grid"><label>${t('stage')}<select id="stage" ${boss?'':'disabled'}>${ov.stages.map(s=>`<option value="${s}" ${s===ov.stage?'selected':''}>${t('stages.'+s)}</option>`).join('')}</select></label>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:18px"><input type="checkbox" id="pchat" style="width:22px;min-height:22px;margin:0" ${ov.producer_sees_chat?'checked':''} ${boss?'':'disabled'}>${t('producer_chat')}</label></div>
+  <div class="muted">${t('level.'+ov.level)}</div></div>
+  ${boss?`<form class="card" id="norms"><h3>${t('norms')}</h3><div class="grid">${Object.keys(ov.timing).map(k=>`<label>${t('kinds.'+k)}<input type="number" min="0" max="600" name="${k}" value="${ov.timing[k]}"></label>`).join('')}</div><button class="act">${t('save')}</button></form>`:''}
+  <p><a class="link" href="/shoots/print?order=${encodeURIComponent(order)}" target="_blank" rel="noopener">${t('pdf')} →</a></p>
+  <h2>${t('shoots')}</h2><div class="list">${ov.shoots.map(card).join('')||''}</div>`;
+ if(boss)html+=`<details class="card"><summary>${t('new_shoot')}</summary><form id="newshoot"><div class="grid"><label>${t('city')}<input name="city" required maxlength="160"></label><label>${t('date')}<input name="date_text" maxlength="40" placeholder="14.12"></label></div><button class="primary">${t('create')}</button></form></details>
+  <details class="card"><summary>${t('import')}</summary><p class="muted">${t('import_hint')}</p><textarea id="board" rows="6" placeholder='{"v":2,"shoots":[...]}'></textarea><button class="act" id="doimport">${t('import_btn')}</button></details>`;
+ html+=regulationHtml(ov.regulation,false);
+ $('#view').innerHTML=html;bindCards();
+ $('#pick').onchange=e=>go(e.target.value?'order='+e.target.value:'');
+ if(!boss)return;
+ $('#norms').onsubmit=async e=>{e.preventDefault();try{const timing=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,+v]));await api('/api/shoots/timing',{order,timing});say(t('saved'))}catch(x){say(x.message)}};
+ $('#stage').onchange=async e=>{try{await api('/api/shoots/stage',{order,stage:e.target.value});say(t('saved'))}catch(x){say(x.message)}};
+ $('#pchat').onchange=async e=>{try{await api('/api/shoots/producer-chat',{order,enabled:e.target.checked});say(t('saved'))}catch(x){say(x.message)}};
+ $('#newshoot').onsubmit=async e=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.target));const r=await api('/api/shoots/create',{order,shoot:f});go('id='+r.id)}catch(x){say(x.message)}};
+ $('#doimport').onclick=async()=>{try{const board=JSON.parse($('#board').value);const r=await api('/api/shoots/import',{order,board});say(`${t('saved')}: +${r.created} / ${r.updated} / ${r.locations}`);projectView(order)}catch(x){say(x.message)}}}
+
+function regulationHtml(reg,withChecklist){
+ const rows=xs=>`<table>${xs.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+ return `<details class="card" ${withChecklist?'open':''}><summary>${t('regulation')}</summary><div class="grid"><div><h3>${t('camera')}</h3>${rows(reg.camera||[])}</div><div><h3>${t('light')}</h3>${rows(reg.light||[])}</div></div>
+ ${withChecklist?'':`<h3 style="margin-top:12px">${t('checklist')}</h3><ol>${(reg.checklist||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}</details>`}
+
+async function shootView(id){
+ const s=await api('/api/shoots/get',{id});const lv=s.level,boss=lv==='owner'||lv==='manager',op=lv==='operator',prod=lv==='producer';
+ let ops=[];if(boss){try{ops=(await api('/api/shoots/operators')).operators}catch(e){}}
+ const back=op?'':'order='+encodeURIComponent(s.order_id);
+ let h=`<p><a class="link" href="#" id="back">${t('back')}</a></p><h1>${esc(s.city)}, ${esc(s.date)}${statusPill(s.status)}</h1><div class="muted">${s.film?t('film')+': '+esc(s.film.name)+' · ':''}${esc(s.project)} · ${t('level.'+lv)}</div>`;
+ let films=[];if(boss){try{films=(await api('/api/shoots/project',{order:s.order_id})).films}catch(e){}}
+ // Main facts, editable for the manager.
+ if(boss){h+=`<form class="card" id="info"><div class="grid">
+  <label>${t('city')}<input name="city" value="${esc(s.city)}" required></label><label>${t('date')}<input name="date_text" value="${esc(s.date)}"></label>
+  <label>${t('inst')}<input name="institution" value="${esc(s.institution)}"></label><label>${t('address')}<input name="address" value="${esc(s.address)}"></label>
+  <label>${t('operator')}<select name="operator_id"><option value="">${t('none')}</option>${ops.map(o=>`<option value="${esc(o.id)}" ${o.id===s.operator_id?'selected':''}>${esc(o.name)}${o.city?' · '+esc(o.city):''}</option>`).join('')}</select></label>
+  <label>${t('operator_label')}<input name="operator_label" value="${esc(s.operator_label)}"></label>
+  <label>${t('film')}<select name="film_id"><option value="">${t('none')}</option>${films.map(f=>`<option value="${esc(f.id)}" ${f.id===s.film_id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
+  <label>${t('tz')}<input name="timezone" value="${esc(s.timezone)}"></label>
+  <label>${t('status')}<select name="status">${Object.keys(T[LANG].statuses).map(k=>`<option value="${k}" ${k===s.status?'selected':''}>${t('statuses.'+k)}</option>`).join('')}</select></label></div>
+  <label>${t('drive')}<input name="drive_url" value="${esc(s.drive_url)}" placeholder="https://drive.google.com/drive/folders/..."></label>
+  <label>${t('kit')}<textarea name="kit">${esc(s.kit.join('\n'))}</textarea></label>
+  <button class="primary">${t('save')}</button> <button type="button" class="act danger" id="del">${t('delete_shoot')}</button></form>`}
+ else{h+=`<div class="card"><table><tr><td>${t('when')}</td><td>${esc(s.date)} (${esc(s.timezone)})</td></tr><tr><td>${t('where')}</td><td>${esc(s.institution)}<br>${esc(s.address)}</td></tr><tr><td>${t('operator')}</td><td>${esc(s.operator||'—')}</td></tr>${s.kit.length?`<tr><td>${t('kit_title')}</td><td>${s.kit.map(esc).join('<br>')}</td></tr>`:''}</table></div>`}
+ h+=s.drive_url?`<a class="drive" href="${safeUrl(s.drive_url)}" target="_blank" rel="noopener">${t('open_drive')}</a>`:`<p class="muted">${t('no_drive')}</p>`;
+ // Brief.
+ h+=`<h2>${t('brief')}</h2><div class="card">`;
+ if(s.brief){h+=`<div class="muted">${t('brief_version')} ${s.brief.version} · ${esc(s.brief.published_at.slice(0,16).replace('T',' '))} ${s.brief.acked?pill('ok',t('acked')):pill('wait',t('not_acked'))}</div><pre style="margin-top:8px">${esc(s.brief.body)}</pre>`;
+  if(op&&!s.brief.acked)h+=`<button class="primary" id="ack" style="margin-top:10px">${t('ack_btn')}</button>`;
+  if(s.brief_history&&s.brief_history.length>1)h+=`<details><summary>${t('history')}</summary>${s.brief_history.map(b=>`<div class="muted">v${b.version} · ${esc(b.published_at.slice(0,16).replace('T',' '))}</div>`).join('')}</details>`}
+ else h+=`<p class="muted">${t('brief_none')}</p>`;
+ if(boss){h+=`<form id="briefform" style="margin-top:12px"><label>${t('brief_location')}<select name="location_id"><option value="">${t('none')}</option>${s.locations.filter(l=>l.status!=='rej').map(l=>`<option value="${esc(l.id)}" ${s.brief&&s.brief.location_id===l.id||!s.brief&&l.status==='sel'?'selected':''}>${esc(l.name)}</option>`).join('')}</select></label>
+  <textarea name="body" rows="10">${esc(s.brief?s.brief.body:'')}</textarea><button type="button" class="act" id="tpl">${t('brief_template')}</button> <button class="primary">${t('publish')}</button></form>`}
+ h+=`</div>`;
+ h+=`<h2>${t('day')}</h2><div class="card">${dayTable(s.day)}${boss?dayForm(s):''}</div>`;
+ // Speakers.
+ h+=`<h2>${t('speakers')}</h2>`+s.speakers.map(sp=>`<div class="card"><h3>${esc(sp.name)}${sp.pending?pill('wait',t('pending')):''}</h3><div class="muted">${esc(sp.kind)}</div>${sp.role?`<p>${esc(sp.role)}</p>`:''}${sp.film&&!op?`<p><b>${t('speaker_film')}:</b> ${esc(sp.film)}</p>`:''}${sp.fit?`<p><b>${t('speaker_fit')}:</b> ${esc(sp.fit)}</p>`:''}${sp.src&&!op?`<p class="muted">${t('speaker_src')}: ${esc(sp.src)}</p>`:''}${boss?`<button class="act danger" data-rmsp="${esc(sp.id)}">${t('remove')}</button>`:''}</div>`).join('');
+ if(boss||prod)h+=`<details class="card"><summary>${t('add_speaker')}</summary><form id="spform"><div class="grid"><label>${t('name')}<input name="name" required></label><label>${t('speaker_kind')}<input name="kind"></label></div><label>${t('speaker_role')}<textarea name="role"></textarea></label><label>${t('speaker_film')}<textarea name="film"></textarea></label><label>${t('speaker_fit')}<input name="fit"></label><label>${t('speaker_src')}<input name="src"></label><button class="primary">${t('save')}</button></form></details>`;
+ // Locations.
+ h+=`<h2>${t('locations')}</h2>`+mapHtml(s.map,op?s.locations.map(l=>l.pin).filter(Boolean):null)+s.locations.map(l=>locHtml(l,boss,op)).join('');
+ if(boss||prod)h+=`<details class="card"><summary>${t('add_location')}</summary><form id="locform"><div class="grid"><label>${t('name')}<input name="name" required></label><label>${t('name_en')}<input name="name_en"></label><label>${t('address')}<input name="address"></label><label>${t('contact')}<input name="contact"></label><label>${t('pin')}<input name="pin" maxlength="8"></label><label>${t('fit')}<select name="fit"><option value="hi">${t('fits.hi')}</option><option value="mid" selected>${t('fits.mid')}</option><option value="lo">${t('fits.lo')}</option></select></label></div><label>${t('why')}<textarea name="why"></textarea></label><label>${t('risk')}<textarea name="risk"></textarea></label><label>${t('photos')}<textarea name="photos"></textarea></label><label>${t('loc_links')}<textarea name="links"></textarea></label><button class="primary">${t('save')}</button></form></details>`;
+ if(!op)h+=`<details class="card"><summary>${t('letter')}</summary><button class="act" id="mkletter">${t('make_letter')}</button><pre id="letter" style="margin-top:10px"></pre><button class="act" id="cpletter" hidden>${t('copy')}</button></details>`;
+ // Regulation + setup check.
+ h+=regulationHtml(s.regulation,op);
+ h+=`<h2>${t('setup')}</h2>`;
+ if(op){h+=`<form class="card" id="setupform"><h3>${t('checklist')}</h3><ul class="chk">${s.regulation.checklist.map((x,i)=>`<li><input type="checkbox" id="c${i}" value="${i}"><label for="c${i}" style="font-size:15px;color:var(--text)">${esc(x)}</label></li>`).join('')}</ul>
+  <p class="muted">${t('setup_tg')}</p><label>${t('setup_photos')}<textarea name="photos" rows="3"></textarea></label><label>${t('setup_note')}<input name="note"></label><button class="primary">${t('setup_send')}</button></form>`}
+ h+=s.checks.length?s.checks.map(ch=>checkHtml(ch,s,boss)).join(''):'';
+ // Messages.
+ h+=`<h2>${t('messages')}</h2><div class="card">`;
+ if(s.messages===null)h+=`<p class="muted">${t('messages_hidden')}</p>`;
+ else{h+=(s.messages.length?s.messages.map(m=>`<div class="msg ${(m.side==='operator')===op?'mine':''}"><div class="muted">${m.side==='operator'?t('operator_side'):t('manager_side')} · ${esc(m.author_name)} · ${esc(m.created_at.slice(0,16).replace('T',' '))}</div>${esc(m.body)}</div>`).join(''):`<p class="muted">${t('no_messages')}</p>`);
+  if(!prod)h+=`<form id="msgform" class="row" style="display:flex;gap:8px;margin-top:8px"><input name="body" required maxlength="2000" placeholder="${t('write')}" style="margin:0"><button class="act" style="margin:0">${t('send')}</button></form>`}
+ h+=`</div>`;
+ $('#view').innerHTML=h;
+ $('#back').onclick=e=>{e.preventDefault();go(back)};
+ const act=async(fn,msg)=>{try{await fn();say(msg||t('saved'));await shootView(id)}catch(x){say(x.message)}};
+ if($('#ack'))$('#ack').onclick=()=>act(()=>api('/api/shoots/brief/ack',{id,brief_id:s.brief.id}),t('ack_done'));
+ if($('#msgform'))$('#msgform').onsubmit=e=>{e.preventDefault();const body=new FormData(e.target).get('body');act(()=>api('/api/shoots/message',{id,body}))};
+ if($('#setupform'))$('#setupform').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const checklist=[...e.target.querySelectorAll('input[type=checkbox]:checked')].map(x=>+x.value);act(()=>api('/api/shoots/setup/submit',{id,photos:lines(f.get('photos')),checklist,note:f.get('note')}),t('setup_sent'))};
+ document.querySelectorAll('[data-decide]').forEach(b=>b.onclick=()=>{const [check,decision]=b.dataset.decide.split(':');const comment=(document.getElementById('cm-'+check)||{}).value||'';act(()=>api('/api/shoots/setup/decide',{check,decision,comment}))});
+ if($('#mkletter'))$('#mkletter').onclick=async()=>{try{const r=await api('/api/shoots/letter',{id});$('#letter').textContent=r.letter;$('#cpletter').hidden=false}catch(x){say(x.message)}};
+ if($('#cpletter'))$('#cpletter').onclick=async()=>{try{await navigator.clipboard.writeText($('#letter').textContent);say(t('copied'))}catch(x){say(x.message)}};
+ if($('#spform'))$('#spform').onsubmit=e=>{e.preventDefault();act(()=>api('/api/shoots/speaker/save',{id,speaker:Object.fromEntries(new FormData(e.target))}))};
+ document.querySelectorAll('[data-rmsp]').forEach(b=>b.onclick=()=>act(()=>api('/api/shoots/speaker/remove',{id,speaker_id:b.dataset.rmsp})));
+ if($('#locform'))$('#locform').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.photos=lines(f.photos).map(x=>x.split('|').map(y=>y.trim()));f.links=lines(f.links).map(x=>{const [a,b]=x.split('|').map(y=>y.trim());return b?[a,b]:['',a]});act(()=>api('/api/shoots/location/save',{id,location:f}))};
+ document.querySelectorAll('[data-locst]').forEach(b=>b.onclick=()=>{const [location_id,status]=b.dataset.locst.split(':');act(()=>api('/api/shoots/location/status',{id,location_id,status}))});
+ document.querySelectorAll('[data-locask]').forEach(sel=>sel.onchange=()=>act(()=>api('/api/shoots/location/status',{id,location_id:sel.dataset.locask,ask:sel.value})));
+ document.querySelectorAll('[data-rmloc]').forEach(b=>b.onclick=()=>act(()=>api('/api/shoots/location/remove',{id,location_id:b.dataset.rmloc})));
+ if($('#info'))$('#info').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.kit=lines(f.kit);act(()=>api('/api/shoots/update',{id,shoot:f}))};
+ if($('#del'))$('#del').onclick=async()=>{try{await api('/api/shoots/delete',{id});go(back)}catch(x){say(x.message)}};
+ if($('#dayform')){
+  const f=$('#dayform');
+  $('#addpt').onclick=()=>{$('#pts').insertAdjacentHTML('beforeend',pointRow(s,{interview:true}))};
+  f.onsubmit=e=>{e.preventDefault();const points=[...f.querySelectorAll('.pt')].map(r=>{const tv=r.querySelector('[name=travel]').value;return {location_id:r.querySelector('[name=loc]').value||null,label:r.querySelector('[name=label]').value,interview:r.querySelector('[name=iv]').checked,beauty:r.querySelector('[name=bt]').checked,travel:tv===''?null:+tv}});
+   act(()=>api('/api/shoots/schedule',{id,schedule:{start:f.start.value,window_end:f.window_end.value,points}}))}}
+ if($('#briefform')){
+  $('#briefform').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));act(()=>api('/api/shoots/brief/publish',{id,body:f.body,location_id:f.location_id||null}),t('published'))};
+  $('#tpl').onclick=()=>{const f=$('#briefform');const loc=s.locations.find(l=>l.id===f.location_id.value);f.body.value=template(s,loc)}}}
+
+function dayTable(d){
+ if(!d||!d.blocks||!d.blocks.length)return `<p class="muted">${t('no_day')}</p>`;
+ const hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+ return `<table>${d.blocks.map(b=>`<tr><td>${esc(b.from)}–${esc(b.to)}</td><td><b>${t('kinds.'+b.kind)}</b>${b.where?' · '+esc(b.where):''} <span class="muted">${b.minutes} ${t('min')}</span></td></tr>`).join('')}</table>
+ <p><b>${t('ends')}: ${esc(d.end)}</b> · ${t('total')} ${hm(d.total)}${d.fits===null?'':' · '+(d.fits?pill('ok',t('fits')):pill('no',t('not_fits')+' ('+esc(d.window_end)+')'))}</p>`}
+function pointRow(s,pt){
+ const locs=s.locations.filter(l=>l.status!=='rej');
+ return `<div class="pt card" style="background:var(--bg)"><div class="grid"><label>${t('point')}<select name="loc"><option value="">${t('other_point')}</option>${locs.map(l=>`<option value="${esc(l.id)}" ${l.id===pt.location_id?'selected':''}>${l.pin?esc(l.pin)+' · ':''}${esc(l.name)}</option>`).join('')}</select></label>
+  <label>${t('point_label')}<input name="label" value="${esc(pt.label||'')}"></label><label>${t('travel_min')}<input name="travel" type="number" min="0" max="600" value="${pt.travel??''}" placeholder="${s.day.norms.travel}"></label></div>
+  <label style="display:inline-flex;gap:8px;align-items:center;margin-right:16px"><input type="checkbox" name="iv" ${pt.interview?'checked':''} style="width:22px;min-height:22px;margin:0">${t('do_interview')}</label><label style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" name="bt" ${pt.beauty?'checked':''} style="width:22px;min-height:22px;margin:0">${t('do_beauty')}</label>
+  <button type="button" class="act danger" onclick="this.closest('.pt').remove()">${t('remove')}</button></div>`}
+function dayForm(s){
+ const d=s.day;return `<details style="margin-top:8px"><summary>${t('edit')}</summary><form id="dayform"><div class="grid"><label>${t('day_start')}<input name="start" type="time" value="${esc(d.start||'09:00')}"></label><label>${t('window_end')}<input name="window_end" type="time" value="${esc(d.window_end||'')}"></label></div>
+ <div id="pts">${(d.points.length?d.points:[{interview:true,beauty:true}]).map(pt=>pointRow(s,pt)).join('')}</div><button type="button" class="act" id="addpt">${t('add_point')}</button> <button class="primary">${t('save')}</button></form></details>`}
+function mapHtml(m,only){
+ if(!m||(!m.img&&!(m.legend||[]).length))return '';
+ const rows=(m.legend||[]).filter(r=>!only||only.includes(r[0]));
+ return `<div class="card">${m.img?`<a href="${safeUrl(m.img)}" target="_blank" rel="noopener"><img src="${safeUrl(m.img)}" alt="${t('map')}" style="width:100%;border-radius:6px;border:1px solid var(--line)"></a>`:''}${m.cr?`<div class="muted">${esc(m.cr)}</div>`:''}
+ ${rows.length?`<table style="margin-top:8px">${rows.map(([n,name,note])=>`<tr><td style="width:auto"><span class="pin">${esc(n)}</span> ${esc(name)}</td><td>${esc(note)}</td></tr>`).join('')}</table>`:''}</div>`}
+function locHtml(l,boss,op){
+ const ph=(l.photos||[]).map(([src,cap])=>`<a href="${safeUrl(src)}" target="_blank" rel="noopener"><img src="${safeUrl(src)}" alt="${esc(cap)}" loading="lazy"></a>`).join('');
+ const st={sel:'ok',cand:'',rej:'no'}[l.status];
+ let h=`<div class="card"><h3>${l.pin?`<span class="pin">${esc(l.pin)}</span> `:''}${esc(l.name)}${op?'':pill(st,t('loc_'+l.status))}${pill({hi:'ok',mid:'wait',lo:'no'}[l.fit],t('fit')+': '+t('fits.'+l.fit))}</h3>${l.name_en?`<div class="muted">${esc(l.name_en)}</div>`:''}${l.address?`<div>${esc(l.address)}</div>`:''}
+  ${ph?`<div class="photos">${ph}</div>`:''}${(l.links||[]).length?`<div>${l.links.map(([cap,u])=>`<a class="link" href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(cap)}</a>`).join(' · ')}</div>`:''}${l.why?`<p><b>${t('why')}:</b> ${esc(l.why)}</p>`:''}${l.risk?`<p><b>${t('risk')}:</b> ${esc(l.risk)}</p>`:''}${l.contact?`<p class="muted">${t('contact')}: ${esc(l.contact)}</p>`:''}`;
+ if(!op&&!boss&&l.ask)h+=`<div class="muted">${t('ask')}: ${t('asks.'+l.ask)}</div>`;
+ if(boss)h+=`<div>${['sel','cand','rej'].map(x=>`<button class="act ${x===l.status?'on':''}" data-locst="${esc(l.id)}:${x}">${t('loc_'+x)}</button>`).join('')}<label style="margin-top:8px">${t('ask')}<select data-locask="${esc(l.id)}">${['none','sent','yes','no'].map(x=>`<option value="${x}" ${x===l.ask?'selected':''}>${t('asks.'+x)}</option>`).join('')}</select></label><button class="act danger" data-rmloc="${esc(l.id)}">${t('remove')}</button></div>`;
+ return h+`</div>`}
+
+function checkHtml(ch,s,boss){
+ const st={pending:'wait',ok:'ok',fix:'no'}[ch.status];
+ const imgs=ch.photos.map(p=>{const src=p.kind==='url'?p.src:`/api/shoots/photo?check=${encodeURIComponent(ch.id)}&n=${p.n}`;return `<a href="${p.kind==='url'?safeUrl(src):esc(src)}" target="_blank" rel="noopener"><img src="${p.kind==='url'?safeUrl(src):esc(src)}" alt="" loading="lazy"></a>`}).join('');
+ let h=`<div class="card"><h3>${esc(ch.created_at.slice(0,16).replace('T',' '))}${pill(st,t('check_status.'+ch.status))}</h3><div class="photos">${imgs}</div>
+  <div class="muted">${t('ticks')}: ${ch.checklist.length} / ${s.regulation.checklist.length}</div>${ch.note?`<p>${esc(ch.note)}</p>`:''}${ch.comment?`<p><b>${t('comment')}:</b> ${esc(ch.comment)}</p>`:''}`;
+ if(boss&&ch.status==='pending')h+=`<label>${t('comment')}<input id="cm-${esc(ch.id)}"></label><button class="act on" data-decide="${esc(ch.id)}:ok">${t('accept')}</button><button class="act danger" data-decide="${esc(ch.id)}:fix">${t('fix')}</button>`;
+ return h+`</div>`}
+
+function template(s,loc){
+ const ru=LANG==='ru',sp=s.speakers.filter(x=>!x.pending);
+ const L=ru?{h:'ТЗ на съёмку',when:'Когда',where:'Где',loc:'Локация',who:'Спикер',fit:'Кадр под спикера',kit:'Техника',drive:'Материал загрузить в папку',reg:'Камера, свет и звук ставим строго по регламенту ниже. Перед REC пришлите фото кадра и площадки сбоку и дождитесь «Принято».'}
+  :{h:'Shoot brief',when:'When',where:'Where',loc:'Location',who:'Speaker',fit:'Frame for this speaker',kit:'Kit',drive:'Upload footage to',reg:'Set camera, light and sound exactly per the standard below. Before REC send a photo of the frame and a side view of the set and wait for "Approved".'};
+ return [`${L.h}: ${s.city}, ${s.date}`,`${L.when}: ${s.date} (${s.timezone})`,`${L.where}: ${[s.institution,s.address].filter(Boolean).join(', ')}`,loc?`${L.loc}: ${loc.name}${loc.address?' — '+loc.address:''}`:'',
+  ...sp.map(x=>`${L.who}: ${x.name}${x.kind?' ('+x.kind+')':''}${x.fit?'\n'+L.fit+': '+x.fit:''}`),s.kit.length?`${L.kit}: ${s.kit.join('; ')}`:'',s.drive_url?`${L.drive}: ${s.drive_url}`:'','',L.reg].filter(x=>x!=='').join('\n')}
+route();
+</script>
+</body>
+</html>
