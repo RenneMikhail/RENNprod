@@ -188,6 +188,38 @@ class ShootTests(unittest.TestCase):
             self.assertEqual(shoots.view(c, self.mgr, sid)['status'], 'filming')
             self.assertEqual(shoots.view(c, self.mgr, sid)['messages'][0]['body'], 'Где парковка?')
 
+    def test_day_plan_and_window(self):
+        sid = self.shoot(self.op1)
+        with core.connect() as c:
+            a = shoots.save_location(c, self.mgr, sid, {'name': 'Кабинет'})['id']
+            b = shoots.save_location(c, self.mgr, sid, {'name': 'Двор'})['id']
+            shoots.set_schedule(c, self.mgr, sid, {'start': '09:00', 'window_end': '15:00', 'points': [
+                {'location_id': a, 'interview': True}, {'location_id': b, 'beauty': True, 'travel': 10}]})
+            d = shoots.view(c, self.e1, sid)['day']
+            # 15 arrive + 120 setup + 90 interview + 10 travel + 15 arrive + 120 beauty + 30 wrap = 400 min
+            self.assertEqual([x['kind'] for x in d['blocks']], ['arrive', 'setup', 'interview', 'travel', 'arrive', 'beauty', 'wrap'])
+            self.assertEqual((d['total'], d['end'], d['fits']), (400, '15:40', False))
+            self.assertEqual(d['blocks'][3]['where'], 'Двор')
+            shoots.set_timing_norms(c, self.mgr, self.oid, {'setup': 60, 'interview': 60, 'arrive': 0, 'beauty': 60, 'wrap': 0, 'travel': 20})
+            d = shoots.view(c, self.mgr, sid)['day']
+            self.assertEqual((d['total'], d['fits']), (190, True))
+            for bad in ({'start': '9am'}, {'points': [{'label': 'X'}]}, {'points': [{'interview': True}]}, {'points': [{'label': 'X', 'interview': True, 'travel': -1}]}):
+                with self.assertRaises(ValueError): shoots.set_schedule(c, self.mgr, sid, bad)
+            with self.assertRaises(PermissionError): shoots.set_schedule(c, self.prod, sid, {'points': []})
+            with self.assertRaises(PermissionError): shoots.set_timing_norms(c, self.prod, self.oid, {})
+            with self.assertRaises(ValueError): shoots.set_timing_norms(c, self.mgr, self.oid, {'setup': 'two hours'})
+
+    def test_print_pack_for_producer(self):
+        with core.connect() as c:
+            shoots.import_board(c, self.mgr, self.oid, BOARD)
+            pack = shoots.print_pack(c, self.prod, self.oid)
+            with self.assertRaises(PermissionError): shoots.print_pack(c, self.stranger, self.oid)
+        self.assertEqual(pack['title'], 'Интервью')
+        sf = next(s for s in pack['shoots'] if s['city'] == 'Стэнфорд')
+        self.assertEqual([l['name'] for l in sf['locations']], ['Кабинет'])  # rejected rooms are left out
+        self.assertNotIn('messages', sf)
+        self.assertEqual(pack['films'][0]['shoots'], [sf['id']])
+
     def test_stale_brief_notice_is_dropped(self):
         sid = self.shoot(self.op1)
         with core.connect() as c:

@@ -78,8 +78,11 @@ def schema(c):
     loc_cols = {r['name'] for r in c.execute('PRAGMA table_info(shoot_location)')}
     if 'links' not in loc_cols:c.execute("ALTER TABLE shoot_location ADD COLUMN links TEXT NOT NULL DEFAULT '[]'")
     if 'pin' not in loc_cols:c.execute("ALTER TABLE shoot_location ADD COLUMN pin TEXT NOT NULL DEFAULT ''")
-    if 'map' not in {r['name'] for r in c.execute('PRAGMA table_info(shoot)')}:
-        c.execute("ALTER TABLE shoot ADD COLUMN map TEXT NOT NULL DEFAULT '{}'")
+    shoot_cols = {r['name'] for r in c.execute('PRAGMA table_info(shoot)')}
+    if 'map' not in shoot_cols:c.execute("ALTER TABLE shoot ADD COLUMN map TEXT NOT NULL DEFAULT '{}'")
+    if 'schedule' not in shoot_cols:c.execute("ALTER TABLE shoot ADD COLUMN schedule TEXT NOT NULL DEFAULT '{}'")
+    if 'timing' not in {r['name'] for r in c.execute('PRAGMA table_info(project_setting)')}:
+        c.execute("ALTER TABLE project_setting ADD COLUMN timing TEXT NOT NULL DEFAULT '{}'")
 
 
 # ---------- small helpers ----------
@@ -157,6 +160,80 @@ def set_regulation(c, actor, order_id, body):
     return {'status': 'saved', 'id': ident}
 
 
+# ---------- shoot-day timing ----------
+
+# Minutes. Setup is one operator bringing in and tuning camera, light and sound.
+DEFAULT_TIMING = {'arrive': 15, 'setup': 120, 'interview': 90, 'beauty': 120, 'wrap': 30, 'travel': 20}
+TIME_RE = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
+
+def timing_norms(c, order_id):
+    raw = json.loads(_settings(c, order_id)['timing'] or '{}')
+    return {k: int(raw.get(k, v)) for k, v in DEFAULT_TIMING.items()}
+
+def set_timing_norms(c, actor, order_id, norms):
+    _need_project(c, actor, order_id, ('owner', 'manager'))
+    if not isinstance(norms, dict):raise ValueError('Нормы: нужен объект')
+    clean = {}
+    for key in DEFAULT_TIMING:
+        value = norms.get(key, DEFAULT_TIMING[key])
+        if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= 600:raise ValueError('Нормы: целые минуты от 0 до 600')
+        clean[key] = value
+    _settings(c, order_id)
+    c.execute('UPDATE project_setting SET timing=? WHERE order_id=?', (json.dumps(clean), order_id))
+    return {'status': 'saved', 'timing': clean}
+
+def set_schedule(c, actor, shoot_id, p):
+    """start 'HH:MM', window_end 'HH:MM' or '', points: [{location_id|label, interview, beauty, travel}] in the order we visit them."""
+    _need(c, actor, shoot_id, ('owner', 'manager'))
+    if not isinstance(p, dict):raise ValueError('Тайминг: нужен объект')
+    start = _text(p.get('start') or '09:00', 'Начало', 5)
+    end = _text(p.get('window_end'), 'Окно до', 5)
+    if not TIME_RE.match(start) or (end and not TIME_RE.match(end)):raise ValueError('Время в формате ЧЧ:ММ')
+    points = p.get('points') or []
+    if not isinstance(points, list) or len(points) > 12:raise ValueError('Тайминг: до 12 точек')
+    clean = []
+    for pt in points:
+        if not isinstance(pt, dict):raise ValueError('Точка: нужен объект')
+        loc = pt.get('location_id') or None
+        if loc and not c.execute('SELECT 1 FROM shoot_location WHERE id=? AND shoot_id=?', (loc, shoot_id)).fetchone():raise ValueError('Локация не найдена')
+        label = _text(pt.get('label'), 'Название точки', 120)
+        if not loc and not label:raise ValueError('У точки нужна локация или название')
+        travel = pt.get('travel')
+        if travel is not None and (not isinstance(travel, int) or isinstance(travel, bool) or not 0 <= travel <= 600):raise ValueError('Переезд: минуты от 0 до 600')
+        interview, beauty = bool(pt.get('interview')), bool(pt.get('beauty'))
+        if not interview and not beauty:raise ValueError('На точке нужно интервью или бьюти-шоты')
+        clean.append({'location_id': loc, 'label': label, 'interview': interview, 'beauty': beauty, 'travel': travel})
+    c.execute('UPDATE shoot SET schedule=?,updated_at=? WHERE id=?', (json.dumps({'start': start, 'window_end': end, 'points': clean}, ensure_ascii=False), core.now(), shoot_id))
+    return {'status': 'saved'}
+
+def day_plan(c, s):
+    """The shoot day as blocks with clock times, total and whether it fits the institute's window."""
+    plan = json.loads(s['schedule'] or '{}')
+    norms = timing_norms(c, s['order_id'])
+    if not plan.get('points'):return {'start': plan.get('start', ''), 'window_end': plan.get('window_end', ''), 'points': [], 'blocks': [], 'norms': norms}
+    h, m = map(int, plan['start'].split(':'));t = h * 60 + m;t0 = t;blocks = []
+    def add(kind, minutes, where=''):
+        nonlocal t
+        if minutes:blocks.append({'kind': kind, 'where': where, 'start': t, 'end': t + minutes, 'minutes': minutes});t += minutes
+    for i, pt in enumerate(plan['points']):
+        where = pt['label']
+        if pt['location_id']:
+            row = c.execute('SELECT name FROM shoot_location WHERE id=?', (pt['location_id'],)).fetchone()
+            where = row['name'] if row else where
+        if i:add('travel', norms['travel'] if pt['travel'] is None else pt['travel'], where)
+        add('arrive', norms['arrive'], where)
+        if pt['interview']:add('setup', norms['setup'], where);add('interview', norms['interview'], where)
+        if pt['beauty']:add('beauty', norms['beauty'], where)
+    add('wrap', norms['wrap'])
+    clock = lambda x: f'{x // 60 % 24:02d}:{x % 60:02d}' + (' +1' if x >= 1440 else '')
+    for b in blocks:b['from'], b['to'] = clock(b['start']), clock(b['end'])
+    fits = None
+    if plan.get('window_end'):
+        eh, em = map(int, plan['window_end'].split(':'));fits = t <= eh * 60 + em
+    return {'start': plan['start'], 'window_end': plan.get('window_end', ''), 'points': plan['points'], 'blocks': blocks,
+            'end': clock(t), 'total': t - t0, 'fits': fits, 'norms': norms}
+
+
 # ---------- project level ----------
 
 def project_overview(c, actor, order_id):
@@ -164,7 +241,7 @@ def project_overview(c, actor, order_id):
     st = _settings(c, order_id)
     rows = c.execute('SELECT * FROM shoot WHERE order_id=? ORDER BY date_text,city', (order_id,)).fetchall()
     return {'order_id': order_id, 'level': lvl, 'stage': st['stage'], 'stages': list(STAGES), 'producer_sees_chat': bool(st['producer_sees_chat']),
-            'regulation': regulation(c, order_id), 'shoots': [_summary(c, r) for r in rows],
+            'regulation': regulation(c, order_id), 'shoots': [_summary(c, r) for r in rows], 'timing': timing_norms(c, order_id),
             'films': [dict(r) for r in c.execute('SELECT id,name,doc FROM project_film WHERE order_id=? ORDER BY name', (order_id,))]}
 
 def _summary(c, r):
@@ -485,7 +562,7 @@ def view(c, actor, shoot_id):
            'status': s['status'], 'drive_url': s['drive_url'], 'map': json.loads(s['map'] or '{}'), 'kit': json.loads(s['kit']), 'operator_id': s['operator_id'],
            'operator': _operator_name(c, s), 'operator_label': s['operator_label'],
            'speakers': [dict(r) for r in c.execute('SELECT * FROM shoot_speaker WHERE shoot_id=? ORDER BY position', (shoot_id,))],
-           'regulation': regulation(c, s['order_id']),
+           'regulation': regulation(c, s['order_id']), 'day': day_plan(c, s),
            'brief': {'id': latest['id'], 'version': latest['version'], 'body': latest['body'], 'published_at': latest['published_at'], 'location_id': latest['location_id'], 'acked': acked} if latest else None,
            'checks': [dict(r, photos=json.loads(r['photos']), checklist=json.loads(r['checklist'])) for r in c.execute('SELECT * FROM setup_check WHERE shoot_id=? ORDER BY created_at DESC', (shoot_id,))]}
     if lvl == 'operator':
@@ -623,3 +700,18 @@ def notice_for_reply(c, chat_id, message_id):
     schema(c)
     row = c.execute('SELECT shoot_id FROM shoot_notice WHERE chat_id=? AND tg_message_id=?', (chat_id, message_id)).fetchone()
     return row['shoot_id'] if row else None
+
+
+# ---------- producer pack (printable, saved as PDF from the browser) ----------
+
+def print_pack(c, actor, order_id):
+    """Everything the producer needs on paper: films, shoots by city, speakers, map, locations we ask for, day timing, request status."""
+    ov = project_overview(c, actor, order_id)
+    order = c.execute('SELECT title,city FROM orders WHERE id=?', (order_id,)).fetchone()
+    full = [view(c, actor, s['id']) for s in ov['shoots']]
+    for v in full:
+        v['locations'] = [l for l in v['locations'] if l['status'] != 'rej']
+        v.pop('messages', None);v.pop('checks', None)
+    films = [dict(f, shoots=[v['id'] for v in full if v.get('film_id') == f['id']]) for f in ov['films']]
+    return {'title': order['title'], 'city': order['city'], 'stage': ov['stage'], 'level': ov['level'], 'films': films,
+            'shoots': full, 'timing': ov['timing'], 'generated_at': core.now()}

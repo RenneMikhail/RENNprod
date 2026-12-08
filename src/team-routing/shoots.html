@@ -81,7 +81,7 @@ check_status:{pending:'ждёт решения',ok:'принято',fix:'поп�
 messages:'Переписка',messages_hidden:'Переписка скрыта: менеджер не открыл её продюсеру.',write:'Сообщение',send:'Отправить',no_messages:'Сообщений пока нет. Ответы в Telegram на уведомления тоже попадают сюда.',
 operator_side:'Оператор',manager_side:'Менеджер',open_drive:'Открыть папку для загрузки материала',no_drive:'Папку для материала менеджер ещё не добавил.',
 level:{owner:'владелец',manager:'менеджер',producer:'продюсер',operator:'оператор'},
-speaker_for:'Спикер',film:'Фильм',map:'Карта локаций',pin:'Метка на карте',where:'Где',when:'Когда',kit_title:'Техника'},
+speaker_for:'Спикер',film:'Фильм',day:'Тайминг съёмочного дня',day_start:'Начало',window_end:'Институт даёт до',point:'Точка',other_point:'другая точка (название ниже)',point_label:'Название точки',do_interview:'Интервью',do_beauty:'Бьюти-шоты',travel_min:'Переезд сюда, мин',add_point:'+ Точка',no_day:'Тайминг ещё не составлен.',ends:'Окончание',total:'Всего',fits:'укладываемся в окно',not_fits:'не укладываемся в окно института',kinds:{travel:'Переезд',arrive:'Заход, пропуск',setup:'Постановка кадра',interview:'Интервью',beauty:'Бьюти-шоты',wrap:'Сбор техники'},norms:'Нормы времени, мин',pdf:'PDF для продюсера',min:'мин',map:'Карта локаций',pin:'Метка на карте',where:'Где',when:'Когда',kit_title:'Техника'},
 en:{
 title:'Shoots',nav_shoots:'Shoots',nav_projects:'Projects',nav_account:'Account',lang:'RU',loading:'Loading…',saved:'Saved',back:'← Back',
 my_shoots:'My shoots',no_shoots:'No shoots assigned yet. When the manager publishes a brief, it appears here and in Telegram.',
@@ -105,7 +105,7 @@ check_status:{pending:'waiting',ok:'approved',fix:'needs a fix'},accept:'Approve
 messages:'Messages',messages_hidden:'Messages are hidden: the manager has not opened them to the producer.',write:'Message',send:'Send',no_messages:'No messages yet. Telegram replies to notices also land here.',
 operator_side:'Operator',manager_side:'Manager',open_drive:'Open the folder to upload footage',no_drive:'The manager has not added a footage folder yet.',
 level:{owner:'owner',manager:'manager',producer:'producer',operator:'operator'},
-speaker_for:'Speaker',film:'Film',map:'Location map',pin:'Map pin',where:'Where',when:'When',kit_title:'Kit'}};
+speaker_for:'Speaker',film:'Film',day:'Shoot-day timing',day_start:'Start',window_end:'Institution allows until',point:'Stop',other_point:'other stop (name below)',point_label:'Stop name',do_interview:'Interview',do_beauty:'Beauty shots',travel_min:'Travel here, min',add_point:'+ Stop',no_day:'No timing yet.',ends:'Ends',total:'Total',fits:'fits the window',not_fits:'does not fit the institution window',kinds:{travel:'Travel',arrive:'Arrival, badges',setup:'Frame setup',interview:'Interview',beauty:'Beauty shots',wrap:'Wrap'},norms:'Time norms, min',pdf:'Producer PDF',min:'min',map:'Location map',pin:'Map pin',where:'Where',when:'When',kit_title:'Kit'}};
 let LANG=localStorage.getItem('rp_lang')||'ru';
 const t=k=>k.split('.').reduce((o,x)=>o&&o[x],T[LANG])??k;
 const $=s=>document.querySelector(s);
@@ -153,6 +153,8 @@ async function projectView(order){
  html+=`<div class="card"><div class="grid"><label>${t('stage')}<select id="stage" ${boss?'':'disabled'}>${ov.stages.map(s=>`<option value="${s}" ${s===ov.stage?'selected':''}>${t('stages.'+s)}</option>`).join('')}</select></label>
   <label style="display:flex;gap:10px;align-items:center;margin-top:18px"><input type="checkbox" id="pchat" style="width:22px;min-height:22px;margin:0" ${ov.producer_sees_chat?'checked':''} ${boss?'':'disabled'}>${t('producer_chat')}</label></div>
   <div class="muted">${t('level.'+ov.level)}</div></div>
+  ${boss?`<form class="card" id="norms"><h3>${t('norms')}</h3><div class="grid">${Object.keys(ov.timing).map(k=>`<label>${t('kinds.'+k)}<input type="number" min="0" max="600" name="${k}" value="${ov.timing[k]}"></label>`).join('')}</div><button class="act">${t('save')}</button></form>`:''}
+  <p><a class="link" href="/shoots/print?order=${encodeURIComponent(order)}" target="_blank" rel="noopener">${t('pdf')} →</a></p>
   <h2>${t('shoots')}</h2><div class="list">${ov.shoots.map(card).join('')||''}</div>`;
  if(boss)html+=`<details class="card"><summary>${t('new_shoot')}</summary><form id="newshoot"><div class="grid"><label>${t('city')}<input name="city" required maxlength="160"></label><label>${t('date')}<input name="date_text" maxlength="40" placeholder="14.12"></label></div><button class="primary">${t('create')}</button></form></details>
   <details class="card"><summary>${t('import')}</summary><p class="muted">${t('import_hint')}</p><textarea id="board" rows="6" placeholder='{"v":2,"shoots":[...]}'></textarea><button class="act" id="doimport">${t('import_btn')}</button></details>`;
@@ -160,6 +162,7 @@ async function projectView(order){
  $('#view').innerHTML=html;bindCards();
  $('#pick').onchange=e=>go(e.target.value?'order='+e.target.value:'');
  if(!boss)return;
+ $('#norms').onsubmit=async e=>{e.preventDefault();try{const timing=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,+v]));await api('/api/shoots/timing',{order,timing});say(t('saved'))}catch(x){say(x.message)}};
  $('#stage').onchange=async e=>{try{await api('/api/shoots/stage',{order,stage:e.target.value});say(t('saved'))}catch(x){say(x.message)}};
  $('#pchat').onchange=async e=>{try{await api('/api/shoots/producer-chat',{order,enabled:e.target.checked});say(t('saved'))}catch(x){say(x.message)}};
  $('#newshoot').onsubmit=async e=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.target));const r=await api('/api/shoots/create',{order,shoot:f});go('id='+r.id)}catch(x){say(x.message)}};
@@ -199,6 +202,7 @@ async function shootView(id){
  if(boss){h+=`<form id="briefform" style="margin-top:12px"><label>${t('brief_location')}<select name="location_id"><option value="">${t('none')}</option>${s.locations.filter(l=>l.status!=='rej').map(l=>`<option value="${esc(l.id)}" ${s.brief&&s.brief.location_id===l.id||!s.brief&&l.status==='sel'?'selected':''}>${esc(l.name)}</option>`).join('')}</select></label>
   <textarea name="body" rows="10">${esc(s.brief?s.brief.body:'')}</textarea><button type="button" class="act" id="tpl">${t('brief_template')}</button> <button class="primary">${t('publish')}</button></form>`}
  h+=`</div>`;
+ h+=`<h2>${t('day')}</h2><div class="card">${dayTable(s.day)}${boss?dayForm(s):''}</div>`;
  // Speakers.
  h+=`<h2>${t('speakers')}</h2>`+s.speakers.map(sp=>`<div class="card"><h3>${esc(sp.name)}${sp.pending?pill('wait',t('pending')):''}</h3><div class="muted">${esc(sp.kind)}</div>${sp.role?`<p>${esc(sp.role)}</p>`:''}${sp.film&&!op?`<p><b>${t('speaker_film')}:</b> ${esc(sp.film)}</p>`:''}${sp.fit?`<p><b>${t('speaker_fit')}:</b> ${esc(sp.fit)}</p>`:''}${sp.src&&!op?`<p class="muted">${t('speaker_src')}: ${esc(sp.src)}</p>`:''}${boss?`<button class="act danger" data-rmsp="${esc(sp.id)}">${t('remove')}</button>`:''}</div>`).join('');
  if(boss||prod)h+=`<details class="card"><summary>${t('add_speaker')}</summary><form id="spform"><div class="grid"><label>${t('name')}<input name="name" required></label><label>${t('speaker_kind')}<input name="kind"></label></div><label>${t('speaker_role')}<textarea name="role"></textarea></label><label>${t('speaker_film')}<textarea name="film"></textarea></label><label>${t('speaker_fit')}<input name="fit"></label><label>${t('speaker_src')}<input name="src"></label><button class="primary">${t('save')}</button></form></details>`;
@@ -235,10 +239,29 @@ async function shootView(id){
  document.querySelectorAll('[data-rmloc]').forEach(b=>b.onclick=()=>act(()=>api('/api/shoots/location/remove',{id,location_id:b.dataset.rmloc})));
  if($('#info'))$('#info').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.kit=lines(f.kit);act(()=>api('/api/shoots/update',{id,shoot:f}))};
  if($('#del'))$('#del').onclick=async()=>{try{await api('/api/shoots/delete',{id});go(back)}catch(x){say(x.message)}};
+ if($('#dayform')){
+  const f=$('#dayform');
+  $('#addpt').onclick=()=>{$('#pts').insertAdjacentHTML('beforeend',pointRow(s,{interview:true}))};
+  f.onsubmit=e=>{e.preventDefault();const points=[...f.querySelectorAll('.pt')].map(r=>{const tv=r.querySelector('[name=travel]').value;return {location_id:r.querySelector('[name=loc]').value||null,label:r.querySelector('[name=label]').value,interview:r.querySelector('[name=iv]').checked,beauty:r.querySelector('[name=bt]').checked,travel:tv===''?null:+tv}});
+   act(()=>api('/api/shoots/schedule',{id,schedule:{start:f.start.value,window_end:f.window_end.value,points}}))}}
  if($('#briefform')){
   $('#briefform').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));act(()=>api('/api/shoots/brief/publish',{id,body:f.body,location_id:f.location_id||null}),t('published'))};
   $('#tpl').onclick=()=>{const f=$('#briefform');const loc=s.locations.find(l=>l.id===f.location_id.value);f.body.value=template(s,loc)}}}
 
+function dayTable(d){
+ if(!d||!d.blocks||!d.blocks.length)return `<p class="muted">${t('no_day')}</p>`;
+ const hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+ return `<table>${d.blocks.map(b=>`<tr><td>${esc(b.from)}–${esc(b.to)}</td><td><b>${t('kinds.'+b.kind)}</b>${b.where?' · '+esc(b.where):''} <span class="muted">${b.minutes} ${t('min')}</span></td></tr>`).join('')}</table>
+ <p><b>${t('ends')}: ${esc(d.end)}</b> · ${t('total')} ${hm(d.total)}${d.fits===null?'':' · '+(d.fits?pill('ok',t('fits')):pill('no',t('not_fits')+' ('+esc(d.window_end)+')'))}</p>`}
+function pointRow(s,pt){
+ const locs=s.locations.filter(l=>l.status!=='rej');
+ return `<div class="pt card" style="background:var(--bg)"><div class="grid"><label>${t('point')}<select name="loc"><option value="">${t('other_point')}</option>${locs.map(l=>`<option value="${esc(l.id)}" ${l.id===pt.location_id?'selected':''}>${l.pin?esc(l.pin)+' · ':''}${esc(l.name)}</option>`).join('')}</select></label>
+  <label>${t('point_label')}<input name="label" value="${esc(pt.label||'')}"></label><label>${t('travel_min')}<input name="travel" type="number" min="0" max="600" value="${pt.travel??''}" placeholder="${s.day.norms.travel}"></label></div>
+  <label style="display:inline-flex;gap:8px;align-items:center;margin-right:16px"><input type="checkbox" name="iv" ${pt.interview?'checked':''} style="width:22px;min-height:22px;margin:0">${t('do_interview')}</label><label style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" name="bt" ${pt.beauty?'checked':''} style="width:22px;min-height:22px;margin:0">${t('do_beauty')}</label>
+  <button type="button" class="act danger" onclick="this.closest('.pt').remove()">${t('remove')}</button></div>`}
+function dayForm(s){
+ const d=s.day;return `<details style="margin-top:8px"><summary>${t('edit')}</summary><form id="dayform"><div class="grid"><label>${t('day_start')}<input name="start" type="time" value="${esc(d.start||'09:00')}"></label><label>${t('window_end')}<input name="window_end" type="time" value="${esc(d.window_end||'')}"></label></div>
+ <div id="pts">${(d.points.length?d.points:[{interview:true,beauty:true}]).map(pt=>pointRow(s,pt)).join('')}</div><button type="button" class="act" id="addpt">${t('add_point')}</button> <button class="primary">${t('save')}</button></form></details>`}
 function mapHtml(m,only){
  if(!m||(!m.img&&!(m.legend||[]).length))return '';
  const rows=(m.legend||[]).filter(r=>!only||only.includes(r[0]));

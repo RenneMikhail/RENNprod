@@ -65,6 +65,11 @@ class AccessMixin:
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    body=(core.ROOT/'projects.html').read_text().replace('__SESSION__',self.session_value()).encode('utf-8')
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
+  if route=='/shoots/print':
+   if not p or p['role'] not in ('owner','manager'):
+    self.send_response(303);self.send_header('Location','/login');self.end_headers();return
+   body=(core.ROOT/'shoots-print.html').read_text().replace('__SESSION__',self.session_value()).encode('utf-8')
+   self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
   if route=='/shoots':
    if not p or p['role'] not in ('owner','manager','employee'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
@@ -202,7 +207,10 @@ class AccessMixin:
        '/api/shoots/stage':lambda:shoots.set_stage(c,user,g('order'),g('stage')),
        '/api/shoots/producer-chat':lambda:shoots.set_producer_chat(c,user,g('order'),bool(g('enabled'))),
        '/api/shoots/regulation':lambda:shoots.set_regulation(c,user,g('order'),g('regulation')),
-       '/api/shoots/import':lambda:shoots.import_board(c,user,g('order'),g('board'))}
+       '/api/shoots/import':lambda:shoots.import_board(c,user,g('order'),g('board')),
+       '/api/shoots/timing':lambda:shoots.set_timing_norms(c,user,g('order'),g('timing')),
+       '/api/shoots/schedule':lambda:shoots.set_schedule(c,user,g('id'),g('schedule')),
+       '/api/shoots/print':lambda:shoots.print_pack(c,user,g('order'))}
       if route not in handlers:return self.send({'error':'Not found'},404)
       result=handlers[route]()
      return self.send(result)

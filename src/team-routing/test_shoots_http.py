@@ -40,3 +40,10 @@ class ShootHTTPTests(unittest.TestCase):
   self.assertEqual(self.request('/api/shoots/nope',{},cookie=op)[0],404)
   page=self.request('/shoots',cookie=op);self.assertEqual(page[0],200);self.assertIn(b'employee',page[1]);self.assertNotIn(b'__SESSION__',page[1])
   self.assertEqual(self.request('/shoots')[0],303)
+  self.assertEqual(self.request('/shoots/print',cookie=op)[0],303)
+  self.assertEqual(self.request('/shoots/print',cookie=mgr)[0],200)
+  with core.connect() as c:order=c.execute('SELECT order_id FROM shoot').fetchone()[0]
+  self.assertEqual(self.request('/api/shoots/print',{'order':order},cookie=op)[0],403)
+  self.assertEqual(json.loads(self.request('/api/shoots/print',{'order':order},cookie=mgr)[1])['shoots'][0]['city'],'Бостон')
+  self.assertEqual(self.request('/shoot-media/x.jpg')[0],401)
+  self.assertEqual(self.request('/shoot-media/../auth.sqlite',cookie=op)[0],404)
