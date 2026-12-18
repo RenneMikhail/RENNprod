@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RENN Prod · PDF</title>
+<style>
+@page{size:A4;margin:14mm 12mm}
+:root{--ink:#16181a;--mut:#5d6166;--line:#d6d3cc;--accent:#c97a00;--ok:#2f8a46;--no:#c0392b;--wait:#a87400}
+body{margin:0;color:var(--ink);background:#fff;font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:820px;margin:auto;padding:20px}
+.bar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:12px}
+.bar button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.bar button.ghost{background:#fff;color:var(--accent)}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:26px 0 6px;padding-top:8px;border-top:2px solid var(--ink)}
+h3{font-size:14px;margin:14px 0 4px}
+.mut{color:var(--mut)}
+.pill{display:inline-block;font-size:11px;padding:0 7px;border-radius:99px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
+.ok{color:var(--ok)}.no{color:var(--no)}.wait{color:var(--wait)}
+table{width:100%;border-collapse:collapse;margin:4px 0}
+td,th{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{font-size:11px;color:var(--mut);font-weight:600}
+.loc{break-inside:avoid;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}
+.photos{display:flex;gap:6px;margin:6px 0}
+.photos img{width:32%;height:120px;object-fit:cover;border-radius:4px}
+.map{width:100%;max-height:420px;object-fit:contain;border:1px solid var(--line);border-radius:6px}
+.pin{display:inline-block;min-width:18px;text-align:center;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;font-size:11px;margin-right:4px}
+.shoot{break-before:page}
+.shoot:first-of-type{break-before:auto}
+.toc td:first-child{width:40%}
+@media print{.bar{display:none}main{padding:0}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><button class="ghost" id="lang" type="button"></button><button id="print" type="button"></button></div>
+<div id="out" role="status">…</div>
+</main>
+<script>
+const SESSION='__SESSION__';
+const T={ru:{pdf:'Сохранить PDF',lang:'EN',stage:'Этап',generated:'Собрано',films:'Фильмы и съёмки',shoot:'Съёмка',operator:'Оператор',where:'Где',when:'Когда',speakers:'Спикеры',locations:'Локации, которые просим',map:'Карта',day:'Тайминг дня',ends:'Окончание',total:'всего',fits:'укладываемся в окно',not_fits:'не укладываемся в окно',brief:'ТЗ оператору',acked:'подтверждено',not_acked:'не подтверждено',no_brief:'не опубликовано',ask:'Ответ института',why:'Почему',risk:'Риски',contact:'Контакт',none:'—',no_film:'Без фильма',requests:'Запросы в институты',location:'Локация',status:'Статус',
+ sel:'приоритет',cand:'в списке',asks:{none:'не спрашивали',sent:'запрос отправлен',yes:'разрешили',no:'отказали'},stages:{request:'Заявка',preprod:'Препродакшн',shooting:'Съёмки',editing:'Монтаж',delivery:'Сдача',done:'Готово'},
+ kinds:{travel:'Переезд',arrive:'Заход, пропуск',setup:'Постановка кадра',interview:'Интервью',beauty:'Бьюти-шоты',wrap:'Сбор техники'},min:'мин',links:'Ссылки'},
+en:{pdf:'Save PDF',lang:'RU',stage:'Stage',generated:'Generated',films:'Films and shoots',shoot:'Shoot',operator:'Operator',where:'Where',when:'When',speakers:'Speakers',locations:'Locations we request',map:'Map',day:'Day timing',ends:'Ends',total:'total',fits:'fits the window',not_fits:'does not fit the window',brief:'Operator brief',acked:'confirmed',not_acked:'not confirmed',no_brief:'not published',ask:'Institution answer',why:'Why',risk:'Risks',contact:'Contact',none:'—',no_film:'No film',requests:'Requests to institutions',location:'Location',status:'Status',
+ sel:'priority',cand:'listed',asks:{none:'not asked',sent:'request sent',yes:'approved',no:'declined'},stages:{request:'Request',preprod:'Pre-production',shooting:'Shooting',editing:'Editing',delivery:'Delivery',done:'Done'},
+ kinds:{travel:'Travel',arrive:'Arrival, badges',setup:'Frame setup',interview:'Interview',beauty:'Beauty shots',wrap:'Wrap'},min:'min',links:'Links'}};
+let LANG=localStorage.getItem('rp_lang')||'ru';
+const t=k=>k.split('.').reduce((o,x)=>o&&o[x],T[LANG])??k;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^(https?:\/\/|\/shoot-media\/[A-Za-z0-9._-]+$)/i.test(String(u||''))?esc(u):'#';
+const order=new URLSearchParams(location.search).get('order');
+let DATA=null;
+async function load(){
+ const r=await fetch('/api/shoots/print',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':SESSION},body:JSON.stringify({order})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||r.status);return j}
+const askPill=a=>`<span class="pill ${{yes:'ok',no:'no',sent:'wait'}[a]||''}">${esc(t('asks.'+a))}</span>`;
+function shootHtml(s){
+ const d=s.day||{};let h=`<section class="shoot"><h2>${esc(s.city)}, ${esc(s.date)}${s.film?` · ${esc(s.film.name)}`:''}</h2>
+ <table><tr><td class="mut" style="width:25%">${t('where')}</td><td>${esc(s.institution)}${s.address?'<br>'+esc(s.address):''}</td></tr><tr><td class="mut">${t('when')}</td><td>${esc(s.date)} (${esc(s.timezone)})</td></tr><tr><td class="mut">${t('operator')}</td><td>${esc(s.operator||t('none'))}</td></tr>
+ <tr><td class="mut">${t('brief')}</td><td>${s.brief?`v${s.brief.version} · ${s.brief.acked?`<span class="ok">${t('acked')}</span>`:`<span class="wait">${t('not_acked')}</span>`}`:t('no_brief')}</td></tr></table>`;
+ if(s.speakers.length)h+=`<h3>${t('speakers')}</h3>`+s.speakers.map(p=>`<p><b>${esc(p.name)}</b>${p.kind?' · '+esc(p.kind):''}${p.role?'<br>'+esc(p.role):''}${p.fit?`<br><span class="mut">${esc(p.fit)}</span>`:''}</p>`).join('');
+ if(d.blocks&&d.blocks.length)h+=`<h3>${t('day')}</h3><table>${d.blocks.map(b=>`<tr><td style="width:25%">${esc(b.from)}–${esc(b.to)}</td><td>${t('kinds.'+b.kind)}${b.where?' · '+esc(b.where):''} <span class="mut">${b.minutes} ${t('min')}</span></td></tr>`).join('')}</table>
+  <p><b>${t('ends')} ${esc(d.end)}</b>, ${t('total')} ${Math.floor(d.total/60)}:${String(d.total%60).padStart(2,'0')}${d.fits===null?'':` · <span class="${d.fits?'ok':'no'}">${d.fits?t('fits'):t('not_fits')} (${esc(d.window_end)})</span>`}</p>`;
+ const m=s.map||{};
+ if(m.img||(m.legend||[]).length)h+=`<h3>${t('map')}</h3>${m.img?`<img class="map" src="${safeUrl(m.img)}" alt="">`:''}${m.cr?`<div class="mut">${esc(m.cr)}</div>`:''}${(m.legend||[]).length?`<table>${m.legend.map(([n,a,b])=>`<tr><td style="width:40%"><span class="pin">${esc(n)}</span>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`:''}`;
+ if(s.locations.length)h+=`<h3>${t('locations')}</h3>`+s.locations.map(l=>`<div class="loc"><b>${l.pin?`<span class="pin">${esc(l.pin)}</span>`:''}${esc(l.name)}</b> <span class="pill ${l.status==='sel'?'ok':''}">${t(l.status)}</span>${askPill(l.ask)}
+  ${l.name_en?`<div class="mut">${esc(l.name_en)}</div>`:''}${l.address?`<div>${esc(l.address)}</div>`:''}
+  ${(l.photos||[]).length?`<div class="photos">${l.photos.slice(0,3).map(([src])=>`<img src="${safeUrl(src)}" alt="">`).join('')}</div>`:''}
+  ${l.why?`<div><b>${t('why')}:</b> ${esc(l.why)}</div>`:''}${l.risk?`<div><b>${t('risk')}:</b> ${esc(l.risk)}</div>`:''}${l.contact?`<div class="mut">${t('contact')}: ${esc(l.contact)}</div>`:''}
+  ${(l.links||[]).length?`<div class="mut">${t('links')}: ${l.links.map(([c,u])=>`<a href="${safeUrl(u)}">${esc(c)}</a>`).join(' · ')}</div>`:''}</div>`).join('');
+ return h+`</section>`}
+function render(){
+ const d=DATA;document.documentElement.lang=LANG;document.title='RENN Prod · '+d.title;
+ document.getElementById('print').textContent=t('pdf');document.getElementById('lang').textContent=t('lang');
+ const byFilm=[...d.films.map(f=>({name:f.name,doc:f.doc,ids:f.shoots})),{name:t('no_film'),ids:d.shoots.filter(s=>!s.film_id).map(s=>s.id)}].filter(f=>f.ids.length);
+ const shoot=id=>d.shoots.find(s=>s.id===id);
+ let h=`<h1>${esc(d.title)}</h1><div class="mut">${esc(d.city)} · ${t('stage')}: ${t('stages.'+d.stage)} · ${t('generated')} ${esc(d.generated_at.slice(0,16).replace('T',' '))} UTC</div>
+ <h3>${t('films')}</h3><table class="toc">${byFilm.map(f=>`<tr><td><b>${esc(f.name)}</b>${f.doc?`<br><span class="mut">${esc(f.doc)}</span>`:''}</td><td>${f.ids.map(id=>{const s=shoot(id);return `${esc(s.city)}, ${esc(s.date)} · ${esc(s.operator||t('none'))}`}).join('<br>')}</td></tr>`).join('')}</table>
+ <h3>${t('requests')}</h3><table><tr><th>${t('shoot')}</th><th>${t('location')}</th><th>${t('status')}</th><th>${t('ask')}</th></tr>${d.shoots.flatMap(s=>s.locations.map(l=>`<tr><td>${esc(s.institution||s.city)}</td><td>${l.pin?`<span class="pin">${esc(l.pin)}</span>`:''}${esc(l.name_en||l.name)}</td><td>${t(l.status)}</td><td>${askPill(l.ask)}</td></tr>`)).join('')}</table>`;
+ h+=byFilm.flatMap(f=>f.ids.map(id=>shootHtml(shoot(id)))).join('');
+ document.getElementById('out').innerHTML=h}
+document.getElementById('print').onclick=()=>window.print();
+document.getElementById('lang').onclick=()=>{LANG=LANG==='ru'?'en':'ru';localStorage.setItem('rp_lang',LANG);render()};
+load().then(d=>{DATA=d;render()}).catch(e=>{document.getElementById('out').textContent=e.message});
+</script>
+</body>
+</html>
