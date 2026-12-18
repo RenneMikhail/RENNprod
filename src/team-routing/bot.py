@@ -30,8 +30,8 @@ FIELDS=[('name','Как вас зовут?'),('city','Ваш город?'),('rol
 CONSENT_TEXT=('Согласны сохранить анкету в локальной базе RENN Prod для рассмотрения проектного сотрудничества?\n'
     'Ответьте <b>ДА</b>.\nКонтакты не подтверждаются автоматически, квалификацию проверит человек.\n'
     '<i>(Задания и доход не гарантируются.)</i>')
-BUTTONS={'Анкета':'/start','Профиль':'/profile','Предложения':'/offers','Занятость':'/blocks','Заявки':'/requests','Отмена':'/cancel'}
-MENU={'keyboard':[[{'text':'Анкета'},{'text':'Профиль'}],[{'text':'Предложения'},{'text':'Занятость'}],[{'text':'Заявки'}]],'resize_keyboard':True,'is_persistent':True}
+BUTTONS={'Съёмки':'/shoots','Анкета':'/start','Профиль':'/profile','Предложения':'/offers','Занятость':'/blocks','Заявки':'/requests','Отмена':'/cancel'}
+MENU={'keyboard':[[{'text':'Съёмки'}],[{'text':'Анкета'},{'text':'Профиль'}],[{'text':'Предложения'},{'text':'Занятость'}],[{'text':'Заявки'}]],'resize_keyboard':True,'is_persistent':True}
 
 def parse_field(field,text):
     t=text.strip()
@@ -60,8 +60,11 @@ def parse_field(field,text):
 def handle(message,connection=None):
     if message.get('chat',{}).get('type')!='private' or message.get('from',{}).get('is_bot') or message.get('chat',{}).get('id')!=message.get('from',{}).get('id'):return None
     ident=message['from']['id'];raw=message.get('text','').strip();text=raw
-    if not text:return 'Отправьте текстовый ответ или нажмите «Анкета».'
     with (core.nullcontext(connection) if connection else core.connect()) as c:
+        shoot_reply=shoot_message(message,c)
+        if shoot_reply is not None:return shoot_reply
+        if not text:return 'Отправьте текстовый ответ или нажмите «Анкета».'
+        if text in ('Съёмки','/shoots'):return shoot_list(ident,c)
         in_draft=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone() is not None
         if not in_draft or raw=='Отмена':text=BUTTONS.get(raw,raw)  # inside a questionnaire, button labels are answers
         if text.split(' ')[0]=='/invite':
@@ -172,6 +175,86 @@ def handle(message,connection=None):
         c.execute('UPDATE bot_state SET step=?,payload=? WHERE telegram_id=?',(step+1,json.dumps(p,ensure_ascii=False),ident))
         return FIELDS[step+1][1]
 
+def _operator(ident,c):
+    row=c.execute('SELECT id FROM specialist WHERE telegram_id=?',(ident,)).fetchone()
+    return row['id'] if row else None
+
+def _manages_shoot(ident,shoot_id,c):
+    import telegram_link,shoots
+    actor=telegram_link.principal(ident,c)
+    try:return actor if actor and shoots.level(c,actor,shoot_id) in ('owner','manager') else None
+    except ValueError:return None
+
+def shoot_list(ident,c):
+    import shoots
+    shoots.schema(c);sid=_operator(ident,c)
+    rows=c.execute("SELECT s.*,o.title FROM shoot s JOIN orders o ON o.id=s.order_id WHERE s.operator_id=? AND s.status!='delivered' ORDER BY s.date_text",(sid,)).fetchall() if sid else []
+    if not rows:return 'Назначенных съёмок нет. ТЗ придёт сюда, как только менеджер его опубликует.'
+    lines=['Ваши съёмки:']
+    for r in rows:
+        b=c.execute('SELECT version FROM shoot_brief WHERE shoot_id=? ORDER BY version DESC LIMIT 1',(r['id'],)).fetchone()
+        lines.append(f"• {r['city']}, {r['date_text']} · {r['title']}\n  ТЗ: {'версия '+str(b['version']) if b else 'ещё нет'}"+(f"\n  Папка: {r['drive_url']}" if r['drive_url'] else ''))
+    lines.append('\nПеред REC пришлите сюда фото кадра и площадки сбоку. Полное ТЗ и регламент — в кабинете, раздел «Съёмки».')
+    return '\n'.join(lines)
+
+def shoot_message(message,c):
+    """Telegram side of shoots: a reply to one of our notices becomes a shoot message; a photo from an operator becomes the setup check."""
+    import shoots
+    ident=message['from']['id'];shoots.schema(c)
+    replied=message.get('reply_to_message') or {}
+    shoot_id=shoots.notice_for_reply(c,ident,replied.get('message_id')) if replied else None
+    photo=message.get('photo')
+    if not photo and not shoot_id:return None
+    sid=_operator(ident,c)
+    if photo:
+        if not sid:return 'Фото принимаются только от оператора, назначенного на съёмку.'
+        if not shoot_id:
+            rows=c.execute("SELECT id FROM shoot WHERE operator_id=? AND status IN ('brief','ready','filming')",(sid,)).fetchall()
+            if len(rows)!=1:return 'Не понял, к какой съёмке фото. Ответьте фото (reply) на сообщение с ТЗ или загрузите его в кабинете.'
+            shoot_id=rows[0]['id']
+        file_id=str(max(photo,key=lambda p:p.get('file_size',0) or p.get('width',0)).get('file_id',''))[:200]
+        if not file_id:return 'Фото не получено, попробуйте ещё раз.'
+        recent=c.execute("SELECT id,photos FROM setup_check WHERE shoot_id=? AND specialist_id=? AND status='pending' AND created_at>? ORDER BY created_at DESC LIMIT 1",(shoot_id,sid,(core.datetime.now(core.timezone.utc)-core.timedelta(minutes=10)).isoformat())).fetchone()
+        try:
+            if recent and shoots.add_setup_photo(c,recent['id'],file_id):
+                s=c.execute('SELECT * FROM shoot WHERE id=?',(shoot_id,)).fetchone()
+                shoots.queue_managers(c,s,'setup_photo',recent['id']+':'+str(len(json.loads(recent['photos']))),{'file':file_id})
+                return 'Фото добавлено к проверке. Ждите «Принято» от менеджера.'
+            shoots.submit_setup_as(c,sid,shoot_id,telegram_files=[file_id],note=(message.get('caption') or '')[:1000])
+        except (ValueError,PermissionError) as e:return str(e)
+        return 'Фото кадра отправлено менеджеру. Не начинайте запись, пока не придёт «Принято».'
+    body=(message.get('text') or message.get('caption') or '').strip()
+    if not body:return 'Ответ пустой.'
+    s=c.execute('SELECT * FROM shoot WHERE id=?',(shoot_id,)).fetchone()
+    try:
+        if sid and s['operator_id']==sid:
+            name=c.execute('SELECT name FROM specialist WHERE id=?',(sid,)).fetchone()['name']
+            shoots.post_message(c,{'id':'tg','role':'employee','specialist_id':sid,'username':name},shoot_id,body,name)
+            return 'Вопрос передан менеджеру.'
+        actor=_manages_shoot(ident,shoot_id,c)
+        if not actor:return 'Нет доступа к этой съёмке.'
+        shoots.post_message(c,actor,shoot_id,body,actor.get('username',''))
+        return 'Ответ отправлен оператору.'
+    except (ValueError,PermissionError) as e:return str(e)
+
+def shoot_callback(data,ident,c):
+    import shoots
+    shoots.schema(c);parts=data.split(':')
+    try:
+        if parts[0]=='sb' and len(parts)==2:
+            b=c.execute('SELECT shoot_id FROM shoot_brief WHERE id=?',(parts[1],)).fetchone();sid=_operator(ident,c)
+            if not b or not sid:return 'ТЗ недоступно.'
+            r=shoots.ack_brief_as(c,sid,b['shoot_id'],parts[1])
+            return f"Спасибо, ТЗ версии {r['version']} отмечено как прочитанное."
+        if parts[0]=='sc' and len(parts)==3 and parts[2] in ('ok','fix'):
+            ch=c.execute('SELECT shoot_id FROM setup_check WHERE id=?',(parts[1],)).fetchone()
+            actor=_manages_shoot(ident,ch['shoot_id'],c) if ch else None
+            if not actor:return 'Нет права принимать кадр по этой съёмке.'
+            shoots.decide_setup_as(c,actor['id'],parts[1],parts[2])
+            return 'Кадр принят, оператор получит «можно писать».' if parts[2]=='ok' else 'Оператор получит «поправить». Подробный комментарий можно оставить в кабинете или ответом на фото.'
+    except (ValueError,PermissionError) as e:return str(e)
+    return 'Кнопка недоступна.'
+
 LABELS={**core.ROLE_LABELS, **core.RATE_UNITS, **{'interview': 'Интервью', 'multicam': 'Мультикамера', 'color': 'Цвет', 'editing': 'Монтаж', 'generation': 'AI-генерация', 'coordination': 'Координация', 'shoot': 'Съёмка', 'edit': 'Монтаж', 'generate': 'Генерация', 'city': 'В своём городе', 'travel': 'Готов к выездам', 'remote': 'Удалённо', 'none': 'Без своей техники', 'camera_audio': 'Камера и звук', 'studio': 'Студия', 'ru': 'Русский', 'en': 'Английский', 'es': 'Испанский', 'ka': 'Грузинский', 'ДА': 'Согласен'}}
 MULTI={'roles','skills','tasks','languages'}
 def choices(field):
@@ -195,6 +278,7 @@ def prompt(ident,connection):
 def callback(query,c):
     sender=query.get('from',{});msg=query.get('message',{});ident=sender.get('id')
     if not ident or sender.get('is_bot') or msg.get('chat',{}).get('type')!='private' or msg['chat'].get('id')!=ident:return 'Кнопка недоступна.'
+    if query.get('data','').startswith(('sb:','sc:')):return shoot_callback(query['data'],ident,c)
     if query.get('data','').startswith('intake:'):
         import auth,telegram_link,intake_delivery
         actor=telegram_link.principal(ident,c)
