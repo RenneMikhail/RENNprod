@@ -195,6 +195,7 @@ def read(job):
         asked = str(item.get('day_words') or '').strip()
         day_words = _week_ahead(day_words, source['text'])
         day = dates_ru.resolve_date(day_words, sent, date.fromisoformat(event['day']) if event else None)
+        if not day and action == 'create' and asked and not day_words:day = dates_ru.resolve_date(source['text'], sent)  # the model invented the word, the message itself has the day
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
         if not start and action == 'create':  # the model glued «без четверти два» to the date
             lost = re.search(r'\bбез \w+(?: минут)? \w+(?: утра| дня| вечера| ночи)?', source['text'].lower())

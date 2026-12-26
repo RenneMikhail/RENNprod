@@ -74,6 +74,8 @@ class GroupTests(Base):
         self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'послезавтра', 'time_words': 'в 16:00'})
         self.say('Завтра в 18:00 ещё созвон', user=2);self.analyze({'action': 'update', 'ref': 'E2', 'day_words': 'через год', 'time_words': 'в 18:00', 'message': 5});self.assertEqual([e['day'] for e in self.rows("SELECT day FROM calendar_event WHERE start_time='18:00'")], ['2099-12-27'])
         with core.connect() as c:c.execute("DELETE FROM calendar_event WHERE start_time='18:00'")
+        self.say('Завтра в 19:00 созвон', user=2);self.analyze({'kind': 'call', 'title': 'Созвон', 'day_words': 'через год', 'time_words': 'в 19:00', 'message': 7});self.assertEqual([e['day'] for e in self.rows("SELECT day FROM calendar_event WHERE start_time='19:00'")], ['2099-12-27'])
+        with core.connect() as c:c.execute("DELETE FROM calendar_event WHERE start_time='19:00'")
         got = {e['kind']: (e['day'], e['start_time'], e['status'], e['title']) for e in self.rows('SELECT * FROM calendar_event')}
         self.assertEqual(got, {'shoot': ('2099-12-28', '12:00', 'confirmed', 'Съёмка подкаста'), 'call': ('2099-12-27', '16:00', 'tentative', 'Созвон')})
 
