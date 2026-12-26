@@ -194,7 +194,16 @@
   }
  ],
  "sources": [
+  "ijnet_news",
   "sb_event",
   "vm_event"
+ ],
+ "experts": [
+  {
+   "who": "Sarah Espedido",
+   "known": "International Journalists' Network",
+   "text": "Четверть общих планов, четверть средних, половина крупных. Звук слушать в наушниках",
+   "basis": "ijnet_news"
+  }
  ]
 }

@@ -258,11 +258,30 @@
   {
    "text": "Список кадров получить за две недели",
    "basis": "candid"
+  },
+  {
+   "text": "На церемонии поставить одну камеру без оператора: будет вторая точка",
+   "basis": "nfs_wedding"
   }
  ],
  "sources": [
-  "filmlifestyle",
+  "nfs_wedding",
+  "candid",
   "theknot",
-  "candid"
+  "filmlifestyle"
+ ],
+ "experts": [
+  {
+   "who": "Jason Magbanua",
+   "known": "около 20 лет в профессии",
+   "text": "Четыре оператора, два помощника на свет и звук, отдельный монтажёр в тот же день",
+   "basis": "nfs_wedding"
+  },
+  {
+   "who": "Sarah Pendergraft, Matt Johnson",
+   "known": "свадебные режиссёры",
+   "text": "5–7 источников звука на сцену. На 8–10 часов съёмки уходит 40–50 часов монтажа",
+   "basis": "nfs_wedding"
+  }
  ]
 }

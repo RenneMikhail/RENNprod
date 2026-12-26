@@ -53,6 +53,15 @@
    "needs": [],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "script_supervisor.4",
+   "stage": "prep",
+   "text": "Сценарий у вас? Сколько дней нужно на разбор и хронометраж?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -70,9 +79,28 @@
   {
    "text": "Костюм или реквизит отличается в кадрах одной сцены",
    "basis": "sb_micro"
+  },
+  {
+   "text": "Позвали за день до съёмки, разбор сделать не успели",
+   "basis": "horton"
+  },
+  {
+   "text": "Остановили дубль слишком рано",
+   "basis": "horton"
   }
  ],
  "sources": [
+  "horton",
+  "murch",
+  "sb_micro",
   "ss_script"
+ ],
+ "experts": [
+  {
+   "who": "Sarah Horton",
+   "known": "скрипт-супервайзер",
+   "text": "Просит не меньше двух недель до съёмки. Читает с хронометром, разбирает дни истории и рассылает разбор цехам",
+   "basis": "horton"
+  }
  ]
 }

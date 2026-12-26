@@ -94,8 +94,24 @@
   }
  ],
  "sources": [
-  "vm_event",
+  "asc_interview",
+  "kp_gaffers",
   "candid",
-  "vidpros_estate"
+  "vidpros_estate",
+  "vm_event"
+ ],
+ "experts": [
+  {
+   "who": "Jay Holben",
+   "known": "технический редактор American Cinematographer",
+   "text": "На интервью две камеры по одну сторону взгляда, герой не у стены, окно сбоку как рисующий свет",
+   "basis": "asc_interview"
+  },
+  {
+   "who": "Николай Богачев, Фёдор Друзин",
+   "known": "«Троцкий»; студия «Велес»",
+   "text": "Оператор может хорошо вести камеру и плохо понимать свет. Это видно в картинке, поэтому нужен гафер",
+   "basis": "kp_gaffers"
+  }
  ]
 }

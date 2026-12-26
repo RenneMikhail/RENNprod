@@ -63,6 +63,15 @@
  ],
  "sources": [
   "liddell_reels",
-  "ytzolo"
+  "ytzolo",
+  "art_title"
+ ],
+ "experts": [
+  {
+   "who": "Will Perkins",
+   "known": "редактор Art of the Title",
+   "text": "Несколько студий предлагают свои варианты по заданию. Выбирает продюсер или шоураннер, дальше идут круги правок",
+   "basis": "art_title"
+  }
  ]
 }

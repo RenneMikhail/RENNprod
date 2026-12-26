@@ -281,9 +281,32 @@
   }
  ],
  "sources": [
+  "horton",
+  "emerson_safety",
   "midlands",
   "lwlies",
   "bfi",
-  "sb_stages"
+  "sb_stages",
+  "usc_safety"
+ ],
+ "experts": [
+  {
+   "who": "Sarah Horton",
+   "known": "скрипт-супервайзер",
+   "text": "Сценарий прочитать вслух с секундомером: так узнают настоящую длину",
+   "basis": "horton"
+  },
+  {
+   "who": "Emerson College",
+   "known": "киношкола, правила безопасности",
+   "text": "Смена не длиннее 12 часов вместе со сбором и разборкой, между сменами 10 часов",
+   "basis": "emerson_safety"
+  },
+  {
+   "who": "University of Southern California",
+   "known": "киношкола",
+   "text": "План безопасности к сценарию и письменный договор с хозяином каждого места",
+   "basis": "usc_safety"
+  }
  ]
 }

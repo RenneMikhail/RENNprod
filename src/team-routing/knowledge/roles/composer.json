@@ -29,6 +29,15 @@
    ],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "composer.2",
+   "stage": "script",
+   "text": "Какие песни звучат прямо в кадре? Права на них нужны до съёмки.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -46,11 +55,31 @@
   },
   {
    "text": "Музыку согласуют после монтажа, приходится перемонтировать",
-   "basis": "sb_ad"
+   "basis": "bright"
+  },
+  {
+   "text": "На музыку не заложили денег",
+   "basis": "bright"
   }
  ],
  "sources": [
+  "schrader_score",
+  "bright",
   "sb_micro",
   "sb_ad"
+ ],
+ "experts": [
+  {
+   "who": "Matt Schrader",
+   "known": "фильм Score о композиторах",
+   "text": "Композитора зовут рано: Циммер начал «Тёмного рыцаря» до того, как сложились герои. Показывают монтаж без чужой музыки",
+   "basis": "schrader_score"
+  },
+  {
+   "who": "Lucy Bright",
+   "known": "«Тар», Aftersun",
+   "text": "Музыке нужна своя строка в смете, а не запас. Правообладателю показывают сцену целиком",
+   "basis": "bright"
+  }
  ]
 }

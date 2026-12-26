@@ -1,0 +1,114 @@
+{
+ "version": 1,
+ "status": "Найдено поиском 26.12.2026, никто ещё не смотрел. Фактов отсюда в базе нет.",
+ "videos": [
+  {
+   "title": "Producers Guild of America",
+   "url": "https://www.youtube.com/channel/UCT70dKLwD4dIJdHQ9AyfwuQ",
+   "about": "Гильдия продюсеров США: панели о продюсировании, безопасности, смете",
+   "roles": [
+    "producer",
+    "line_producer"
+   ]
+  },
+  {
+   "title": "Cooke Optics",
+   "url": "https://www.youtube.com/channel/UC-Ya9gBlwOhRwtloTn1hvbA",
+   "about": "Операторы разбирают свои сцены",
+   "roles": [
+    "dop",
+    "camera",
+    "gaffer"
+   ]
+  },
+  {
+   "title": "Мосфильм-Мастер",
+   "url": "https://www.youtube.com/@MOSFILMMASTER",
+   "about": "Канал при киноконцерне «Мосфильм»",
+   "roles": [
+    "dop",
+    "director",
+    "sound"
+   ]
+  },
+  {
+   "title": "BAFTA, художник-постановщик Мария Джуркович",
+   "url": "https://www.youtube.com/watch?v=6Bzvmk6cvx4",
+   "about": "Короткий мастер-класс",
+   "roles": [
+    "art"
+   ]
+  },
+  {
+   "title": "BAFTA, звук: Джеймс Мэзер",
+   "url": "https://www.youtube.com/watch?v=A85VlA3mkx8",
+   "about": "Короткий мастер-класс",
+   "roles": [
+    "sound",
+    "sound_post"
+   ]
+  },
+  {
+   "title": "Леонид Коновалов, режиссура монтажа",
+   "url": "https://www.youtube.com/watch?v=UcpNDFhatGk",
+   "about": "Мастер-класс кинооператора и преподавателя ВГИК",
+   "roles": [
+    "editor",
+    "dop"
+   ]
+  },
+  {
+   "title": "ВГИК: режиссура ТВ, мастер-класс Н. В. Скуйбина",
+   "url": "https://www.youtube.com/watch?v=fe03_ftNG_E",
+   "about": "Мастер-класс",
+   "roles": [
+    "director",
+    "stream_director"
+   ]
+  },
+  {
+   "title": "Андрей Левин, «Мосфильм»",
+   "url": "https://www.youtube.com/watch?v=AF_pbo0VjtU",
+   "about": "Звукорежиссёр о записи музыки к кино",
+   "roles": [
+    "composer",
+    "sound_post"
+   ]
+  },
+  {
+   "title": "Ассистенты оператора-постановщика в кино",
+   "url": "https://www.youtube.com/watch?v=pb7iQI7bJ70",
+   "about": "Разговор о работе ассистентов камеры",
+   "roles": [
+    "ac1",
+    "ac2"
+   ]
+  },
+  {
+   "title": "Второй режиссёр игрового кино и рекламы: в чём разница",
+   "url": "https://www.youtube.com/watch?v=rAXILfuQ39Q",
+   "about": "Разговор о профессии",
+   "roles": [
+    "ad1"
+   ]
+  },
+  {
+   "title": "Боб Йомен о кадрах Уэса Андерсона",
+   "url": "https://www.youtube.com/watch?v=EyklUXwIUbQ",
+   "about": "Оператор разбирает свои сцены",
+   "roles": [
+    "dop",
+    "grip"
+   ]
+  },
+  {
+   "title": "Репортаж о пульте шоу в перерыве Super Bowl 50",
+   "url": "https://www.youtube.com/watch?v=gfjWjkTP4p8",
+   "about": "Аппаратная в прямом эфире",
+   "roles": [
+    "stream_director",
+    "stream_tech"
+   ]
+  }
+ ]
+}

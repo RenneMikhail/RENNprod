@@ -58,6 +58,15 @@
    ],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "fpv.4",
+   "stage": "confirm",
+   "text": "Сколько аккумуляторов берёте? Один полёт длится 10–25 минут.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -78,10 +87,30 @@
   {
    "text": "Прилетели без лицензии, материал нельзя использовать в коммерции",
    "basis": "sb_estate"
+  },
+  {
+   "text": "Пилота позвали, когда кадр уже придуман и техника выбрана",
+   "basis": "asc_drone"
   }
  ],
  "sources": [
+  "asc_drone",
+  "dugdale",
   "cined_travel",
   "sb_estate"
+ ],
+ "experts": [
+  {
+   "who": "Izquierdo, des Cognets, Nicole Hirsch Whitaker",
+   "known": "пилоты и оператор, ASC",
+   "text": "Пилота зовут рано: он выбирает дрон под камеру и едет на осмотр. Полёт длится 10–25 минут",
+   "basis": "asc_drone"
+  },
+  {
+   "who": "Paul Dugdale, Brett Turnbull",
+   "known": "концертный фильм Coldplay",
+   "text": "Большой дрон летал только по краю стадиона, близкие проходы делал маленький",
+   "basis": "dugdale"
+  }
  ]
 }

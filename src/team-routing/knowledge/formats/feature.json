@@ -14,7 +14,10 @@
   "high": 60,
   "basis": "inference"
  },
- "output_per_day": null,
+ "output_per_day": {
+  "pages": "1,5–3",
+  "basis": "scriptnotes216"
+ },
  "summary": "Длинная цепочка с отдельной группой на каждый цех. Деньги и расписание закрываются до съёмок, потому что каждый лишний день стоит как маленький фильм.",
  "stages": [
   {
@@ -438,16 +441,61 @@
   {
    "text": "Объекты снимают по месту, а не по порядку сценария",
    "basis": "sb_micro"
+  },
+  {
+   "text": "Монтаж и пост занимают около 23 недель по календарю опытного руководителя поста",
+   "basis": "kirhoffer"
+  },
+  {
+   "text": "Ошибка в плане на большом фильме стоит до полумиллиона долларов за день",
+   "basis": "dga_ads"
+  },
+  {
+   "text": "Руководителя поста нанимают в подготовке",
+   "basis": "kirhoffer"
   }
  ],
  "sources": [
+  "dga_film",
+  "pga_film",
+  "scriptnotes216",
+  "vgik_production",
   "sb_stages",
+  "netflix_3copies",
+  "sb_micro",
+  "kirhoffer",
+  "dga_ads",
   "sb_prepro",
   "pd_budget",
   "midlands",
   "vfx_bid",
-  "netflix_3copies",
   "frameio_prep",
   "profstd_producer"
+ ],
+ "experts": [
+  {
+   "who": "Directors Guild of America",
+   "known": "гильдия режиссёров США",
+   "text": "На режиссёрскую версию 10 недель или день монтажа на два съёмочных дня, что длиннее",
+   "basis": "dga_film"
+  },
+  {
+   "who": "Producers Guild of America",
+   "known": "гильдия продюсеров США",
+   "text": "Разработка, подготовка, съёмка, пост и выпуск: за каждый этап отвечает продюсер",
+   "basis": "pga_film"
+  },
+  {
+   "who": "Craig Mazin",
+   "known": "Chernobyl",
+   "text": "В полном метре обычно снимают полторы-три страницы в день",
+   "basis": "scriptnotes216"
+  },
+  {
+   "who": "ВГИК",
+   "known": "курс «Организация производства»",
+   "text": "После съёмок идёт монтажно-тонировочный период, потом сдача и прокатное удостоверение",
+   "basis": "vgik_production"
+  }
  ]
 }

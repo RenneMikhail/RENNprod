@@ -1,0 +1,161 @@
+{
+ "version": 1,
+ "rule": "Здесь опытные люди говорят разное. Бот не выбирает за человека: показывает обе стороны тому, кто решает.",
+ "debates": [
+  {
+   "id": "questions",
+   "topic": "Готовить ли список вопросов к интервью",
+   "roles": [
+    "host",
+    "screenwriter",
+    "director"
+   ],
+   "views": [
+    {
+     "who": "NPR Training",
+     "text": "Записать, перечитать перед входом и убрать",
+     "basis": "npr_interview"
+    },
+    {
+     "who": "Errol Morris",
+     "text": "Список мешает слушать, не готовить совсем",
+     "basis": "morris"
+    },
+    {
+     "who": "Matt Tyrnauer",
+     "text": "Писать список, но уходить от него",
+     "basis": "dga_docs"
+    }
+   ],
+   "advice": {
+    "text": "Список прислать ведущему заранее, в кадр не брать.",
+    "basis": "inference"
+   }
+  },
+  {
+   "id": "preinterview",
+   "topic": "Говорить ли с героем до съёмки",
+   "roles": [
+    "host",
+    "story_producer",
+    "producer"
+   ],
+   "views": [
+    {
+     "who": "Michael Indjeian",
+     "text": "Говорить со всеми гостями заранее",
+     "basis": "pga_travel"
+    },
+    {
+     "who": "Steve James",
+     "text": "Не проводить: живой разговор лучше",
+     "basis": "dga_docs"
+    }
+   ],
+   "advice": {
+    "text": "Для студии и поездки говорить заранее о теме и быте. Для личной истории решает режиссёр.",
+    "basis": "inference"
+   }
+  },
+  {
+   "id": "flags",
+   "topic": "Кто ставит флаги и рамы",
+   "roles": [
+    "grip",
+    "gaffer",
+    "lighting"
+   ],
+   "views": [
+    {
+     "who": "American Cinematographer",
+     "text": "В США грипы, в Европе свет",
+     "basis": "asc_grip"
+    },
+    {
+     "who": "Кинопоиск, гаферы",
+     "text": "В России гафер часто совмещает обе работы",
+     "basis": "kp_gaffers"
+    }
+   ],
+   "advice": {
+    "text": "Спросить гафера один раз в начале проекта.",
+    "basis": "inference"
+   }
+  },
+  {
+   "id": "temp_music",
+   "topic": "Ставить ли чужую музыку в черновой монтаж",
+   "roles": [
+    "editor",
+    "composer",
+    "director"
+   ],
+   "views": [
+    {
+     "who": "Matt Schrader",
+     "text": "Композиторы это не любят, показывать без музыки",
+     "basis": "schrader_score"
+    },
+    {
+     "who": "Randy Thom",
+     "text": "На первой встрече по звуку временные звуки помогают понять замысел",
+     "basis": "thom"
+    }
+   ],
+   "advice": {
+    "text": "Монтажу временная музыка нужна, композитору отдать и версию без неё.",
+    "basis": "inference"
+   }
+  },
+  {
+   "id": "director_when",
+   "topic": "Когда звать режиссёра в рекламу",
+   "roles": [
+    "client",
+    "producer",
+    "director"
+   ],
+   "views": [
+    {
+     "who": "Little Black Book, продюсеры",
+     "text": "До готового сценария",
+     "basis": "lbb_directors"
+    },
+    {
+     "who": "AICP",
+     "text": "Через тендер, не больше трёх режиссёров",
+     "basis": "aicp"
+    }
+   ],
+   "advice": {
+    "text": "Если заказчик выбирает режиссёра сам, спросить об этом до сценария.",
+    "basis": "inference"
+   }
+  },
+  {
+   "id": "coverage",
+   "topic": "Снимать ли общий и крупный план одновременно",
+   "roles": [
+    "dop",
+    "sound",
+    "director"
+   ],
+   "views": [
+    {
+     "who": "Willie Burton",
+     "text": "Мешает буму, лучше по очереди",
+     "basis": "burton"
+    },
+    {
+     "who": "TheWrap, микродрамы",
+     "text": "Три камеры сразу спасают расписание",
+     "basis": "thewrap"
+    }
+   ],
+   "advice": {
+    "text": "На большом темпе ставить петлички и предупреждать звук заранее.",
+    "basis": "inference"
+   }
+  }
+ ]
+}

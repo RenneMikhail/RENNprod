@@ -73,10 +73,30 @@
   {
    "text": "Площадка готова под один образ, а героя собрали в другом",
    "basis": "petapixel"
+  },
+  {
+   "text": "Дорогую модель выбрали раньше, чем посчитали место и декорации",
+   "basis": "bof_chambers"
   }
  ],
  "sources": [
+  "bof_chambers",
+  "bafta_costume",
   "petapixel",
   "vc_reklama"
+ ],
+ "experts": [
+  {
+   "who": "Lucinda Chambers",
+   "known": "бывший директор моды British Vogue",
+   "text": "Работа начинается за недели или месяцы. Задание с настроением, моделью и местом держит всё остальное",
+   "basis": "bof_chambers"
+  },
+  {
+   "who": "Sandy Powell, Alexandra Byrne",
+   "known": "мастер-классы BAFTA",
+   "text": "Первый вопрос режиссёру: на что должно быть похоже",
+   "basis": "bafta_costume"
+  }
  ]
 }

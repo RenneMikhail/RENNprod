@@ -80,7 +80,30 @@
   }
  ],
  "sources": [
+  "scriptnotes216",
+  "gilligan",
   "vimeo_course",
-  "ytzolo"
+  "ytzolo",
+  "tsekalo"
+ ],
+ "experts": [
+  {
+   "who": "John August, Craig Mazin",
+   "known": "Big Fish, Chernobyl",
+   "text": "Переписывать приходится и за часы до съёмки. Сначала выяснить, кто на самом деле принимает решение",
+   "basis": "scriptnotes216"
+  },
+  {
+   "who": "Vince Gilligan",
+   "known": "Breaking Bad",
+   "text": "Шоураннер сначала писатель: ведёт комнату авторов и даёт замечания на каждую серию",
+   "basis": "gilligan"
+  },
+  {
+   "who": "Александр Цекало",
+   "known": "«Среда»: «Метод», «Мажор»",
+   "text": "Большинство проблем российских сериалов начинается со сценария",
+   "basis": "tsekalo"
+  }
  ]
 }

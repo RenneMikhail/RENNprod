@@ -78,5 +78,22 @@
    "basis": "inference"
   }
  ],
- "sources": []
+ "sources": [
+  "dga_docs",
+  "npr_interview"
+ ],
+ "experts": [
+  {
+   "who": "Liz Garbus, Alex Gibney, Steve James",
+   "known": "документальные фильмы",
+   "text": "Герой говорит, когда видит, что его готовы слушать. На доверие уходят месяцы",
+   "basis": "dga_docs"
+  },
+  {
+   "who": "NPR Training",
+   "known": "радио NPR",
+   "text": "Герою до первого вопроса под запись говорят, о чём материал и где он выйдет",
+   "basis": "npr_interview"
+  }
+ ]
 }

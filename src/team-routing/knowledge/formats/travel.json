@@ -265,10 +265,23 @@
   {
    "text": "Правила для дронов и съёмки в каждой стране свои: проверять перед каждой поездкой",
    "basis": "cined_travel"
+  },
+  {
+   "text": "Согласование площадки через юристов занимает недели",
+   "basis": "pga_travel"
   }
  ],
  "sources": [
-  "cined_travel",
-  "sb_intl"
+  "pga_travel",
+  "sb_intl",
+  "cined_travel"
+ ],
+ "experts": [
+  {
+   "who": "Melissa Wood, Michael Indjeian",
+   "known": "Geography of Bliss, Places to Love",
+   "text": "Несколько недель подготовки на неделю съёмок. Местный помощник заранее проверяет каждую точку",
+   "basis": "pga_travel"
+  }
  ]
 }

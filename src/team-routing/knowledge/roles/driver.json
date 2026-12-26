@@ -46,5 +46,22 @@
    "basis": "inference"
   }
  ],
- "sources": []
+ "sources": [
+  "overdrive",
+  "emerson_safety"
+ ],
+ "experts": [
+  {
+   "who": "Водители съёмочных групп",
+   "known": "Walk the Line",
+   "text": "Смена бывает 16–18 часов, за рулём около трёх. Машину в кадре возвращают точно на ту же точку",
+   "basis": "overdrive"
+  },
+  {
+   "who": "Emerson College",
+   "known": "киношкола, правила безопасности",
+   "text": "Между сменами не меньше 10 часов отдыха. Технику в машине на ночь не оставлять",
+   "basis": "emerson_safety"
+  }
+ ]
 }

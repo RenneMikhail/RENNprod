@@ -39,6 +39,15 @@
    "needs": [],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "choreographer.3",
+   "stage": "prep",
+   "text": "Оператор видел репетицию? С каких точек снимаем номер?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -53,8 +62,29 @@
  "mistakes": [
   {
    "text": "Кадр ставят, не увидев номер на репетиции",
-   "basis": "inference"
+   "basis": "npr_moore"
+  },
+  {
+   "text": "Движение камеры придумывают на площадке, а не на репетиции",
+   "basis": "npr_moore"
   }
  ],
- "sources": []
+ "sources": [
+  "npr_moore",
+  "stunts_shogun"
+ ],
+ "experts": [
+  {
+   "who": "Mandy Moore",
+   "known": "La La Land",
+   "text": "Сначала камера и движение на бумаге и на макете, потом стоянка, потом настоящая эстакада. Два месяца занятий с актёрами",
+   "basis": "npr_moore"
+  },
+  {
+   "who": "Lauro Chartrand-Del Valle",
+   "known": "Shōgun, постановщик трюков",
+   "text": "Движение репетируют и снимают на видео до площадки: режиссёр решает по этой записи",
+   "basis": "stunts_shogun"
+  }
+ ]
 }

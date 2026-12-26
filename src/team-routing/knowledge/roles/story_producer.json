@@ -65,13 +65,33 @@
   },
   {
    "text": "Сводку дня не передали монтажу, и часы материала смотрят заново",
-   "basis": "staffmeup"
+   "basis": "reality_watts"
+  },
+  {
+   "text": "Согласие героя взяли не в тот же день, когда сняли",
+   "basis": "inference"
   }
  ],
  "sources": [
-  "staffmeup",
+  "reality_watts",
+  "wofford",
   "wrapbook_story",
+  "staffmeup",
   "ncta",
   "postmag"
+ ],
+ "experts": [
+  {
+   "who": "Matthew Watts",
+   "known": "The First 48, Swamp People",
+   "text": "Трое: полевой снимает и пишет сводки, сюжетный выбирает линию, монтажный смотрит всё и пишет подробный план",
+   "basis": "reality_watts"
+  },
+  {
+   "who": "Holly Wofford",
+   "known": "Survivor, American Ninja Warrior",
+   "text": "Когда героя увезли без камеры, историю собрали в монтаже. На площадке правило: камеры не выключать",
+   "basis": "wofford"
+  }
  ]
 }

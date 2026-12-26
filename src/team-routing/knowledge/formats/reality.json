@@ -166,7 +166,7 @@
    "mistakes": [
     {
      "text": "Сводку не написали, и часы смотрят заново",
-     "basis": "staffmeup"
+     "basis": "reality_watts"
     }
    ]
   },
@@ -283,12 +283,32 @@
   {
    "text": "Синхроны героев дописывают после съёмки, чтобы связать историю",
    "basis": "wrapbook_story"
+  },
+  {
+   "text": "Полевой продюсер сразу пишет сводку с тайм-кодом и берёт согласие в кадре",
+   "basis": "reality_watts"
   }
  ],
  "sources": [
-  "staffmeup",
-  "wrapbook_story",
+  "reality_watts",
+  "wofford",
+  "postmag",
   "ncta",
-  "postmag"
+  "wrapbook_story",
+  "staffmeup"
+ ],
+ "experts": [
+  {
+   "who": "Matthew Watts",
+   "known": "The First 48, Swamp People",
+   "text": "Сотни часов ради серии в 44 минуты, около 90% материала не войдёт",
+   "basis": "reality_watts"
+  },
+  {
+   "who": "Holly Wofford",
+   "known": "Survivor, American Ninja Warrior",
+   "text": "На полосе препятствий больше 50 камер, в семейном шоу 2–3",
+   "basis": "wofford"
+  }
  ]
 }

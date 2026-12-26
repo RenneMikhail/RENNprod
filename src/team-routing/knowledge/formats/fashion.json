@@ -231,7 +231,16 @@
   }
  ],
  "sources": [
+  "bof_chambers",
   "dribbble_product",
   "petapixel"
+ ],
+ "experts": [
+  {
+   "who": "Lucinda Chambers",
+   "known": "бывший директор моды British Vogue",
+   "text": "Сначала модель и задание, деньги решают, студия это или место",
+   "basis": "bof_chambers"
+  }
  ]
 }

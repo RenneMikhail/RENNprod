@@ -40,6 +40,15 @@
    ],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "props.3",
+   "stage": "prep",
+   "text": "Главные предметы показали режиссёру и художнику-постановщику?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -57,9 +66,33 @@
   {
    "text": "Повторяющийся предмет не отследили между сценами",
    "basis": "sb_micro"
+  },
+  {
+   "text": "Предмет не из той эпохи",
+   "basis": "freund"
+  },
+  {
+   "text": "Чужой логотип попал в кадр без проверки прав",
+   "basis": "kaufman"
   }
  ],
  "sources": [
+  "freund",
+  "kaufman",
   "sb_micro"
+ ],
+ "experts": [
+  {
+   "who": "Ellen Freund",
+   "known": "Mad Men, Night at the Museum",
+   "text": "10–12 предметов на страницу сценария. Возраст каждой вещи сверяет с эпохой, цвет с художником-постановщиком",
+   "basis": "freund"
+  },
+  {
+   "who": "Claire Kaufman",
+   "known": "декоратор",
+   "text": "План этажа отдают группе заранее. Вывески и упаковку в кадре проверяют на права",
+   "basis": "kaufman"
+  }
  ]
 }

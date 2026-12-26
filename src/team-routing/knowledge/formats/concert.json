@@ -266,10 +266,29 @@
   {
    "text": "Пример источника: 100 Мбит/с на 90 минут это около 68 ГБ",
    "basis": "obsbot_concert"
+  },
+  {
+   "text": "Операторам идёт картинка с LUT, на пульт чистый сигнал",
+   "basis": "dugdale"
   }
  ],
  "sources": [
+  "dugdale",
   "obsbot_concert",
   "doctube_concert"
+ ],
+ "experts": [
+  {
+   "who": "Paul Dugdale, Brett Turnbull",
+   "known": "Coldplay, Live at River Plate",
+   "text": "Около 26 камер, план по каждой камере и каждой песне, снимали две ночи и добирали отдельно",
+   "basis": "dugdale"
+  },
+  {
+   "who": "Paul Dugdale, Brett Turnbull",
+   "known": "Coldplay, Live at River Plate",
+   "text": "Точки камер расставили на трёхмерной модели площадки, лазеры настраивали ночью под камеру",
+   "basis": "dugdale"
+  }
  ]
 }

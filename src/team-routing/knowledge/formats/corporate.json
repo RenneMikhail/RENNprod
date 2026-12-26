@@ -279,8 +279,24 @@
   }
  ],
  "sources": [
+  "asc_interview",
+  "npr_workflow",
+  "vidpros",
   "sb_corp",
-  "venture",
-  "vidpros"
+  "venture"
+ ],
+ "experts": [
+  {
+   "who": "Jay Holben",
+   "known": "American Cinematographer",
+   "text": "Две камеры на говорящего: иначе склейки нечем закрыть",
+   "basis": "asc_interview"
+  },
+  {
+   "who": "NPR Training",
+   "known": "радио NPR",
+   "text": "Число кругов правок и того, кто решает, назначают до начала",
+   "basis": "npr_workflow"
+  }
  ]
 }

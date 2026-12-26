@@ -322,10 +322,30 @@
   {
    "text": "Титры проверяют все участники: на этом этапе полезна отдельная тема в группе",
    "basis": "inference"
+  },
+  {
+   "text": "Участие бренда согласуют долго: у одного клипа было шесть-семь вариантов",
+   "basis": "meyers"
   }
  ],
  "sources": [
-  "wrapbook_mv",
-  "ent171_mv"
+  "meyers",
+  "npr_moore",
+  "ent171_mv",
+  "wrapbook_mv"
+ ],
+ "experts": [
+  {
+   "who": "Dave Meyers",
+   "known": "Missy Elliott, OutKast, больше 200 клипов",
+   "text": "Дата часто зависит от свободного дня артиста. Идею привязывают к строчкам песни",
+   "basis": "meyers"
+  },
+  {
+   "who": "Mandy Moore",
+   "known": "La La Land",
+   "text": "Номер и камеру репетируют вместе до площадки",
+   "basis": "npr_moore"
+  }
  ]
 }

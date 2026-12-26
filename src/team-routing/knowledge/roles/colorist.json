@@ -55,6 +55,15 @@
    ],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "colorist.4",
+   "stage": "prep",
+   "text": "Какой LUT ставим на площадке и в монтаж? Один на весь проект?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -73,9 +82,29 @@
   {
    "text": "Нет контрольного файла с тайм-кодом",
    "basis": "frameio_prep"
+  },
+  {
+   "text": "Колориста позвали только после монтажа, пробы камеры он не видел",
+   "basis": "bc_colour"
   }
  ],
  "sources": [
+  "bc_colour",
+  "bc_dit",
   "frameio_prep"
+ ],
+ "experts": [
+  {
+   "who": "Sonnenfeld, Cole, Davidson",
+   "known": "колористы полного метра",
+   "text": "LUT делают до съёмки вместе с выбором камеры и оптики. Правка рабочих материалов лёгкая, одним слоем",
+   "basis": "bc_colour"
+  },
+  {
+   "who": "Ben Saffer, Callum Just",
+   "known": "DIT, Великобритания",
+   "text": "Один LUT на проект с небольшими правками лучше, чем разный на каждый день",
+   "basis": "bc_dit"
+  }
  ]
 }

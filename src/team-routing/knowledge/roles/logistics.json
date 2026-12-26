@@ -94,8 +94,30 @@
   },
   {
    "text": "Водителю не заложили отдых между сменами",
-   "basis": "inference"
+   "basis": "emerson_safety"
+  },
+  {
+   "text": "Базу поставили там, куда фура не доезжает",
+   "basis": "overdrive"
   }
  ],
- "sources": []
+ "sources": [
+  "overdrive",
+  "pga_travel",
+  "emerson_safety"
+ ],
+ "experts": [
+  {
+   "who": "Dusty Saunders",
+   "known": "координатор транспорта",
+   "text": "Обычно четыре-пять фур, на одном фильме было 22 водителя. Базу ставят там, куда фуры реально доедут",
+   "basis": "overdrive"
+  },
+  {
+   "who": "Michael Indjeian",
+   "known": "Places to Love, Emmy",
+   "text": "Считает маршрут, время в пути, обед и туалеты в одной таблице до выезда",
+   "basis": "pga_travel"
+  }
+ ]
 }

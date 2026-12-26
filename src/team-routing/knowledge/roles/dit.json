@@ -104,12 +104,32 @@
   {
    "text": "Все копии едут в одной машине",
    "basis": "netflix_3copies"
+  },
+  {
+   "text": "Путь материала не прошли до конца заранее, и сборка в финале не сошлась",
+   "basis": "bc_dit"
   }
  ],
  "sources": [
-  "post_super_dit",
+  "bc_dit",
+  "deakins_sf",
   "unify_dit",
-  "frameio_dit",
-  "netflix_3copies"
+  "netflix_3copies",
+  "post_super_dit",
+  "frameio_dit"
+ ],
+ "experts": [
+  {
+   "who": "Mark Purvis, Callum Just, Ben Saffer",
+   "known": "Mission Digital, Digital Orchard",
+   "text": "До съёмки считают объём и проходят весь путь материала до сборки в финале. Эта работа не сводится к копированию",
+   "basis": "bc_dit"
+  },
+  {
+   "who": "Roger Deakins",
+   "known": "«1917», «Бегущий по лезвию 2049»",
+   "text": "Данные о цвете с площадки передаются в пост, чтобы картинка не разошлась",
+   "basis": "deakins_sf"
+  }
  ]
 }

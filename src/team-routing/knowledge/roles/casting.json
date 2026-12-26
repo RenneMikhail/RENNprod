@@ -81,8 +81,24 @@
   }
  ],
  "sources": [
-  "sb_stages",
+  "npr_casting",
+  "hse_ad",
   "vidpros",
-  "dribbble_product"
+  "dribbble_product",
+  "sb_stages"
+ ],
+ "experts": [
+  {
+   "who": "Maisler, Gold, Kulukundis, Venditti",
+   "known": "первые номинанты «Оскара» за кастинг",
+   "text": "Кастинг-директору звонят одному из первых. Ищут и вне агентств: на турнирах, в залах, на улице",
+   "basis": "npr_casting"
+  },
+  {
+   "who": "НИУ ВШЭ, Институт кино",
+   "known": "курс о работе второго режиссёра",
+   "text": "Кастинг изучают как общую работу режиссёра и кастинг-директора",
+   "basis": "hse_ad"
+  }
  ]
 }

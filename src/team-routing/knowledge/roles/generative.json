@@ -60,6 +60,15 @@
    "needs": [],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "generative.4",
+   "stage": "prep",
+   "text": "Сервис не учится на наших файлах? Проверьте условия.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -78,8 +87,28 @@
   },
   {
    "text": "Права и согласия проверили после генерации",
-   "basis": "inference"
+   "basis": "netflix_ai"
+  },
+  {
+   "text": "Сценарий и кадры загрузили в сервис, который учится на чужих файлах",
+   "basis": "netflix_ai"
   }
  ],
- "sources": []
+ "sources": [
+  "netflix_ai"
+ ],
+ "experts": [
+  {
+   "who": "Правила Netflix",
+   "known": "в пересказе CineD",
+   "text": "Сценарии и неизданный материал нельзя грузить в общие сервисы. Цифровая копия актёра только с его согласия",
+   "basis": "netflix_ai"
+  },
+  {
+   "who": "Правила Netflix",
+   "known": "в пересказе CineD",
+   "text": "Всё, что создано нейросетью и видно в финале, показывают юристу заранее",
+   "basis": "netflix_ai"
+  }
+ ]
 }

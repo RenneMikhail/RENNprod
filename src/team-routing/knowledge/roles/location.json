@@ -96,6 +96,15 @@
    ],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "location.7",
+   "stage": "handover",
+   "text": "Площадка выглядит как на фото до съёмки? Сдаём?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -124,13 +133,34 @@
   },
   {
    "text": "Место смотрели в другое время суток, чем съёмка",
-   "basis": "candid"
+   "basis": "higgins"
+  },
+  {
+   "text": "Место не сфотографировали до съёмки и спорят о повреждениях",
+   "basis": "mpa_locations"
   }
  ],
  "sources": [
+  "mpa_locations",
+  "dga_locations",
+  "sb_prepro",
+  "higgins",
   "ss_location",
   "slm",
-  "sb_prepro",
   "candid"
+ ],
+ "experts": [
+  {
+   "who": "Trimble, Alexander, Jones, Padilla",
+   "known": "панель локейшн-менеджеров",
+   "text": "Фотографируют всё до съёмки, чтобы вернуть как было. Отвечают за туалеты, стоянку, еду, полицию и пожарных",
+   "basis": "mpa_locations"
+  },
+  {
+   "who": "Kriaris, Catsikeas, Parker",
+   "known": "DGA Quarterly",
+   "text": "Проверяют, встанет ли кран и свет на второй этаж, говорят с соседями, план строят вместе со вторым режиссёром",
+   "basis": "dga_locations"
+  }
  ]
 }

@@ -255,10 +255,37 @@
   {
    "text": "Время установки света и кадра закладывать до приезда героя",
    "basis": "inference"
+  },
+  {
+   "text": "Чередовать сторону взгляда у разных героев: так легче монтировать",
+   "basis": "asc_interview"
   }
  ],
  "sources": [
+  "morris",
+  "asc_interview",
+  "npr_interview",
   "vimeo_interview",
   "diy_interview"
+ ],
+ "experts": [
+  {
+   "who": "Errol Morris",
+   "known": "The Fog of War, The Thin Blue Line",
+   "text": "Без списка вопросов, цель: час речи без остановки",
+   "basis": "morris"
+  },
+  {
+   "who": "Jay Holben",
+   "known": "American Cinematographer",
+   "text": "Две камеры по одну сторону взгляда. Интервью длится 30–60 минут",
+   "basis": "asc_interview"
+  },
+  {
+   "who": "NPR Training, Transom",
+   "known": "радио NPR",
+   "text": "В начале сказать под запись, о чём материал и где он выйдет",
+   "basis": "npr_interview"
+  }
  ]
 }

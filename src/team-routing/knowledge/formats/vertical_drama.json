@@ -15,8 +15,8 @@
   "basis": "inference"
  },
  "output_per_day": {
-  "pages": "15",
-  "basis": "thewrap"
+  "pages": "8–16",
+  "basis": "micro_post"
  },
  "summary": "60–100 серий по 1–2 минуты, снятых как один фильм примерно за неделю.",
  "stages": [
@@ -236,10 +236,29 @@
   {
    "text": "Вызывной лист может покрывать 10–20 серий",
    "basis": "sb_micro"
+  },
+  {
+   "text": "Монтажёру нужен примерно день на пять минут готового материала",
+   "basis": "micro_post"
   }
  ],
  "sources": [
-  "sb_micro",
-  "thewrap"
+  "micro_post",
+  "thewrap",
+  "sb_micro"
+ ],
+ "experts": [
+  {
+   "who": "James Barker, Nancy Pop",
+   "known": "пост и режиссура вертикальных сериалов",
+   "text": "Подготовка 2–4 недели, 8–16 страниц в день, весь пост 4–6 недель",
+   "basis": "micro_post"
+  },
+  {
+   "who": "Scott Brown, Ray Dong",
+   "known": "режиссёр и продюсер микродрам",
+   "text": "Около 15 страниц в день, три камеры сразу",
+   "basis": "thewrap"
+  }
  ]
 }

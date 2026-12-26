@@ -84,7 +84,23 @@
   }
  ],
  "sources": [
+  "mpa_locations",
+  "emerson_safety",
   "sostav",
   "workspace"
+ ],
+ "experts": [
+  {
+   "who": "Trimble, Alexander, Jones, Padilla",
+   "known": "панель локейшн-менеджеров",
+   "text": "Туалеты, стоянка и место для еды решаются до съёмки вместе с выбором места",
+   "basis": "mpa_locations"
+  },
+  {
+   "who": "Emerson College",
+   "known": "киношкола, правила безопасности",
+   "text": "Выходы и огнетушители свободны, письменное согласие хозяина места есть до съёмки",
+   "basis": "emerson_safety"
+  }
  ]
 }

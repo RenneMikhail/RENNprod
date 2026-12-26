@@ -285,10 +285,37 @@
   {
    "text": "Нарезки помечать ещё на записи и в монтаже",
    "basis": "podvideos"
+  },
+  {
+   "text": "Резерв нужен для человека, инструмента и места хранения",
+   "basis": "npr_workflow"
   }
  ],
  "sources": [
+  "npr_workflow",
+  "npr_interview",
   "obsbot_pod",
-  "podvideos"
+  "podvideos",
+  "npr_shortwave"
+ ],
+ "experts": [
+  {
+   "who": "NPR Training",
+   "known": "радио NPR",
+   "text": "Последние 48 часов до выхода расписаны. У каждого этапа один человек, который утверждает",
+   "basis": "npr_workflow"
+  },
+  {
+   "who": "NPR Training, Transom",
+   "known": "радио NPR",
+   "text": "Не писать на кухне. Лишний кабель к микрофону. Дата, место и имя героя вслух в начале записи",
+   "basis": "npr_interview"
+  },
+  {
+   "who": "Rebecca Ramirez, Brit Hanson",
+   "known": "ежедневный подкаст NPR Short Wave",
+   "text": "На выпуск в 15 минут: два дня на подготовку и предварительный разговор, день на сценарий, запись 30–40 минут, 2–3 часа на резку",
+   "basis": "npr_shortwave"
+  }
  ]
 }

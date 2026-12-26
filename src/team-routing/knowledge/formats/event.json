@@ -236,8 +236,24 @@
   }
  ],
  "sources": [
+  "ted_production",
+  "asc_stills",
   "sb_event",
   "vm_event",
   "vidpros"
+ ],
+ "experts": [
+  {
+   "who": "TED",
+   "known": "руководство организаторам",
+   "text": "Две линии связи: одна для света и слайдов, вторая для операторов",
+   "basis": "ted_production"
+  },
+  {
+   "who": "Jay Holben",
+   "known": "American Cinematographer",
+   "text": "Фотограф работает бесшумно и без вспышки, список обязательных людей берёт из вызывного листа",
+   "basis": "asc_stills"
+  }
  ]
 }

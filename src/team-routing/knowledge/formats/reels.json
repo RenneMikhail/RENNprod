@@ -233,8 +233,17 @@
   }
  ],
  "sources": [
+  "tiktok_codes",
   "liddell_reels",
   "sme_batch",
   "vidpros"
+ ],
+ "experts": [
+  {
+   "who": "TikTok",
+   "known": "официальные правила площадки",
+   "text": "Вертикально 9:16, не ниже 720p, место под кнопки. Крючок, рассказ, призыв. Звук обязателен",
+   "basis": "tiktok_codes"
+  }
  ]
 }

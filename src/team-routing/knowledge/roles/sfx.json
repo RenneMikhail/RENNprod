@@ -44,6 +44,15 @@
    ],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "sfx.3",
+   "stage": "prep",
+   "text": "Испытание эффекта прошло? Пришлите видео для режиссёра.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -59,7 +68,28 @@
   {
    "text": "Дым включил пожарную сигнализацию площадки",
    "basis": "inference"
+  },
+  {
+   "text": "Эффект впервые пробуют при всей группе",
+   "basis": "corbould"
   }
  ],
- "sources": []
+ "sources": [
+  "corbould",
+  "corbould_bond"
+ ],
+ "experts": [
+  {
+   "who": "Chris Corbould",
+   "known": "фильмы о Бонде, «Оскар»",
+   "text": "Все испытания согласует с режиссёром и снимает на видео. Подготовка большой сцены занимает месяцы",
+   "basis": "corbould"
+  },
+  {
+   "who": "Chris Corbould",
+   "known": "No Time to Die",
+   "text": "Площадь разделили на восемь зон с отдельным пультом. Стены сделали сменными, чтобы готовить дубль за час",
+   "basis": "corbould_bond"
+  }
+ ]
 }

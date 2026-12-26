@@ -76,7 +76,28 @@
   {
    "text": "Видеосвязь не проверили заранее",
    "basis": "inference"
+  },
+  {
+   "text": "Ведущий смотрит в список и не слышит ответ",
+   "basis": "morris"
   }
  ],
- "sources": []
+ "sources": [
+  "morris",
+  "npr_interview"
+ ],
+ "experts": [
+  {
+   "who": "Errol Morris",
+   "known": "The Fog of War, The Thin Blue Line",
+   "text": "Молчит и даёт говорить. Лучшие слова пришли без вопроса",
+   "basis": "morris"
+  },
+  {
+   "who": "NPR Training",
+   "known": "радио NPR",
+   "text": "Вопросы записать и напечатать, перечитать перед входом и убрать",
+   "basis": "npr_interview"
+  }
+ ]
 }

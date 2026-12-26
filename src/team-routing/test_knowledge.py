@@ -75,6 +75,17 @@ class FilesTests(unittest.TestCase):
                     data = knowledge.load(f'{folder}/{name}');self.assertLessEqual(set(bases(data)) | set(data['sources']), known)
         self.assertLessEqual({l['basis'] for l in knowledge.load('links')['links']} | {m['source'] for m in knowledge.load('camera_modes')['modes']}, known)
 
+    def test_sources_say_who_speaks_and_opinions_have_a_strong_one(self):
+        data = knowledge.load('sources');level = {s['id']: s['level'] for s in data['sources']};roles = set(knowledge.names('roles'))
+        self.assertEqual(len(level), len(data['sources']));self.assertLessEqual(set(level.values()), set(data['levels']))
+        for s in data['sources']:
+            with self.subTest(source=s['id']):self.assertTrue(s['level'] == 'weak' or s['url'].startswith('https://'))
+        for name in roles:
+            with self.subTest(role=name):self.assertTrue([e for e in knowledge.load(f'roles/{name}')['experts'] if level[e['basis']] != 'weak'])
+        for d in knowledge.load('debates')['debates']:
+            with self.subTest(debate=d['id']):self.assertLessEqual(set(d['roles']), roles);self.assertGreater(len(d['views']), 1);self.assertLessEqual({v['basis'] for v in d['views']}, set(level))
+        for v in knowledge.load('videos')['videos']:self.assertLessEqual(set(v['roles']), roles)
+
     def test_links_agree(self):
         fields = {f['id'] for f in knowledge.load('fields')['fields']};documents = {d['id'] for d in knowledge.load('documents')['documents']};roles = set(knowledge.names('roles'))
         for l in knowledge.load('links')['links']:

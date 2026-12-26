@@ -41,7 +41,16 @@
   }
  ],
  "sources": [
+  "irwin",
   "unify_dit",
   "sb_stages"
+ ],
+ "experts": [
+  {
+   "who": "Gregory Irwin",
+   "known": "Interstellar, Fight Club",
+   "text": "Техникой занимаются помощники, чтобы первый ассистент работал с информацией и режиссёром",
+   "basis": "irwin"
+  }
  ]
 }

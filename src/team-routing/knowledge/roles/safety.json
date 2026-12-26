@@ -32,6 +32,15 @@
    ],
    "from_scale": "medium",
    "kind": "check"
+  },
+  {
+   "id": "safety.2",
+   "stage": "prep",
+   "text": "Оснастку испытали грузом? Кто может остановить трюк?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -48,9 +57,36 @@
   {
    "text": "Трюк добавили на площадке без оценки риска",
    "basis": "ss_ad1"
+  },
+  {
+   "text": "Трюк сняли без полных репетиций",
+   "basis": "stunts_shogun"
   }
  ],
  "sources": [
-  "ss_ad1"
+  "stunts_shogun",
+  "hse_uk",
+  "ss_ad1",
+  "usc_safety"
+ ],
+ "experts": [
+  {
+   "who": "Lauro Chartrand-Del Valle",
+   "known": "Shōgun",
+   "text": "Пять дней репетиций на один день трюков. Оснастку испытывают грузом. Есть право сказать «нет»",
+   "basis": "stunts_shogun"
+  },
+  {
+   "who": "Health and Safety Executive",
+   "known": "госорган Великобритании",
+   "text": "Риски записывают до съёмки и пересматривают по ходу. Отдельно: трюки, оружие, огонь, машины, шум",
+   "basis": "hse_uk"
+  },
+  {
+   "who": "University of Southern California",
+   "known": "киношкола",
+   "text": "План безопасности пишут к каждому сценарию: места, риски, меры. Его проверяют до съёмки",
+   "basis": "usc_safety"
+  }
  ]
 }

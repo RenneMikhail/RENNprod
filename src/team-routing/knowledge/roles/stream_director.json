@@ -66,6 +66,15 @@
    "needs": [],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "stream_director.5",
+   "stage": "confirm",
+   "text": "У каждого оператора есть своё задание? Пришлите план камер.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -81,16 +90,43 @@
  "mistakes": [
   {
    "text": "Репетиции не было, переходы и ролики впервые идут в эфире",
-   "basis": "sm_nosecond"
+   "basis": "gaudelli"
   },
   {
    "text": "Некому быстро решать в эфире",
    "basis": "uscreen"
+  },
+  {
+   "text": "Операторы не знают своего задания до эфира",
+   "basis": "gaudelli"
   }
  ],
  "sources": [
-  "sm_nosecond",
+  "dga_weiss",
+  "khitrin",
+  "gaudelli",
   "uscreen",
+  "sm_nosecond",
   "bmg_sport"
+ ],
+ "experts": [
+  {
+   "who": "Glenn Weiss",
+   "known": "четыре «Оскара» подряд",
+   "text": "Камеры ставят заранее туда, где будет реакция. Решение не уходить с ошибки приняли в автобусе за секунды",
+   "basis": "dga_weiss"
+  },
+  {
+   "who": "Станислав Хитрин",
+   "known": "«Матч ТВ», Олимпиады",
+   "text": "Схема камер за несколько дней, на месте за 2,5 часа, собрание операторов за час до эфира",
+   "basis": "khitrin"
+  },
+  {
+   "who": "Fred Gaudelli",
+   "known": "NBC Sunday Night Football",
+   "text": "Перед каждым матчем встреча операторов: у каждого своё задание. Двухчасовая репетиция в автобусе",
+   "basis": "gaudelli"
+  }
  ]
 }

@@ -81,6 +81,15 @@
    ],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "line_producer.6",
+   "stage": "prep",
+   "text": "Кто ведёт пост? Его нанимают до съёмок. Кого зовём?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "large",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -109,11 +118,39 @@
   {
    "text": "Нет ежедневного контроля расхода: перерасход виден в конце",
    "basis": "filmustage_budget"
+  },
+  {
+   "text": "На место экономии ставят отказ от сцены, не спросив режиссёра, в чём её смысл",
+   "basis": "dga_upm"
   }
  ],
  "sources": [
+  "perritano",
+  "dga_upm",
+  "pga_tv",
+  "pd_budget",
+  "filmustage_budget",
   "sb_stages",
-  "sb_prepro",
-  "filmustage_budget"
+  "sb_prepro"
+ ],
+ "experts": [
+  {
+   "who": "JoAnn Perritano",
+   "known": "производственный директор студийных фильмов",
+   "text": "Сначала считает сценарий как написан, чтобы увидеть разрыв с целью. Стиль режиссёра меняет список техники",
+   "basis": "perritano"
+  },
+  {
+   "who": "Jennifer Radzikowski",
+   "known": "The Florida Project",
+   "text": "При перерасходе спросила режиссёра о смысле сцены, и трюк заменили крупным планом",
+   "basis": "dga_upm"
+  },
+  {
+   "who": "Producers Guild of America",
+   "known": "гильдия продюсеров США",
+   "text": "Линейный продюсер отвечает за бюджет и логистику от подготовки до сдачи каждой серии. Ему подчиняются руководители цехов",
+   "basis": "pga_tv"
+  }
  ]
 }

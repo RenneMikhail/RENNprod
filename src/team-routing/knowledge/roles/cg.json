@@ -74,7 +74,23 @@
   }
  ],
  "sources": [
+  "pixar_edit",
+  "ves_squires",
   "liddell_anim",
   "boords"
+ ],
+ "experts": [
+  {
+   "who": "Stephen Schaffer",
+   "known": "Pixar",
+   "text": "План возвращают на доработку три-четыре раза. В монтаж идёт только план, который принял режиссёр",
+   "basis": "pixar_edit"
+  },
+  {
+   "who": "Scott Squires",
+   "known": "Visual Effects Society",
+   "text": "Смету по графике уточняют после раскадровки или превиза, а не по словам",
+   "basis": "ves_squires"
+  }
  ]
 }

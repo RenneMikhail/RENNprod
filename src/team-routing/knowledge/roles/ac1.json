@@ -67,6 +67,22 @@
   }
  ],
  "sources": [
+  "panavision_ac",
+  "irwin",
   "frameio_dit"
+ ],
+ "experts": [
+  {
+   "who": "Keith Davis",
+   "known": "Oppenheimer, Tenet",
+   "text": "Несколько раз читает сценарий, сверяет заметки с оператором, руками перебирает всю технику. Утром первым делом смотрит вызывной лист",
+   "basis": "panavision_ac"
+  },
+  {
+   "who": "Gregory Irwin",
+   "known": "Interstellar, Fight Club",
+   "text": "Дубль должен быть резким от начала до конца. Для сцен на много камер заранее ищут одинаковые комплекты оптики",
+   "basis": "irwin"
+  }
  ]
 }

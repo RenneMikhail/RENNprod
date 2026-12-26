@@ -84,6 +84,24 @@
    "needs": [],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "sound.6",
+   "stage": "prep",
+   "text": "Едете на осмотр площадки? Что проверить там по звуку?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
+  },
+  {
+   "id": "sound.7",
+   "stage": "confirm",
+   "text": "Петличку пробовали под костюмом? Ткань не шуршит?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -109,12 +127,54 @@
   {
    "text": "Линейный сигнал пустили в микрофонный вход",
    "basis": "obsbot_concert"
+  },
+  {
+   "text": "Звук не позвали на осмотр площадки",
+   "basis": "asc_sound"
+  },
+  {
+   "text": "Камеры снимают перебивки, не сказав звуку",
+   "basis": "asc_sound"
+  },
+  {
+   "text": "Общий и крупный план снимают сразу: бум не подойдёт близко",
+   "basis": "burton"
   }
  ],
  "sources": [
-  "nfs_sound",
-  "vimeo_interview",
+  "burton",
+  "maitland",
+  "asc_sound",
+  "khasanov",
   "sb_event",
-  "obsbot_concert"
+  "vimeo_interview",
+  "obsbot_concert",
+  "nfs_sound"
+ ],
+ "experts": [
+  {
+   "who": "Willie Burton",
+   "known": "Tenet",
+   "text": "Сначала бум, петлички по необходимости. На первой дорожке общий микс, остальные отдельно",
+   "basis": "burton"
+  },
+  {
+   "who": "Tod Maitland",
+   "known": "мюзиклы и студийные фильмы",
+   "text": "Начинает за шесть недель, сравнивает петлички с пушкой для каждого актёра",
+   "basis": "maitland"
+  },
+  {
+   "who": "Chris Howland, Kevin Bellante",
+   "known": "звукорежиссёры площадки",
+   "text": "Звук нужен на техническом осмотре. Часто его нанимают за неделю-две, и он работает вслепую",
+   "basis": "asc_sound"
+  },
+  {
+   "who": "Далер Хасанов",
+   "known": "звукорежиссёр кино",
+   "text": "На трюке часто один дубль, микрофон нельзя засветить или повредить. Готовиться надо заранее",
+   "basis": "khasanov"
+  }
  ]
 }

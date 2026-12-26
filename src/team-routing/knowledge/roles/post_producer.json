@@ -14,7 +14,7 @@
   "post supervisor",
   "post-production supervisor"
  ],
- "does": "Ведёт пост по срокам: монтаж, графика, цвет, звук, выдача",
+ "does": "Начинает в подготовке, до первой смены. Ведёт пост по срокам: монтаж, графика, цвет, звук, выдача",
  "decides": [
   "график поста",
   "кто исполнитель",
@@ -92,11 +92,31 @@
   {
    "text": "Графика передана без чистых планов и данных камеры",
    "basis": "pixflow"
+  },
+  {
+   "text": "Руководителя поста наняли после съёмок",
+   "basis": "kirhoffer"
   }
  ],
  "sources": [
-  "pixflow",
+  "kirhoffer",
+  "postsuper",
   "liddell_anim",
+  "pixflow",
   "frameio_prep"
+ ],
+ "experts": [
+  {
+   "who": "Nancy Kirhoffer",
+   "known": "Memento, 50/50",
+   "text": "Нанимать ещё в подготовке. Календарь поста около 23 недель, деньги на пост отложить сразу",
+   "basis": "kirhoffer"
+  },
+  {
+   "who": "Bill Wohlken, Frank Sackett",
+   "known": "Green Book, The Good Place",
+   "text": "Просьбы «можете просто поправить» стоят дней и тысяч. Одна замена имени потребовала 46 новых мастер-файлов",
+   "basis": "postsuper"
+  }
  ]
 }

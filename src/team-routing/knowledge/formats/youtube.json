@@ -233,6 +233,15 @@
  ],
  "sources": [
   "ytzolo",
-  "playstack"
+  "playstack",
+  "youtube_help"
+ ],
+ "experts": [
+  {
+   "who": "YouTube",
+   "known": "справка для авторов",
+   "text": "Если сил на всё не хватает, начинать с названий, описаний и обложек",
+   "basis": "youtube_help"
+  }
  ]
 }

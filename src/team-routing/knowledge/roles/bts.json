@@ -40,6 +40,15 @@
    "needs": [],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "bts.3",
+   "stage": "confirm",
+   "text": "Когда вам можно снимать: на репетиции или между дублями?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -54,7 +63,27 @@
   {
    "text": "Спойлеры выложили до премьеры",
    "basis": "inference"
+  },
+  {
+   "text": "Шумный затвор и вспышка мешают актёрам",
+   "basis": "asc_stills"
   }
  ],
- "sources": []
+ "sources": [
+  "asc_stills"
+ ],
+ "experts": [
+  {
+   "who": "Jay Holben",
+   "known": "American Cinematographer",
+   "text": "Снимать на репетициях с готовым светом. Камера бесшумная, вспышки нет, в напряжённый момент отойти",
+   "basis": "asc_stills"
+  },
+  {
+   "who": "Jay Holben",
+   "known": "American Cinematographer",
+   "text": "Каждый участник группы хотя бы один раз, руководители цехов около шести. Горизонтально и вертикально",
+   "basis": "asc_stills"
+  }
+ ]
 }

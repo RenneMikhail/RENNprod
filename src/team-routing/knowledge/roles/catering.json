@@ -85,6 +85,22 @@
   }
  ],
  "sources": [
+  "emerson_safety",
+  "overdrive",
   "midlands"
+ ],
+ "experts": [
+  {
+   "who": "Emerson College",
+   "known": "киношкола, правила безопасности",
+   "text": "При смене 10 часов полноценная еда между пятым и шестым часом. Вода и перекус всё время",
+   "basis": "emerson_safety"
+  },
+  {
+   "who": "Водители съёмочных групп",
+   "known": "Walk the Line",
+   "text": "Часть группы ест раньше общего обеда, чтобы быть готовой к работе",
+   "basis": "overdrive"
+  }
  ]
 }

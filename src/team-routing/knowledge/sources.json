@@ -1,402 +1,1125 @@
 {
  "version": 1,
  "checked": "2026-12-26",
- "how": "Страницы прочитаны через автоматический пересказ, не вручную от начала до конца. Для важного решения откройте ссылку. Страницы самого Netflix не открылись: правила копий взяты у тех, кто их цитирует. Подпись inference у факта значит: вывод автора базы, источника нет.",
+ "how": "Страницы прочитаны через автоматический пересказ, не вручную от начала до конца. Для важного решения откройте ссылку. Страницы самого Netflix не открылись: правила копий и нейросетей взяты у тех, кто их цитирует. Видео не смотрели. level: кто говорит (см. levels). Подпись inference у факта значит: вывод автора базы, источника нет.",
  "sources": [
   {
    "id": "netflix_3copies",
    "title": "tapeandmedia.com",
-   "url": "https://tapeandmedia.com/blog/lto-netflix-data-management"
+   "url": "https://tapeandmedia.com/blog/lto-netflix-data-management",
+   "level": "weak"
   },
   {
    "id": "post_super_dit",
    "title": "post-super.com",
-   "url": "https://post-super.com/blog/managing-on-set-digital-imaging-and-data-key-roles-and-responsibilities"
+   "url": "https://post-super.com/blog/managing-on-set-digital-imaging-and-data-key-roles-and-responsibilities",
+   "level": "weak"
   },
   {
    "id": "frameio_dit",
    "title": "blog.frame.io",
-   "url": "https://blog.frame.io/2021/03/04/meet-the-dit/"
+   "url": "https://blog.frame.io/2021/03/04/meet-the-dit/",
+   "level": "expert"
   },
   {
    "id": "unify_dit",
    "title": "unifydrive.com",
-   "url": "https://unifydrive.com/blogs/features/on-set-data-management-for-small-crews-a-checksum-verified-dit-backup-workflow"
+   "url": "https://unifydrive.com/blogs/features/on-set-data-management-for-small-crews-a-checksum-verified-dit-backup-workflow",
+   "level": "weak"
   },
   {
    "id": "ss_ad1",
    "title": "screenskills.com",
-   "url": "https://www.screenskills.com/media/7604/final-first-assistant-director-040423.pdf"
+   "url": "https://www.screenskills.com/media/7604/final-first-assistant-director-040423.pdf",
+   "level": "official",
+   "who": "ScreenSkills: второй режиссёр"
   },
   {
    "id": "ss_gaffer",
    "title": "screenskills.com",
-   "url": "https://screenskills.com/skills-checklists/scripted-film-and-tv/lighting/gaffer-skills"
+   "url": "https://screenskills.com/skills-checklists/scripted-film-and-tv/lighting/gaffer-skills",
+   "level": "official",
+   "who": "ScreenSkills: гафер"
   },
   {
    "id": "ss_location",
    "title": "screenskills.com",
-   "url": "https://www.screenskills.com/media/7597/final-jd-location-manager-030523.pdf"
+   "url": "https://www.screenskills.com/media/7597/final-jd-location-manager-030523.pdf",
+   "level": "official",
+   "who": "ScreenSkills: локейшн-менеджер"
   },
   {
    "id": "ss_script",
    "title": "screenskills.com",
-   "url": "https://www.screenskills.com/media/7610/final-jd-script-supervisor-110523.pdf"
+   "url": "https://www.screenskills.com/media/7610/final-jd-script-supervisor-110523.pdf",
+   "level": "official",
+   "who": "ScreenSkills: скрипт-супервайзер"
   },
   {
    "id": "slm",
    "title": "theknowledgeonline.com",
-   "url": "https://theknowledgeonline.com/wp-content/uploads/2025/03/SLM-responsibilities-from-Jonah-Coombes-and-Jane-Soans-2.pdf"
+   "url": "https://theknowledgeonline.com/wp-content/uploads/2025/03/SLM-responsibilities-from-Jonah-Coombes-and-Jane-Soans-2.pdf",
+   "level": "official",
+   "who": "The Knowledge: локейшн-менеджер"
   },
   {
    "id": "sb_stages",
    "title": "studiobinder.com",
-   "url": "https://studiobinder.com/blog/stages-of-film-production"
+   "url": "https://studiobinder.com/blog/stages-of-film-production",
+   "level": "weak"
   },
   {
    "id": "sb_prepro",
    "title": "studiobinder.com",
-   "url": "https://studiobinder.com/blog/the-complete-pre-production-process"
+   "url": "https://studiobinder.com/blog/the-complete-pre-production-process",
+   "level": "weak"
   },
   {
    "id": "sb_gaffer",
    "title": "studiobinder.com",
-   "url": "https://www.studiobinder.com/blog/what-is-a-gaffer/"
+   "url": "https://www.studiobinder.com/blog/what-is-a-gaffer/",
+   "level": "weak"
   },
   {
    "id": "unisender",
    "title": "unisender.com",
-   "url": "https://www.unisender.com/ru/blog/chto-vhodit-v-prodakshen-video/"
+   "url": "https://www.unisender.com/ru/blog/chto-vhodit-v-prodakshen-video/",
+   "level": "weak"
   },
   {
    "id": "workspace",
    "title": "workspace.ru",
-   "url": "https://workspace.ru/blog/kto-za-chto-otvechaet-na-semkah-reklamnogo-rolika-razbiraemsya-v-rolyah-videoprodakshena/"
+   "url": "https://workspace.ru/blog/kto-za-chto-otvechaet-na-semkah-reklamnogo-rolika-razbiraemsya-v-rolyah-videoprodakshena/",
+   "level": "weak"
   },
   {
    "id": "sostav",
    "title": "sostav.ru",
-   "url": "https://www.sostav.ru/publication/kto-za-chto-otvechaet-na-semkakh-reklamnogo-rolika-79990.html"
+   "url": "https://www.sostav.ru/publication/kto-za-chto-otvechaet-na-semkakh-reklamnogo-rolika-79990.html",
+   "level": "weak"
   },
   {
    "id": "vc_reklama",
    "title": "vc.ru",
-   "url": "https://vc.ru/52854-kak-sozdayutsya-reklamnye-roliki-process-sozdaniya"
+   "url": "https://vc.ru/52854-kak-sozdayutsya-reklamnye-roliki-process-sozdaniya",
+   "level": "weak"
   },
   {
    "id": "profstd_producer",
    "title": "consultant.ru",
-   "url": "https://www.consultant.ru/document/cons_doc_LAW_170322/7d82573ac747f83366d26b1e0af1c16ed78d5679/"
+   "url": "https://www.consultant.ru/document/cons_doc_LAW_170322/7d82573ac747f83366d26b1e0af1c16ed78d5679/",
+   "level": "official",
+   "who": "Профессиональный стандарт продюсера, Россия"
   },
   {
    "id": "pd_budget",
    "title": "production-designer.co.uk",
-   "url": "https://production-designer.co.uk/art-department-budgeting"
+   "url": "https://production-designer.co.uk/art-department-budgeting",
+   "level": "expert"
   },
   {
    "id": "filmustage_budget",
    "title": "filmustage.com",
-   "url": "https://filmustage.com/blog/how-to-break-down-a-film-budget-by-department/"
+   "url": "https://filmustage.com/blog/how-to-break-down-a-film-budget-by-department/",
+   "level": "weak"
   },
   {
    "id": "vfx_bid",
    "title": "cartoonbrew.com",
-   "url": "https://cartoonbrew.com/vfx/de-mystifying-vfx-bidding-and-budgeting-an-insiders-view-into-the-process-165946.html"
+   "url": "https://cartoonbrew.com/vfx/de-mystifying-vfx-bidding-and-budgeting-an-insiders-view-into-the-process-165946.html",
+   "level": "expert"
   },
   {
    "id": "nfs_sound",
    "title": "nofilmschool.com",
-   "url": "https://nofilmschool.com/10-questions-sound-people-have-set"
+   "url": "https://nofilmschool.com/10-questions-sound-people-have-set",
+   "level": "expert"
   },
   {
    "id": "frameio_prep",
    "title": "blog.frame.io",
-   "url": "https://blog.frame.io/2017/10/23/7-prep-mistakes-to-avoid/"
+   "url": "https://blog.frame.io/2017/10/23/7-prep-mistakes-to-avoid/",
+   "level": "expert"
   },
   {
    "id": "pixflow",
    "title": "pixflow.net",
-   "url": "https://pixflow.net/blog/post-production-handover-checklist/"
+   "url": "https://pixflow.net/blog/post-production-handover-checklist/",
+   "level": "weak"
   },
   {
    "id": "wrapbook_mv",
    "title": "wrapbook.com",
-   "url": "https://www.wrapbook.com/blog/making-a-music-video"
+   "url": "https://www.wrapbook.com/blog/making-a-music-video",
+   "level": "weak"
   },
   {
    "id": "ent171_mv",
    "title": "171entertainment.com",
-   "url": "https://171entertainment.com/guides/complete-guide-music-video-production/"
+   "url": "https://171entertainment.com/guides/complete-guide-music-video-production/",
+   "level": "weak"
   },
   {
    "id": "wrapbook_story",
    "title": "wrapbook.com",
-   "url": "https://wrapbook.com/blog/what-does-a-story-producer-do-on-reality-tv"
+   "url": "https://wrapbook.com/blog/what-does-a-story-producer-do-on-reality-tv",
+   "level": "weak"
   },
   {
    "id": "staffmeup",
    "title": "blog.staffmeup.com",
-   "url": "https://blog.staffmeup.com/?p=1107"
+   "url": "https://blog.staffmeup.com/?p=1107",
+   "level": "weak"
   },
   {
    "id": "postmag",
    "title": "postmagazine.com",
-   "url": "https://www.postmagazine.com/Publications/Post-Magazine/2014/February-1-2014/Posting-Reality-TV-Shows.aspx"
+   "url": "https://www.postmagazine.com/Publications/Post-Magazine/2014/February-1-2014/Posting-Reality-TV-Shows.aspx",
+   "level": "expert"
   },
   {
    "id": "ncta",
    "title": "ncta.com",
-   "url": "https://www.ncta.com/news/a-glimpse-into-how-unscripted-tv-is-made"
+   "url": "https://www.ncta.com/news/a-glimpse-into-how-unscripted-tv-is-made",
+   "level": "official",
+   "who": "NCTA, ассоциация кабельного телевидения США"
   },
   {
    "id": "ibm_stream",
    "title": "ibm.com",
-   "url": "https://www.ibm.com/support/pages/checklist-essentials-live-streaming-events"
+   "url": "https://www.ibm.com/support/pages/checklist-essentials-live-streaming-events",
+   "level": "official",
+   "who": "IBM"
   },
   {
    "id": "sm_nosecond",
    "title": "streamingmedia.com",
-   "url": "https://www.streamingmedia.com/Articles/Editorial/Featured-Articles/No-Second-Chances-Get-Live-Events-Right-the-First-Time-90545.aspx"
+   "url": "https://www.streamingmedia.com/Articles/Editorial/Featured-Articles/No-Second-Chances-Get-Live-Events-Right-the-First-Time-90545.aspx",
+   "level": "expert"
   },
   {
    "id": "uscreen",
    "title": "uscreen.tv",
-   "url": "https://www.uscreen.tv/blog/how-to-live-stream-event.md"
+   "url": "https://www.uscreen.tv/blog/how-to-live-stream-event.md",
+   "level": "weak"
   },
   {
    "id": "filmlifestyle",
    "title": "filmlifestyle.com",
-   "url": "https://filmlifestyle.com/ultimate-wedding-videography-workflow/"
+   "url": "https://filmlifestyle.com/ultimate-wedding-videography-workflow/",
+   "level": "weak"
   },
   {
    "id": "theknot",
    "title": "theknot.com",
-   "url": "https://www.theknot.com/content/wedding-videography-contract"
+   "url": "https://www.theknot.com/content/wedding-videography-contract",
+   "level": "weak"
   },
   {
    "id": "candid",
    "title": "candidstudios.net",
-   "url": "https://www.candidstudios.net/wedding-videography-checklist-essential-steps/"
+   "url": "https://www.candidstudios.net/wedding-videography-checklist-essential-steps/",
+   "level": "weak"
   },
   {
    "id": "sb_event",
    "title": "studiobinder.com",
-   "url": "https://www.studiobinder.com/blog/event-videography/"
+   "url": "https://www.studiobinder.com/blog/event-videography/",
+   "level": "weak"
   },
   {
    "id": "vm_event",
    "title": "videomaker.com",
-   "url": "https://www.videomaker.com/article/15417-13-keys-to-successful-event-video"
+   "url": "https://www.videomaker.com/article/15417-13-keys-to-successful-event-video",
+   "level": "weak"
   },
   {
    "id": "obsbot_pod",
    "title": "obsbot.com",
-   "url": "https://www.obsbot.com/blog/podcast/multi-camera-podcast-production-workflow"
+   "url": "https://www.obsbot.com/blog/podcast/multi-camera-podcast-production-workflow",
+   "level": "weak"
   },
   {
    "id": "podvideos",
    "title": "podcastvideos.com",
-   "url": "https://www.podcastvideos.com/edit-multi-camera-podcast-footage-2025/"
+   "url": "https://www.podcastvideos.com/edit-multi-camera-podcast-footage-2025/",
+   "level": "weak"
   },
   {
    "id": "cined_travel",
    "title": "cined.com",
-   "url": "https://www.cined.com/dos-and-donts-when-preparing-for-a-travel-documentary/"
+   "url": "https://www.cined.com/dos-and-donts-when-preparing-for-a-travel-documentary/",
+   "level": "weak"
   },
   {
    "id": "sb_intl",
    "title": "studiobinder.com",
-   "url": "https://www.studiobinder.com/blog/international-production/"
+   "url": "https://www.studiobinder.com/blog/international-production/",
+   "level": "weak"
   },
   {
    "id": "liddell_reels",
    "title": "studioliddell.com",
-   "url": "https://studioliddell.com/news/reels-in-motion-a-production-guide-for-brands-and-studios"
+   "url": "https://studioliddell.com/news/reels-in-motion-a-production-guide-for-brands-and-studios",
+   "level": "weak"
   },
   {
    "id": "sme_batch",
    "title": "socialmediaexaminer.com",
-   "url": "https://www.socialmediaexaminer.com/how-to-easily-batch-videos-for-reels-shorts-and-tiktok/"
+   "url": "https://www.socialmediaexaminer.com/how-to-easily-batch-videos-for-reels-shorts-and-tiktok/",
+   "level": "weak"
   },
   {
    "id": "sb_ad",
    "title": "studiobinder.com",
-   "url": "https://www.studiobinder.com/blog/advertising-video-production/"
+   "url": "https://www.studiobinder.com/blog/advertising-video-production/",
+   "level": "weak"
   },
   {
    "id": "aicp",
    "title": "aicp.com",
-   "url": "https://aicp.com/assets/editor/AICP_National_Live_Action_Guidelines_April2020_FINAL.pdf"
+   "url": "https://aicp.com/assets/editor/AICP_National_Live_Action_Guidelines_April2020_FINAL.pdf",
+   "level": "official",
+   "who": "AICP, ассоциация продюсеров рекламы США"
   },
   {
    "id": "vidpros",
    "title": "vidpros.com",
-   "url": "https://vidpros.com/video-production-process/"
+   "url": "https://vidpros.com/video-production-process/",
+   "level": "weak"
   },
   {
    "id": "ent171_doc",
    "title": "171entertainment.com",
-   "url": "https://171entertainment.com/blog/documentary-production-process/"
+   "url": "https://171entertainment.com/blog/documentary-production-process/",
+   "level": "weak"
   },
   {
    "id": "obp_doc",
    "title": "books.openbookpublishers.com",
-   "url": "https://books.openbookpublishers.com/10.11647/obp.0255/ch19.xhtml"
+   "url": "https://books.openbookpublishers.com/10.11647/obp.0255/ch19.xhtml",
+   "level": "official",
+   "who": "Open Book Publishers, учебник о документальном кино"
   },
   {
    "id": "sb_micro",
    "title": "studiobinder.com",
-   "url": "https://www.studiobinder.com/blog/how-to-film-short-drama-clips/"
+   "url": "https://www.studiobinder.com/blog/how-to-film-short-drama-clips/",
+   "level": "weak"
   },
   {
    "id": "thewrap",
    "title": "thewrap.com",
-   "url": "https://www.thewrap.com/media-platforms/tv/behind-the-scenes-microdrama-set-visit/"
+   "url": "https://www.thewrap.com/media-platforms/tv/behind-the-scenes-microdrama-set-visit/",
+   "level": "expert"
   },
   {
    "id": "editshare_tv",
    "title": "editshare.com",
-   "url": "https://editshare.com/making-memorable-television-part-3"
+   "url": "https://editshare.com/making-memorable-television-part-3",
+   "level": "weak"
   },
   {
    "id": "fd_tv",
    "title": "finaldraft.com",
-   "url": "https://www.finaldraft.com/blog/how-is-a-tv-show-made"
+   "url": "https://www.finaldraft.com/blog/how-is-a-tv-show-made",
+   "level": "weak"
   },
   {
    "id": "wgae",
    "title": "wgaeast.org",
-   "url": "https://www.wgaeast.org/wp-content/uploads/sites/4/2023/02/THE-IDIOTS-GUIDE-TO-COVERING-SET.pdf"
+   "url": "https://www.wgaeast.org/wp-content/uploads/sites/4/2023/02/THE-IDIOTS-GUIDE-TO-COVERING-SET.pdf",
+   "level": "official",
+   "who": "Гильдия сценаристов США, восток"
   },
   {
    "id": "writtenby",
    "title": "writtenby.com",
-   "url": "https://writtenby.com/career-craft/articles/2024/on-set-best-practices"
+   "url": "https://writtenby.com/career-craft/articles/2024/on-set-best-practices",
+   "level": "official",
+   "who": "Written By, журнал гильдии сценаристов США"
   },
   {
    "id": "midlands",
    "title": "filmhubmidlands.org",
-   "url": "https://filmhubmidlands.org/make/advice-on-budgeting-a-live-action-short-film/"
+   "url": "https://filmhubmidlands.org/make/advice-on-budgeting-a-live-action-short-film/",
+   "level": "official",
+   "who": "Film Hub Midlands"
   },
   {
    "id": "lwlies",
    "title": "lwlies.com",
-   "url": "https://lwlies.com/articles/a-guide-to-making-your-first-short-film/"
+   "url": "https://lwlies.com/articles/a-guide-to-making-your-first-short-film/",
+   "level": "weak"
   },
   {
    "id": "bfi",
    "title": "bfi.org.uk",
-   "url": "https://www.bfi.org.uk/get-funding-support/bfi-network/bfi-network-resources"
+   "url": "https://www.bfi.org.uk/get-funding-support/bfi-network/bfi-network-resources",
+   "level": "official",
+   "who": "British Film Institute"
   },
   {
    "id": "obsbot_concert",
    "title": "obsbot.com",
-   "url": "https://www.obsbot.com/blog/video-production/concert-videography-small-crew"
+   "url": "https://www.obsbot.com/blog/video-production/concert-videography-small-crew",
+   "level": "weak"
   },
   {
    "id": "doctube_concert",
    "title": "documentarytube.com",
-   "url": "https://www.documentarytube.com/blog/how-to-plan-and-shoot-a-multicamera-concert-film-with-synchronized-audio/"
+   "url": "https://www.documentarytube.com/blog/how-to-plan-and-shoot-a-multicamera-concert-film-with-synchronized-audio/",
+   "level": "weak"
   },
   {
    "id": "bmg_sport",
    "title": "broadcastmgmt.com",
-   "url": "https://broadcastmgmt.com/live-production/live-sports-streaming-production/"
+   "url": "https://broadcastmgmt.com/live-production/live-sports-streaming-production/",
+   "level": "weak"
   },
   {
    "id": "bmg_producer",
    "title": "broadcastmgmt.com",
-   "url": "https://broadcastmgmt.com/sports-production/sports-producer/"
+   "url": "https://broadcastmgmt.com/sports-production/sports-producer/",
+   "level": "expert"
   },
   {
    "id": "dribbble_product",
    "title": "dribbble.com",
-   "url": "https://dribbble.com/resources/guides/product-video-production"
+   "url": "https://dribbble.com/resources/guides/product-video-production",
+   "level": "weak"
   },
   {
    "id": "petapixel",
    "title": "petapixel.com",
-   "url": "https://petapixel.com/2021/04/27/the-ultimate-guide-to-fashion-shoots-from-idea-to-magazine-submission"
+   "url": "https://petapixel.com/2021/04/27/the-ultimate-guide-to-fashion-shoots-from-idea-to-magazine-submission",
+   "level": "weak"
   },
   {
    "id": "vimeo_course",
    "title": "vimeo.com",
-   "url": "https://vimeo.com/blog/post/designing-recording-instructional-course"
+   "url": "https://vimeo.com/blog/post/designing-recording-instructional-course",
+   "level": "weak"
   },
   {
    "id": "boords",
    "title": "boords.com",
-   "url": "https://boords.com/blog/the-seven-steps-of-animation-production"
+   "url": "https://boords.com/blog/the-seven-steps-of-animation-production",
+   "level": "weak"
   },
   {
    "id": "liddell_anim",
    "title": "studioliddell.com",
-   "url": "https://studioliddell.com/news/the-animation-production-pipeline-a-complete-guide"
+   "url": "https://studioliddell.com/news/the-animation-production-pipeline-a-complete-guide",
+   "level": "weak"
   },
   {
    "id": "sb_corp",
    "title": "studiobinder.com",
-   "url": "https://www.studiobinder.com/blog/corporate-video-production-process/"
+   "url": "https://www.studiobinder.com/blog/corporate-video-production-process/",
+   "level": "weak"
   },
   {
    "id": "venture",
    "title": "venturevideos.com",
-   "url": "https://www.venturevideos.com/insight/corporate-video-production-process"
+   "url": "https://www.venturevideos.com/insight/corporate-video-production-process",
+   "level": "weak"
   },
   {
    "id": "ytzolo",
    "title": "ytzolo.com",
-   "url": "https://ytzolo.com/blog/how-to-run-a-youtube-channel-with-a-small-team/"
+   "url": "https://ytzolo.com/blog/how-to-run-a-youtube-channel-with-a-small-team/",
+   "level": "weak"
   },
   {
    "id": "playstack",
    "title": "playstack.kit.com",
-   "url": "https://playstack.kit.com/posts/the-youtube-team-playbook-scale-and-streamline"
+   "url": "https://playstack.kit.com/posts/the-youtube-team-playbook-scale-and-streamline",
+   "level": "weak"
   },
   {
    "id": "sb_estate",
    "title": "studiobinder.com",
-   "url": "https://www.studiobinder.com/blog/real-estate-video-production/"
+   "url": "https://www.studiobinder.com/blog/real-estate-video-production/",
+   "level": "weak"
   },
   {
    "id": "vidpros_estate",
    "title": "vidpros.com",
-   "url": "https://vidpros.com/real-estate-video-production/"
+   "url": "https://vidpros.com/real-estate-video-production/",
+   "level": "weak"
   },
   {
    "id": "vimeo_interview",
    "title": "vimeo.com",
-   "url": "https://vimeo.com/blog/post/how-to-film-an-interview"
+   "url": "https://vimeo.com/blog/post/how-to-film-an-interview",
+   "level": "weak"
   },
   {
    "id": "diy_interview",
    "title": "diyphotography.net",
-   "url": "https://www.diyphotography.net/interview-workflow-for-small-teams/"
+   "url": "https://www.diyphotography.net/interview-workflow-for-small-teams/",
+   "level": "weak"
   },
   {
    "id": "sony_fx3",
    "title": "helpguide.sony.net",
-   "url": "https://helpguide.sony.net/ilc/2035/v1/en/contents/TP1000267898.html"
+   "url": "https://helpguide.sony.net/ilc/2035/v1/en/contents/TP1000267898.html",
+   "level": "official",
+   "who": "Sony"
   },
   {
    "id": "prores",
    "title": "apple.com",
-   "url": "https://www.apple.com/euro/final-cut-pro/f/generic/docs/Apple_ProRes_White_Paper.pdf"
+   "url": "https://www.apple.com/euro/final-cut-pro/f/generic/docs/Apple_ProRes_White_Paper.pdf",
+   "level": "official",
+   "who": "Apple"
   },
   {
    "id": "arri35",
    "title": "shade.inc",
-   "url": "https://shade.inc/storage/arri-alexa-35"
+   "url": "https://shade.inc/storage/arri-alexa-35",
+   "level": "weak"
   },
   {
    "id": "ratio",
    "title": "en.wikipedia.org",
-   "url": "https://en.wikipedia.org/wiki/Shooting_ratio"
+   "url": "https://en.wikipedia.org/wiki/Shooting_ratio",
+   "level": "weak"
   },
   {
    "id": "ratio_vashi",
    "title": "vashivisuals.com",
-   "url": "https://vashivisuals.com/shooting-ratios-of-feature-films/"
+   "url": "https://vashivisuals.com/shooting-ratios-of-feature-films/",
+   "level": "expert"
+  },
+  {
+   "id": "pga_film",
+   "title": "producersguild.org",
+   "url": "https://producersguild.org/code-of-credits-feature-films/",
+   "level": "official",
+   "who": "Producers Guild of America"
+  },
+  {
+   "id": "pga_tv",
+   "title": "producersguild.org",
+   "url": "https://producersguild.org/code-of-credits-episodic-television-scripted/",
+   "level": "official",
+   "who": "Producers Guild of America"
+  },
+  {
+   "id": "pga_travel",
+   "title": "producersguild.org",
+   "url": "https://producersguild.org/wp-content/uploads/2025/02/One-on-One-Trench-Love-Travel-Shows.pdf",
+   "level": "official",
+   "who": "Producers Guild of America: Melissa Wood, Michael Indjeian, Sylvia Camine"
+  },
+  {
+   "id": "vgik_production",
+   "title": "vgik.info",
+   "url": "https://vgik.info/sveden/education/2025/2025_/РПД_Организация%20производства%20аудиовизуальной%20продукции.pdf",
+   "level": "official",
+   "who": "ВГИК, программа курса"
+  },
+  {
+   "id": "hse_ad",
+   "title": "hse.ru",
+   "url": "https://www.hse.ru/edu/courses/1163529545",
+   "level": "official",
+   "who": "НИУ ВШЭ, Институт кино: Диана Белова, Александр Володин"
+  },
+  {
+   "id": "hse_directing",
+   "title": "hse.ru",
+   "url": "https://www.hse.ru/edu/courses/919043333",
+   "level": "official",
+   "who": "НИУ ВШЭ, Институт кино: Мария Созинова"
+  },
+  {
+   "id": "stanford_doc",
+   "title": "edit-summer.stanford.edu",
+   "url": "https://edit-summer.stanford.edu/sites/summer/files/media/file/filmprod106s_syllabus_summer_2024.pdf",
+   "level": "official",
+   "who": "Stanford, FILMPROD 106S: Claire Haughey"
+  },
+  {
+   "id": "mit_video",
+   "title": "ocw.mit.edu",
+   "url": "https://ocw.mit.edu/courses/es-333-producing-educational-videos-spring-2015/pages/syllabus",
+   "level": "official",
+   "who": "MIT OpenCourseWare ES.333: David Custer, Graham Gordon Ramsay"
+  },
+  {
+   "id": "harvard_media",
+   "title": "pll.harvard.edu",
+   "url": "https://pll.harvard.edu/course/introduction-media-production?delta=2",
+   "level": "official",
+   "who": "Harvard, Introduction to Media Production: Nicholas Manley"
+  },
+  {
+   "id": "emerson_safety",
+   "title": "emerson.edu",
+   "url": "https://emerson.edu/academics/schools-labs-and-centers/school-film-television-and-media-arts/student-production-safety/safety-policies/safety-manual",
+   "level": "official",
+   "who": "Emerson College, School of Film, Television and Media Arts"
+  },
+  {
+   "id": "hse_uk",
+   "title": "hse.gov.uk",
+   "url": "https://www.hse.gov.uk/entertainment/theatre-tv/film.htm",
+   "level": "official",
+   "who": "Health and Safety Executive, Великобритания"
+  },
+  {
+   "id": "dga_film",
+   "title": "dga.org",
+   "url": "https://www.dga.org/Contracts/Creative-Rights/Summary---Features",
+   "level": "official",
+   "who": "Directors Guild of America"
+  },
+  {
+   "id": "dga_check",
+   "title": "dga.org",
+   "url": "https://www.dga.org/contracts/creative-rights/checklist-features",
+   "level": "official",
+   "who": "Directors Guild of America"
+  },
+  {
+   "id": "dga_tv",
+   "title": "dga.org",
+   "url": "https://www.dga.org/Contracts/Creative-Rights/Summary---Television",
+   "level": "official",
+   "who": "Directors Guild of America"
+  },
+  {
+   "id": "dga_ads",
+   "title": "dga.org",
+   "url": "https://www.dga.org/craft/dgaq/issues/1703-summer-2017/1st-ads",
+   "level": "expert",
+   "who": "DGA Quarterly: Joe Reidy, Tommy Gormley, Shelley Ziegler, Bob Wagner"
+  },
+  {
+   "id": "dga_upm",
+   "title": "dga.org",
+   "url": "https://dga.org/Craft/DGAQ/All-Articles/1804-Fall-2018/At-Work-With-Jennifer-Radzikowski",
+   "level": "expert",
+   "who": "DGA Quarterly: Jennifer Radzikowski"
+  },
+  {
+   "id": "dga_locations",
+   "title": "dga.org",
+   "url": "https://www.dga.org/craft/dgaq/issues/2001-winter-2020/locations",
+   "level": "expert",
+   "who": "DGA Quarterly: Kriaris, Catsikeas, Pitkus, Rafferty, Parker"
+  },
+  {
+   "id": "dga_weiss",
+   "title": "dga.org",
+   "url": "https://www.dga.org/craft/dgaq/issues/1901-winter-2019/glenn-weiss-oscars",
+   "level": "expert",
+   "who": "DGA Quarterly: Glenn Weiss"
+  },
+  {
+   "id": "dga_docs",
+   "title": "dga.org",
+   "url": "https://www.dga.org/craft/dgaq/issues/1902-spring-2019/documentary-trust",
+   "level": "expert",
+   "who": "DGA Quarterly: Gibney, Garbus, James, Zenovich, Tyrnauer"
+  },
+  {
+   "id": "perritano",
+   "title": "nofilmschool.com",
+   "url": "https://nofilmschool.com/2016/08/how-upm-joann-perritano-breaks-down-hollywoods-biggest-budgets",
+   "level": "expert",
+   "who": "JoAnn Perritano"
+  },
+  {
+   "id": "horton",
+   "title": "filmindependent.org",
+   "url": "https://www.filmindependent.org/blog/script-supervisor-tips-tricks-and-tools-for-better-continuity-and-careers/",
+   "level": "expert",
+   "who": "Film Independent: Sarah Horton"
+  },
+  {
+   "id": "deakins_bc",
+   "title": "britishcinematographer.co.uk",
+   "url": "https://britishcinematographer.co.uk/?p=33310",
+   "level": "expert",
+   "who": "British Cinematographer: Roger Deakins"
+  },
+  {
+   "id": "deakins_sf",
+   "title": "slashfilm.com",
+   "url": "https://www.slashfilm.com/roger-deakins-interview",
+   "level": "expert",
+   "who": "Roger Deakins"
+  },
+  {
+   "id": "kp_dops",
+   "title": "kinopoisk.ru",
+   "url": "https://www.kinopoisk.ru/article/4001716",
+   "level": "expert",
+   "who": "Кинопоиск: 8 российских операторов"
+  },
+  {
+   "id": "kp_gaffers",
+   "title": "kinopoisk.ru",
+   "url": "https://www.kinopoisk.ru/media/article/3084516/",
+   "level": "expert",
+   "who": "Кинопоиск: Михаил Жердин, Максим Колупаев, Николай Богачев"
+  },
+  {
+   "id": "kp_costume",
+   "title": "kinopoisk.ru",
+   "url": "https://www.kinopoisk.ru/media/article/1849613/",
+   "level": "expert",
+   "who": "Кинопоиск: Мария Юреско, Сергей Стручев"
+  },
+  {
+   "id": "higgins",
+   "title": "nofilmschool.com",
+   "url": "https://nofilmschool.com/2013/11/gaffer-john-higgins-reveals-secrets-behind-lighting-hollywoods-biggest-films",
+   "level": "expert",
+   "who": "John Higgins"
+  },
+  {
+   "id": "kalivoda",
+   "title": "podcast.mixinglight.com",
+   "url": "https://podcast.mixinglight.com/episodes/voices-from-the-set-an-interview-with-30-year-veteran-gaffer-rick-kalivoda/transcript",
+   "level": "expert",
+   "who": "Rick Kalivoda"
+  },
+  {
+   "id": "asc_grip",
+   "title": "theasc.com",
+   "url": "https://theasc.com/magazine/nov97/cinema/pg1.htm",
+   "level": "expert",
+   "who": "American Cinematographer: Tony Marra, Derek Wells"
+  },
+  {
+   "id": "panavision_ac",
+   "title": "panavision.com",
+   "url": "https://www.panavision.com/highlights/highlights-detail/1st-ac-keith-davis-on-the-camera-assistant-s-craft",
+   "level": "expert",
+   "who": "Panavision: Keith Davis"
+  },
+  {
+   "id": "irwin",
+   "title": "redsharknews.com",
+   "url": "https://www.redsharknews.com/business/item/1827-meet-the-crew-gregory-irwin-camera-assistant",
+   "level": "expert",
+   "who": "Gregory Irwin"
+  },
+  {
+   "id": "mpa_locations",
+   "title": "motionpictures.org",
+   "url": "https://www.motionpictures.org/2018/07/sdcc-2018-location-managers-discuss-how-they-find-the-perfect-spot-to-film/",
+   "level": "expert",
+   "who": "Motion Picture Association: шесть локейшн-менеджеров"
+  },
+  {
+   "id": "bafta_costume",
+   "title": "bafta.org",
+   "url": "https://www.bafta.org/stories/talking-about-costume-design-bafta-sessions-2019/",
+   "level": "expert",
+   "who": "BAFTA: Sandy Powell, Alexandra Byrne, Mary Zophres, Julian Day"
+  },
+  {
+   "id": "mpa_makeup",
+   "title": "motionpictures.org",
+   "url": "https://www.motionpictures.org/2022/03/the-eyes-of-tammy-faye-oscar-nominated-hair-makeup-team-on-helping-chastain-channel-faye/",
+   "level": "expert",
+   "who": "Motion Picture Association: Dowds, Ingram, Raleigh"
+  },
+  {
+   "id": "carter",
+   "title": "pushing-pixels.org",
+   "url": "https://www.pushing-pixels.org/2025/10/03/the-art-and-craft-of-production-design-interview-with-rick-carter.html",
+   "level": "expert",
+   "who": "Rick Carter"
+  },
+  {
+   "id": "kaufman",
+   "title": "ep.com",
+   "url": "https://ep.com/blog/meet-the-set-decorator",
+   "level": "expert",
+   "who": "Claire Kaufman"
+  },
+  {
+   "id": "freund",
+   "title": "arts.gov",
+   "url": "https://www.arts.gov/stories/blog/2017/making-character-whole-importance-objects-property-master-ellen-freund",
+   "level": "expert",
+   "who": "National Endowment for the Arts: Ellen Freund"
+  },
+  {
+   "id": "burton",
+   "title": "nofilmschool.com",
+   "url": "https://nofilmschool.com/conversation-tenet-production-sound-mixer-willie-burton",
+   "level": "expert",
+   "who": "Willie Burton"
+  },
+  {
+   "id": "maitland",
+   "title": "tapeop.com",
+   "url": "https://tapeop.com/interviews/174/tod-a-maitland",
+   "level": "expert",
+   "who": "Tod Maitland"
+  },
+  {
+   "id": "asc_sound",
+   "title": "theasc.com",
+   "url": "https://theasc.com/blog/shot-craft/sound-track",
+   "level": "expert",
+   "who": "American Cinematographer: Chris Howland, Manuel López Cano, Kevin Bellante"
+  },
+  {
+   "id": "khasanov",
+   "title": "rg.ru",
+   "url": "https://rg.ru/2023/01/25/zvukorezhisser-eto-ne-professiia-a-obraz-zhizni.html",
+   "level": "expert",
+   "who": "Российская газета: Далер Хасанов"
+  },
+  {
+   "id": "thom",
+   "title": "tonebenderspodcast.com",
+   "url": "https://tonebenderspodcast.com/131-randy-thom-on-getting-the-most-out-of-spotting-sessions/2/",
+   "level": "expert",
+   "who": "Randy Thom"
+  },
+  {
+   "id": "thr_animsound",
+   "title": "hollywoodreporter.com",
+   "url": "https://www.hollywoodreporter.com/movies/movie-features/luca-vivo-raya-last-dragon-sound-editors-interview-1235058879/",
+   "level": "expert",
+   "who": "Randy Thom, Andre Fenley, Shannon Mills"
+  },
+  {
+   "id": "murch",
+   "title": "provideocoalition.com",
+   "url": "https://www.provideocoalition.com/aotc-murch-films/",
+   "level": "expert",
+   "who": "Walter Murch"
+  },
+  {
+   "id": "kirhoffer",
+   "title": "filmindependent.org",
+   "url": "https://www.filmindependent.org/blog/know-your-crew-a-post-production-supervisor-on-the-pitfalls-directors-should-avoid/",
+   "level": "expert",
+   "who": "Film Independent: Nancy Kirhoffer"
+  },
+  {
+   "id": "postsuper",
+   "title": "blog.frame.io",
+   "url": "https://blog.frame.io/2020/01/27/post-production-supervisor/",
+   "level": "expert",
+   "who": "Bill Wohlken, Frank Sackett"
+  },
+  {
+   "id": "ves_squires",
+   "title": "vfxvoice.com",
+   "url": "https://vfxvoice.com/working-with-the-director-and-producer/",
+   "level": "expert",
+   "who": "Visual Effects Society: Scott Squires"
+  },
+  {
+   "id": "bc_colour",
+   "title": "britishcinematographer.co.uk",
+   "url": "https://britishcinematographer.co.uk/the-dp-colourist-relationship/",
+   "level": "expert",
+   "who": "British Cinematographer: Sonnenfeld, Cole, Davidson, Coleman"
+  },
+  {
+   "id": "bc_dit",
+   "title": "britishcinematographer.co.uk",
+   "url": "https://britishcinematographer.co.uk/workflow-and-the-role-of-the-dit/",
+   "level": "expert",
+   "who": "British Cinematographer: Purvis, Just, Saffer"
+  },
+  {
+   "id": "stunts_shogun",
+   "title": "nofilmschool.com",
+   "url": "https://nofilmschool.com/shogun-stunts-interview",
+   "level": "expert",
+   "who": "Lauro Chartrand-Del Valle"
+  },
+  {
+   "id": "corbould",
+   "title": "screenskills.com",
+   "url": "https://www.screenskills.com/case-studies/special-effects-supervisor-chris-corbould",
+   "level": "expert",
+   "who": "ScreenSkills: Chris Corbould"
+  },
+  {
+   "id": "corbould_bond",
+   "title": "beforesandafters.com",
+   "url": "https://beforesandafters.com/2021/10/14/the-sfx-supervisor-on-no-time-to-die-breaks-down-the-films-five-biggest-practical-effects/",
+   "level": "expert",
+   "who": "Chris Corbould"
+  },
+  {
+   "id": "overdrive",
+   "title": "overdriveonline.com",
+   "url": "https://www.overdriveonline.com/business/article/14879103/moving-pictures",
+   "level": "expert",
+   "who": "Dusty Saunders и водители съёмочных групп"
+  },
+  {
+   "id": "asc_drone",
+   "title": "theasc.com",
+   "url": "https://theasc.com/article/drone-cinematography-skys-no-limit/",
+   "level": "expert",
+   "who": "American Cinematographer: Izquierdo, des Cognets, Nicole Hirsch Whitaker"
+  },
+  {
+   "id": "npr_moore",
+   "title": "npr.org",
+   "url": "https://www.npr.org/2017/02/21/515191823/behind-this-exuberant-dance-number-planning-precision-and-practice",
+   "level": "expert",
+   "who": "NPR: Mandy Moore"
+  },
+  {
+   "id": "asc_stills",
+   "title": "theasc.com",
+   "url": "https://theasc.com/article/the-art-of-on-set-still-photography/",
+   "level": "expert",
+   "who": "American Cinematographer: Jay Holben"
+  },
+  {
+   "id": "bof_chambers",
+   "title": "businessoffashion.com",
+   "url": "https://www.businessoffashion.com/articles/news-analysis/learn-how-a-stylist-prepares-for-a-shoot",
+   "level": "expert",
+   "who": "Business of Fashion: Lucinda Chambers"
+  },
+  {
+   "id": "npr_casting",
+   "title": "npr.org",
+   "url": "https://www.npr.org/2026/03/05/nx-s1-5708949/nominees-talk-about-new-oscars-category-casting",
+   "level": "expert",
+   "who": "NPR: Maisler, Gold, Kulukundis, Venditti, Domingues"
+  },
+  {
+   "id": "schrader_score",
+   "title": "moviemaker.com",
+   "url": "https://www.moviemaker.com/score-five-things-directors-should-know-about-working-with-composers/amp/",
+   "level": "expert",
+   "who": "MovieMaker: Matt Schrader, фильм Score"
+  },
+  {
+   "id": "bright",
+   "title": "filmmakermagazine.com",
+   "url": "https://filmmakermagazine.com/?p=123625",
+   "level": "expert",
+   "who": "Filmmaker Magazine: Lucy Bright"
+  },
+  {
+   "id": "netflix_ai",
+   "title": "cined.com",
+   "url": "https://www.cined.com/netflix-publishes-generative-ai-guidelines-for-content-production/",
+   "level": "expert",
+   "who": "CineD: правила Netflix в пересказе"
+  },
+  {
+   "id": "scriptnotes216",
+   "title": "johnaugust.com",
+   "url": "https://johnaugust.com/?p=14327",
+   "level": "expert",
+   "who": "John August, Craig Mazin"
+  },
+  {
+   "id": "reality_watts",
+   "title": "johnaugust.com",
+   "url": "https://johnaugust.com/2012/what-does-a-reality-producer-do",
+   "level": "expert",
+   "who": "Matthew Watts"
+  },
+  {
+   "id": "wofford",
+   "title": "provideocoalition.com",
+   "url": "https://www.provideocoalition.com/interview-emmy-nominated-ep-survivor-american-ninja-warrior/",
+   "level": "expert",
+   "who": "Holly Wofford"
+  },
+  {
+   "id": "gilligan",
+   "title": "nofilmschool.com",
+   "url": "https://nofilmschool.com/vince-gilligan-breaking-bad-showrunner",
+   "level": "expert",
+   "who": "Vince Gilligan, разбор работы"
+  },
+  {
+   "id": "micro_post",
+   "title": "mediaservices.com",
+   "url": "https://www.mediaservices.com/blog/on-the-frontier-of-vertical-microdramas-lessons-from-nancy-pop-and-james-barker/",
+   "level": "expert",
+   "who": "James Barker, Nancy Pop"
+  },
+  {
+   "id": "gaudelli",
+   "title": "nbcsports.com",
+   "url": "https://www.nbcsports.com/nfl/profootballtalk/fmia/news/fmia-guest-fred-gaudelli-on-a-week-in-the-life-of-sunday-night-football",
+   "level": "expert",
+   "who": "NBC Sports: Fred Gaudelli"
+  },
+  {
+   "id": "khitrin",
+   "title": "t-j.ru",
+   "url": "https://t-j.ru/broadcast-director-interview/",
+   "level": "expert",
+   "who": "Т—Ж: Станислав Хитрин, «Матч ТВ»"
+  },
+  {
+   "id": "boltenko",
+   "title": "snob.ru",
+   "url": "https://snob.ru/sport/chem-semka-igr-v-parizhe-otlichalas-ot-semki-olimpiady-v-sochi-rasskazyvaet-andrei-boltenko/",
+   "level": "expert",
+   "who": "Сноб: Андрей Болтенко"
+  },
+  {
+   "id": "dugdale",
+   "title": "britishcinematographer.co.uk",
+   "url": "https://britishcinematographer.co.uk/paul-dugdale-and-brett-turnbull-on-capturing-coldplays-music-of-the-spheres-live-at-river-plate-concert-film/",
+   "level": "expert",
+   "who": "British Cinematographer: Paul Dugdale, Brett Turnbull"
+  },
+  {
+   "id": "ted_production",
+   "title": "ted.com",
+   "url": "https://www.ted.com/participate/organize-a-local-tedx-event/tedx-organizer-guide/venue-spaces/event-production",
+   "level": "official",
+   "who": "TED, руководство для организаторов TEDx"
+  },
+  {
+   "id": "lbb_directors",
+   "title": "lbbonline.com",
+   "url": "https://lbbonline.com/news/production-leaders-involving-directors-earlier-lead-to-better-work",
+   "level": "expert",
+   "who": "Little Black Book: Seaton, Bradley, Chambers, Malinowski, Alexander"
+  },
+  {
+   "id": "meyers",
+   "title": "daily.redbullmusicacademy.com",
+   "url": "https://daily.redbullmusicacademy.com/2015/07/dave-meyers-interview",
+   "level": "expert",
+   "who": "Red Bull Music Academy: Dave Meyers"
+  },
+  {
+   "id": "npr_workflow",
+   "title": "npr.org",
+   "url": "https://www.npr.org/sections/npr-training/2025/05/31/g-s1-66829/be-prepared-how-a-production-workflow-can-help-you-avert-disaster",
+   "level": "official",
+   "who": "NPR Training"
+  },
+  {
+   "id": "npr_interview",
+   "title": "npr.org",
+   "url": "https://www.npr.org/sections/npr-training/2025/05/29/g-s1-67220/before-the-first-question-how-to-prepare-for-an-audio-interview",
+   "level": "official",
+   "who": "NPR Training, Transom"
+  },
+  {
+   "id": "asc_interview",
+   "title": "theasc.com",
+   "url": "https://theasc.com/blog/shot-craft/the-talking-head",
+   "level": "expert",
+   "who": "American Cinematographer: Jay Holben"
+  },
+  {
+   "id": "morris",
+   "title": "cjr.org",
+   "url": "https://www.cjr.org/special_report/qa-errol-morris-on-catching-the-interview-bug.php?platform=hootsuite",
+   "level": "expert",
+   "who": "Columbia Journalism Review: Errol Morris"
+  },
+  {
+   "id": "nfs_wedding",
+   "title": "nofilmschool.com",
+   "url": "https://nofilmschool.com/how-become-wedding-videographer",
+   "level": "expert",
+   "who": "Jason Magbanua, Matt Johnson, Sarah Pendergraft, Alex Douglas"
+  },
+  {
+   "id": "pixar_edit",
+   "title": "blog.frame.io",
+   "url": "https://blog.frame.io/2018/06/18/making-incredibles-2/",
+   "level": "expert",
+   "who": "Stephen Schaffer, Pixar"
+  },
+  {
+   "id": "mrbeast",
+   "title": "simonwillison.net",
+   "url": "https://simonwillison.net/2024/Sep/15/how-to-succeed-in-mrbeast-production/",
+   "level": "weak",
+   "who": "Внутренняя памятка MrBeast, подлинность не подтверждена"
+  },
+  {
+   "id": "mit_edx",
+   "title": "up.csail.mit.edu",
+   "url": "https://up.csail.mit.edu/other-pubs/las2014-pguo-engagement.pdf",
+   "level": "official",
+   "who": "MIT CSAIL и edX: Philip Guo, Juho Kim, Rob Rubin"
+  },
+  {
+   "id": "pga_doc",
+   "title": "producersguild.org",
+   "url": "https://producersguild.org/code-of-credits-feature-films-documentary/",
+   "level": "official",
+   "who": "Producers Guild of America"
+  },
+  {
+   "id": "tiktok_codes",
+   "title": "ads.tiktok.com",
+   "url": "https://ads.tiktok.com/business/en-SG/creative-codes",
+   "level": "official",
+   "who": "TikTok"
+  },
+  {
+   "id": "tsekalo",
+   "title": "meduza.io",
+   "url": "https://meduza.io/feature/2020/06/02/skolko-seriy-aleksandr-tsekalo-smotrit-v-den",
+   "level": "expert",
+   "who": "Медуза: Александр Цекало"
+  },
+  {
+   "id": "ijnet_news",
+   "title": "ijnet.org",
+   "url": "https://ijnet.org/en/resource/fundamentals-recording-video-news",
+   "level": "expert",
+   "who": "International Journalists' Network: Sarah Espedido"
+  },
+  {
+   "id": "art_title",
+   "title": "filmindependent.org",
+   "url": "https://www.filmindependent.org/?p=128736",
+   "level": "expert",
+   "who": "Film Independent: Will Perkins, Art of the Title"
+  },
+  {
+   "id": "npr_shortwave",
+   "title": "npr.org",
+   "url": "https://www.npr.org/sections/npr-training/2025/05/29/g-s1-64737/the-short-wave-staff-knows-how-to-keep-a-daily-pod-sustainable",
+   "level": "official",
+   "who": "NPR Short Wave: Rebecca Ramirez, Brit Hanson, Emily Kwong"
+  },
+  {
+   "id": "usc_safety",
+   "title": "inmotion.cntv.usc.edu",
+   "url": "https://inmotion.cntv.usc.edu/physical-production-safety",
+   "level": "official",
+   "who": "University of Southern California, School of Cinematic Arts"
+  },
+  {
+   "id": "youtube_help",
+   "title": "support.google.com",
+   "url": "https://support.google.com/youtube/answer/11908409",
+   "level": "official",
+   "who": "YouTube, справка для авторов"
   }
- ]
+ ],
+ "levels": {
+  "official": "Гильдия, профсоюз, вуз, госорган, вещатель или сам производитель",
+  "expert": "Названный человек с большими работами или профессиональный журнал",
+  "weak": "Блог студии, продавца или сервиса: годится как подсказка, не как правило"
+ }
 }

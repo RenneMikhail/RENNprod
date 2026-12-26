@@ -242,9 +242,29 @@
   {
    "text": "Телесуфлёр и пульт слайдов у ведущего",
    "basis": "vimeo_course"
+  },
+  {
+   "text": "Паузы и слова-паразиты убирать в монтаже, живой темп оставлять",
+   "basis": "mit_edx"
   }
  ],
  "sources": [
+  "mit_edx",
+  "mit_video",
   "vimeo_course"
+ ],
+ "experts": [
+  {
+   "who": "Philip Guo, Juho Kim, Rob Rubin",
+   "known": "MIT и edX, 6,9 млн просмотров",
+   "text": "Куски короче 6 минут. Готовый план важнее записи лекции целиком. Лектору не нужно говорить медленнее",
+   "basis": "mit_edx"
+  },
+  {
+   "who": "David Custer, Graham Gordon Ramsay",
+   "known": "MIT, курс об учебных видео",
+   "text": "Ролик переделывают по кругу: отзывы учеников, преподавателей и свои заметки",
+   "basis": "mit_video"
+  }
  ]
 }
