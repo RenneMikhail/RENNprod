@@ -52,8 +52,8 @@ def _plain(text):return re.sub(r'[^a-zа-я0-9]+', ' ', str(text).lower().replac
 def _said(words, text):
     """The quoted words must really be in the conversation; only a preposition or the ending of a number («30-е» and «30-го») may differ."""
     def split(x):return _plain(re.sub(r'(\d)-?(?:ого|его|ому|ему|го|му|ое|ее|ые|е|й|я|м|х)\b', r'\1', str(x).lower().replace('ё', 'е'))).split()
-    want, have = split(words), set(split(text))
-    return bool(want) and all(w in have or w in SMALL for w in want) and not set(want) <= SMALL
+    want, have = split(words), set(split(text)) | set(split(dates_ru._norm(text)))  # «послезафтра» is heard as «послезавтра»
+    return bool(want) and all(w in have or dates_ru._spell(w) in have or w in SMALL for w in want) and not set(want) <= SMALL
 
 
 def _place(value, text):
@@ -64,6 +64,19 @@ def _place(value, text):
         return any(x == w or len(w) > 3 and x.startswith(stem) for x in have)
     words = [w for w in _plain(value).split() if w not in SMALL]
     return value if words and all(heard(w) for w in words) else ''
+
+
+def _week_ahead(words, text):
+    """The model quotes «в пятницу», the message says «через неделю в пятницу»: put the lost half back."""
+    day = next((stem for stem, _ in dates_ru.WEEKDAYS if stem in dates_ru._norm(words)), None)
+    if not day or re.search(r'недел|следующ', words.lower()):return words
+    return 'через неделю ' + words if re.search(rf'через неделю,? (?:во? )?{day}|{day}\w*,? через неделю', dates_ru._norm(text)) else words
+
+def _echo(words, event, sent):
+    """The model copied the date of the known event or of the message itself: nobody has moved anything."""
+    day = dates_ru.resolve_date(words, sent)
+    names = {chats.WEEKDAYS[d.weekday()] for d in (date.fromisoformat(event['day']), sent.date())}
+    return day is not None and day.isoformat() in (event['day'], sent.date().isoformat()) or _plain(words) in names
 
 
 def take(c, chat):
@@ -136,6 +149,8 @@ def read(job):
         base = {'event_id': event_id, 'quote': quote, 'source': [source['id']]}
         if action == 'cancel':out.append({'do': 'cancel', 'values': {}, **base});continue
         sent = datetime.fromisoformat(source['sent_at']).astimezone(zone)
+        asked = str(item.get('day_words') or '').strip()
+        day_words = _week_ahead(day_words, source['text'])
         day = dates_ru.resolve_date(day_words, sent, date.fromisoformat(event['day']) if event else None)
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
         values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _place(item.get('place'), talk + ' ' + (event['place'] if event else '')),
@@ -143,7 +158,7 @@ def read(job):
         base['unclear'] = time_words if time_words and not start else ''
         if action == 'update':
             if day and day < sent.date():continue
-            if not day and str(item.get('day_words') or '').strip():  # moved, but the date is unclear or misquoted: never lose it silently
+            if not day and asked and (day_words or not _echo(asked, event, sent)):  # moved, but the date is unclear or misquoted: never lose it silently
                 out.append({'do': 'ask', 'values': {'title': event['title']}, 'words': day_words, **base})
                 if not any(values.values()):continue
             out.append({'do': 'update', 'values': values, **base});continue
@@ -151,7 +166,7 @@ def read(job):
         kind = item.get('kind') if item.get('kind') in chats.KINDS else 'other'
         values.update(kind=kind, title=_clean(item.get('title'), 80) or chats.KINDS[kind])
         if not day:  # agreed, but the date is not clear: ask people, do not guess
-            if day_words:out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
+            if asked:out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
             continue
         out.append({'do': 'create', 'values': values, **base})
     return out
