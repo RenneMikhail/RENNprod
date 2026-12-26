@@ -274,7 +274,9 @@
  "sources": [
   "pga_travel",
   "sb_intl",
-  "cined_travel"
+  "cined_travel",
+  "yt_fallon",
+  "yt_bourdain"
  ],
  "experts": [
   {
@@ -282,6 +284,18 @@
    "known": "Geography of Bliss, Places to Love",
    "text": "Несколько недель подготовки на неделю съёмок. Местный помощник заранее проверяет каждую точку",
    "basis": "pga_travel"
+  },
+  {
+   "who": "Morgan Fallon",
+   "known": "оператор Parts Unknown",
+   "text": "Группа приезжает за 7–8 дней до ведущего, разведка даёт половину серии. Каждый вечер разбор дня",
+   "basis": "yt_fallon"
+  },
+  {
+   "who": "Группа No Reservations",
+   "known": "Travel Channel",
+   "text": "Место проверить в день и час съёмки: на рынке не оказалось рыбы. До начала выяснить розетки, свет и шум",
+   "basis": "yt_bourdain"
   }
  ]
 }

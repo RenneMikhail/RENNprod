@@ -234,7 +234,8 @@
  "sources": [
   "ytzolo",
   "playstack",
-  "youtube_help"
+  "youtube_help",
+  "yt_galloway"
  ],
  "experts": [
   {
@@ -242,6 +243,12 @@
    "known": "справка для авторов",
    "text": "Если сил на всё не хватает, начинать с названий, описаний и обложек",
    "basis": "youtube_help"
+  },
+  {
+   "who": "Paddy Galloway",
+   "known": "стратег каналов YouTube",
+   "text": "Первые 30 секунд писать и снимать отдельно, их часто забывают. Текст в кадре проверять на телевизоре",
+   "basis": "yt_galloway"
   }
  ]
 }

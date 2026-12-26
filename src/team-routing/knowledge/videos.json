@@ -1,6 +1,6 @@
 {
  "version": 1,
- "status": "Найдено поиском 26.12.2026, никто ещё не смотрел. Фактов отсюда в базе нет.",
+ "status": "Найдено поиском 26.12.2026. seen: что прочитано. transcript: расшифровка прочитана, факты в базе с id источника; без seen: ещё никто не смотрел.",
  "videos": [
   {
    "title": "Producers Guild of America",
@@ -76,15 +76,6 @@
    ]
   },
   {
-   "title": "Ассистенты оператора-постановщика в кино",
-   "url": "https://www.youtube.com/watch?v=pb7iQI7bJ70",
-   "about": "Разговор о работе ассистентов камеры",
-   "roles": [
-    "ac1",
-    "ac2"
-   ]
-  },
-  {
    "title": "Второй режиссёр игрового кино и рекламы: в чём разница",
    "url": "https://www.youtube.com/watch?v=rAXILfuQ39Q",
    "about": "Разговор о профессии",
@@ -109,6 +100,248 @@
     "stream_director",
     "stream_tech"
    ]
+  },
+  {
+   "title": "Natalie Scicluna, скрипт-супервайзер (Sex Education)",
+   "url": "https://www.youtube.com/watch?v=m4N4X8-9rs8",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "script_supervisor"
+   ],
+   "seen": "transcript",
+   "source": "yt_scicluna"
+  },
+  {
+   "title": "Скрипт-супервайзер сериала Bridgerton, канал Shondaland",
+   "url": "https://www.youtube.com/watch?v=3YmPk9WU78g",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "script_supervisor"
+   ],
+   "seen": "transcript",
+   "source": "yt_bridgerton"
+  },
+  {
+   "title": "Hamish Hamilton, режиссёр трансляций (BAFTA)",
+   "url": "https://www.youtube.com/watch?v=qFC75Gwl3sI",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "stream_director"
+   ],
+   "seen": "transcript",
+   "source": "yt_hamilton"
+  },
+  {
+   "title": "Hamish Hamilton, режиссёр трансляций (премия BAFTA)",
+   "url": "https://www.youtube.com/watch?v=zPP3moprreY",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_hamilton_award"
+  },
+  {
+   "title": "Александр Паевский, исполнительный продюсер",
+   "url": "https://www.youtube.com/watch?v=fhITLdTJ8qM",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "producer"
+   ],
+   "seen": "transcript",
+   "source": "yt_paevsky"
+  },
+  {
+   "title": "Jason Roberts, линейный продюсер (The Orville)",
+   "url": "https://www.youtube.com/watch?v=LmvQ9_EXcOU",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "ad1",
+    "line_producer"
+   ],
+   "seen": "transcript",
+   "source": "yt_roberts"
+  },
+  {
+   "title": "Алексей Смоляр, второй режиссёр (Московская школа кино)",
+   "url": "https://www.youtube.com/watch?v=bQvtHwDKEDU",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "ad1"
+   ],
+   "seen": "transcript",
+   "source": "yt_smolyar"
+  },
+  {
+   "title": "The Hollywood Reporter: David Heyman, Marc Platt, Sev Ohanian, Sara Murphy, Joseph Kosinski, Nia DaCosta",
+   "url": "https://www.youtube.com/watch?v=_tnmuW_ffCU",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "producer"
+   ],
+   "seen": "transcript",
+   "source": "yt_thr2025"
+  },
+  {
+   "title": "BAFTA: Ed Guiney, Gabriela Rodríguez, Tanya Seghatchian, Bill Gerber, Lynette Howell Taylor, Kristian Brodie",
+   "url": "https://www.youtube.com/watch?v=OdlFZppBDCw",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "line_producer",
+    "producer"
+   ],
+   "seen": "transcript",
+   "source": "yt_bafta_producing"
+  },
+  {
+   "title": "Chiabella James, фотограф на площадке (Dune)",
+   "url": "https://www.youtube.com/watch?v=c-4kvAMCi8c",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "bts"
+   ],
+   "seen": "transcript",
+   "source": "yt_james"
+  },
+  {
+   "title": "BBC College of Journalism, Sally Webber (копия на частном канале)",
+   "url": "https://www.youtube.com/watch?v=Pt8wKeXX-QA",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "camera"
+   ],
+   "seen": "transcript",
+   "source": "yt_bbc_shoot1"
+  },
+  {
+   "title": "BBC Academy, Sally Webber (копия на частном канале)",
+   "url": "https://www.youtube.com/watch?v=Zd7Vfg0OKsE",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "director"
+   ],
+   "seen": "transcript",
+   "source": "yt_bbc_shoot2"
+  },
+  {
+   "title": "BBC, канал Life At The BBC",
+   "url": "https://www.youtube.com/watch?v=7Fzyvv0DS9I",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_bbc_phone"
+  },
+  {
+   "title": "Nick Knight, фотограф и режиссёр моды, SHOWstudio",
+   "url": "https://www.youtube.com/watch?v=BOBZMS9Bhr0",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_knight"
+  },
+  {
+   "title": "Съёмочная группа No Reservations, Travel Channel",
+   "url": "https://www.youtube.com/watch?v=X9Y8wsK3usc",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_bourdain"
+  },
+  {
+   "title": "Morgan Fallon, оператор Parts Unknown (Variety)",
+   "url": "https://www.youtube.com/watch?v=gDWp695LzTU",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_fallon"
+  },
+  {
+   "title": "Paddy Galloway, стратег YouTube",
+   "url": "https://www.youtube.com/watch?v=t2M0C2tuHK8",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_galloway"
+  },
+  {
+   "title": "Дэн Кожин, гафер",
+   "url": "https://www.youtube.com/watch?v=_RZ6Bqusnw8",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "gaffer"
+   ],
+   "seen": "transcript",
+   "source": "yt_kozhin"
+  },
+  {
+   "title": "In Depth Cine, автор работал вторым ассистентом камеры",
+   "url": "https://www.youtube.com/watch?v=yOSIwRTvgAE",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "ac2"
+   ],
+   "seen": "transcript",
+   "source": "yt_indepth"
+  },
+  {
+   "title": "Ray Roman, свадебный оператор (CreativeLive)",
+   "url": "https://www.youtube.com/watch?v=yGkBHAZxAJ8",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_roman"
+  },
+  {
+   "title": "Mike Kelley, Tom Harris, Andy MacPherson, архитектурные фотографы",
+   "url": "https://www.youtube.com/watch?v=fTwzhQlzxwI",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_architecture"
+  },
+  {
+   "title": "AT Architectural Photography, фотограф",
+   "url": "https://www.youtube.com/watch?v=-ZojJ20VERc",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_at_arch"
+  },
+  {
+   "title": "VP Land, подкаст Denoised о нейросетях в кино",
+   "url": "https://www.youtube.com/watch?v=rX64Q8Qx6dg",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "generative"
+   ],
+   "seen": "transcript",
+   "source": "yt_vpland"
+  },
+  {
+   "title": "Михаил Кричман, кинооператор («Левиафан»)",
+   "url": "https://www.youtube.com/watch?v=JWxO5Ht6M7A",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "dop"
+   ],
+   "seen": "transcript",
+   "source": "yt_krichman"
+  },
+  {
+   "title": "Anton Usikov, оператор вертикальных сериалов",
+   "url": "https://www.youtube.com/watch?v=f9BDNxtJ01Q",
+   "about": "Прочитана расшифровка",
+   "roles": [],
+   "seen": "transcript",
+   "source": "yt_usikov"
+  },
+  {
+   "title": "Skan Triki, моушн-дизайнер",
+   "url": "https://www.youtube.com/watch?v=iqfIuv_uju4",
+   "about": "Прочитана расшифровка",
+   "roles": [
+    "designer"
+   ],
+   "seen": "transcript",
+   "source": "yt_triki"
   }
  ]
 }

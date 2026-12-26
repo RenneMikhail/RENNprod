@@ -233,7 +233,8 @@
  "sources": [
   "bof_chambers",
   "dribbble_product",
-  "petapixel"
+  "petapixel",
+  "yt_knight"
  ],
  "experts": [
   {
@@ -241,6 +242,12 @@
    "known": "бывший директор моды British Vogue",
    "text": "Сначала модель и задание, деньги решают, студия это или место",
    "basis": "bof_chambers"
+  },
+  {
+   "who": "Nick Knight",
+   "known": "фотограф и режиссёр моды, SHOWstudio",
+   "text": "Сначала увидеть, как вещь движется, её цвет и крой. Отдельный сюжет часто лишний",
+   "basis": "yt_knight"
   }
  ]
 }

@@ -90,6 +90,15 @@
    "needs": [],
    "from_scale": "large",
    "kind": "ask"
+  },
+  {
+   "id": "line_producer.7",
+   "stage": "prep",
+   "text": "Чего нет на месте съёмки и надо привезти с запасом?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -122,6 +131,10 @@
   {
    "text": "На место экономии ставят отказ от сцены, не спросив режиссёра, в чём её смысл",
    "basis": "dga_upm"
+  },
+  {
+   "text": "В экспедицию не взяли мелочь вроде переходников к кабелю, на месте её нет",
+   "basis": "yt_paevsky"
   }
  ],
  "sources": [
@@ -131,7 +144,10 @@
   "pd_budget",
   "filmustage_budget",
   "sb_stages",
-  "sb_prepro"
+  "sb_prepro",
+  "yt_roberts",
+  "yt_bafta_producing",
+  "yt_paevsky"
  ],
  "experts": [
   {
@@ -151,6 +167,24 @@
    "known": "гильдия продюсеров США",
    "text": "Линейный продюсер отвечает за бюджет и логистику от подготовки до сдачи каждой серии. Ему подчиняются руководители цехов",
    "basis": "pga_tv"
+  },
+  {
+   "who": "Jason Roberts",
+   "known": "The Orville",
+   "text": "На каждую строку сметы: откуда берём, кто отвечает, страховка, где держим, кто убирает. Нельзя шесть, предложить три и четыре",
+   "basis": "yt_roberts"
+  },
+  {
+   "who": "Kristian Brodie",
+   "known": "Beast",
+   "text": "На острове нет проката: везти всё и с запасом. Трудный выезд в конце графика достаётся уставшей группе",
+   "basis": "yt_bafta_producing"
+  },
+  {
+   "who": "Gabriela Rodríguez",
+   "known": "Roma",
+   "text": "Простая по бумаге сцена выросла до 65 дублей: перед каждой сценой переспрашивать, что будет в кадре",
+   "basis": "yt_bafta_producing"
   }
  ]
 }

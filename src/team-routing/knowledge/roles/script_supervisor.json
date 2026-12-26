@@ -62,6 +62,15 @@
    "needs": [],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "script_supervisor.5",
+   "stage": "prep",
+   "text": "Сюжетные дни расписаны? Их ждут грим и костюм.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -87,13 +96,19 @@
   {
    "text": "Остановили дубль слишком рано",
    "basis": "horton"
+  },
+  {
+   "text": "Ошибку поправили сами, минуя режиссёра. Сначала говорят ему, потом цеху",
+   "basis": "yt_scicluna"
   }
  ],
  "sources": [
   "horton",
   "murch",
   "sb_micro",
-  "ss_script"
+  "ss_script",
+  "yt_scicluna",
+  "yt_bridgerton"
  ],
  "experts": [
   {
@@ -101,6 +116,18 @@
    "known": "скрипт-супервайзер",
    "text": "Просит не меньше двух недель до съёмки. Читает с хронометром, разбирает дни истории и рассылает разбор цехам",
    "basis": "horton"
+  },
+  {
+   "who": "Natalie Scicluna",
+   "known": "Sex Education, Peep Show",
+   "text": "Первым делом хронометраж: слишком длинный или короткий сценарий надо найти до съёмки. Грим и костюм ждут от вас сюжетные дни",
+   "basis": "yt_scicluna"
+  },
+  {
+   "who": "Скрипт-супервайзер Bridgerton",
+   "known": "канал Shondaland",
+   "text": "Для парных крупных планов записывать объектив, расстояние и фильтр, чтобы второй совпал с первым",
+   "basis": "yt_bridgerton"
   }
  ]
 }

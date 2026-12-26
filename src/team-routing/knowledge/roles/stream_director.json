@@ -75,6 +75,15 @@
    "needs": [],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "stream_director.6",
+   "stage": "confirm",
+   "text": "Видна ли техника одной камеры в кадрах других?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -99,6 +108,10 @@
   {
    "text": "Операторы не знают своего задания до эфира",
    "basis": "gaudelli"
+  },
+  {
+   "text": "Кран одной камеры виден в кадрах всех остальных",
+   "basis": "yt_hamilton_award"
   }
  ],
  "sources": [
@@ -107,7 +120,9 @@
   "gaudelli",
   "uscreen",
   "sm_nosecond",
-  "bmg_sport"
+  "bmg_sport",
+  "yt_hamilton",
+  "yt_hamilton_award"
  ],
  "experts": [
   {
@@ -127,6 +142,12 @@
    "known": "NBC Sunday Night Football",
    "text": "Перед каждым матчем встреча операторов: у каждого своё задание. Двухчасовая репетиция в автобусе",
    "basis": "gaudelli"
+  },
+  {
+   "who": "Hamish Hamilton",
+   "known": "Oscars, Super Bowl, Лондон-2012",
+   "text": "Входить в создание шоу с начала. На репетиции снять черновик одной камерой и обсуждать правки по нему",
+   "basis": "yt_hamilton"
   }
  ]
 }

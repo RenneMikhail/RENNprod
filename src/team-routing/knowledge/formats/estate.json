@@ -187,11 +187,27 @@
   {
    "text": "Для соцсетей держаться до трёх минут",
    "basis": "sb_estate"
+  },
+  {
+   "text": "Спросить, что происходит на объекте в день съёмки: рабочие и стройматериалы попадают в кадр",
+   "basis": "yt_architecture"
+  },
+  {
+   "text": "Полный день у архитектуры: рассвет, день и сумерки, летом до 16 часов",
+   "basis": "yt_architecture"
   }
  ],
  "sources": [
   "sb_estate",
-  "vidpros_estate"
+  "vidpros_estate",
+  "yt_architecture"
  ],
- "experts": []
+ "experts": [
+  {
+   "who": "Mike Kelley, Tom Harris, Andy MacPherson",
+   "known": "архитектурные фотографы",
+   "text": "Список кадров с точками на плане и нужным часом показывает, что важно архитектору. Что убрать на обработке, решать с ним",
+   "basis": "yt_architecture"
+  }
+ ]
 }

@@ -317,7 +317,8 @@
   "ibm_stream",
   "sm_nosecond",
   "boltenko",
-  "bmg_sport"
+  "bmg_sport",
+  "yt_hamilton_award"
  ],
  "experts": [
   {
@@ -331,6 +332,12 @@
    "known": "руководство организаторам",
    "text": "Технику завозят накануне, слайды загружают в порядке программы, каждый микрофон проверяют два-три раза",
    "basis": "ted_production"
+  },
+  {
+   "who": "Hamish Hamilton",
+   "known": "Oscars, Super Bowl, Лондон-2012",
+   "text": "В аппаратной разные люди: один зовёт камеры, другой переключает, третий считает и готовит следующий номер",
+   "basis": "yt_hamilton_award"
   }
  ]
 }

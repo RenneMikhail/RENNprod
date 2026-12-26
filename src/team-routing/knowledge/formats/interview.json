@@ -266,7 +266,8 @@
   "asc_interview",
   "npr_interview",
   "vimeo_interview",
-  "diy_interview"
+  "diy_interview",
+  "yt_bbc_shoot2"
  ],
  "experts": [
   {
@@ -286,6 +287,12 @@
    "known": "радио NPR",
    "text": "В начале сказать под запись, о чём материал и где он выйдет",
    "basis": "npr_interview"
+  },
+  {
+   "who": "BBC, Sally Webber",
+   "known": "курс для режиссёров и журналистов",
+   "text": "Размытый фон требует длинного объектива и большой комнаты: спросить размеры до выбора места",
+   "basis": "yt_bbc_shoot2"
   }
  ]
 }
