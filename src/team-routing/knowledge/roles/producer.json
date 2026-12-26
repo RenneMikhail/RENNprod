@@ -156,6 +156,16 @@
    "text": "Архивные кадры без оформленных прав: фестивали откажут, показ могут запретить, возможен суд",
    "basis": "borisov",
    "page": 10
+  },
+  {
+   "text": "Надеялись спасти слабую историю красивой съёмкой",
+   "basis": "sokolov_montage3",
+   "page": 144
+  },
+  {
+   "text": "Место сменили на более эффектное, и конфликт героев пропал. До замены проверьте, держится ли на нём история",
+   "basis": "shklovsky",
+   "page": 17
   }
  ],
  "sources": [
@@ -170,7 +180,9 @@
   "yt_bafta_producing",
   "yt_paevsky",
   "borisov",
-  "sokolov_montage2"
+  "sokolov_montage2",
+  "sokolov_montage3",
+  "shklovsky"
  ],
  "experts": [
   {

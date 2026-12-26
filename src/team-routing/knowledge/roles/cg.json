@@ -77,7 +77,8 @@
   "pixar_edit",
   "ves_squires",
   "liddell_anim",
-  "boords"
+  "boords",
+  "sokolov_montage3"
  ],
  "experts": [
   {
@@ -91,6 +92,13 @@
    "known": "Visual Effects Society",
    "text": "Смету по графике уточняют после раскадровки или превиза, а не по словам",
    "basis": "ves_squires"
+  }
+ ],
+ "rules": [
+  {
+   "text": "Слабый эффект часто прячут коротким кадром. Хороший эффект прятать не нужно",
+   "basis": "sokolov_montage3",
+   "page": 173
   }
  ]
 }

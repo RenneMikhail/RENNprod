@@ -187,7 +187,8 @@
   "workspace",
   "yt_smolyar",
   "yt_roberts",
-  "sokolov_basic"
+  "sokolov_basic",
+  "sokolov_montage3"
  ],
  "experts": [
   {
@@ -219,6 +220,13 @@
    "known": "Saving Private Ryan, Mission: Impossible",
    "text": "Знать, сколько минут нужно каждому цеху. Разворот камеры 15–30 минут. Прежде чем ответить, узнать, зачем спрашивают",
    "basis": "yt_roberts"
+  }
+ ],
+ "rules": [
+  {
+   "text": "В полнометражном игровом фильме обычно от 25 до 50 сцен. Новая сцена начинается, когда сменились место, время или герои",
+   "basis": "sokolov_montage3",
+   "page": 27
   }
  ]
 }

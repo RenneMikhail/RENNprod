@@ -289,6 +289,11 @@
    "text": "Показать смонтированное интервью герою до выхода: автор считает это требованием этики",
    "basis": "sokolov_montage2",
    "page": 60
+  },
+  {
+   "text": "Снять журналиста, который молча слушает: этим закрывают места, где из ответа вырезали оговорки",
+   "basis": "sokolov_montage1",
+   "page": 191
   }
  ],
  "sources": [
@@ -298,7 +303,8 @@
   "vimeo_interview",
   "diy_interview",
   "yt_bbc_shoot2",
-  "sokolov_montage2"
+  "sokolov_montage2",
+  "sokolov_montage1"
  ],
  "experts": [
   {

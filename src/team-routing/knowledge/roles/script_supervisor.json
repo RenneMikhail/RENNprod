@@ -119,7 +119,8 @@
   "yt_scicluna",
   "yt_bridgerton",
   "sokolov_basic",
-  "sokolov_montage2"
+  "sokolov_montage2",
+  "shklovsky"
  ],
  "experts": [
   {
@@ -151,6 +152,11 @@
    "text": "На хлопушке: название, эпизод, сцена, кадр, дубль, есть ли синхронный звук, дата. По ней кадр найдёт и новый человек",
    "basis": "sokolov_montage2",
    "page": 7
+  },
+  {
+   "text": "Чтобы узнать длину сцены, разыграйте её по секундомеру: на глаз определить трудно",
+   "basis": "shklovsky",
+   "page": 26
   }
  ]
 }
