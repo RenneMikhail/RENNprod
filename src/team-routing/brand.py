@@ -2,10 +2,10 @@
 python3 brand.py --bot TestRennprodbot            puts the avatar and the descriptions on this bot
 python3 brand.py --bot TestRennprodbot --topics   also puts icons on the topics that already exist
 
-Telegram lets a bot change its own photo, texts and topic icons. It does not let a bot set a wallpaper, a font or the picture above «Start»:
-the wallpaper is sent to the person by /look, the picture above «Start» is loaded once by hand in @BotFather (brand/welcome.jpg).
+Telegram lets a bot change its own photo, texts and topic icons. It does not let a bot set a theme, a wallpaper, a font or the picture above «Start»:
+the theme for iPhone and the wallpapers are sent to the person by /look, the picture above «Start» is loaded once by hand in @BotFather (brand/welcome.jpg).
 The avatar and the greeting are short films: the eye looks around and blinks. All of them are drawn by brand/render.cjs."""
-import argparse, json, secrets, sys
+import argparse, json, secrets, sqlite3
 from pathlib import Path
 import bot, core
 
@@ -15,11 +15,12 @@ FORM_ICON, PROJECT_ICON = '📝', '🎬'
 SHORT = 'RENN Prod. Ваша идея. Наш кадр. Съёмки, вопросы и подтверждения в одном месте.'
 ABOUT = ('RENN Prod: ваша идея, наш кадр.\n\nЗдесь ваши съёмки, вопросы по ним и карточки, которые нужно подтвердить. '
          'У каждого проекта свой топик.\n\nНажмите «Старт», чтобы заполнить анкету.')
-HELLO = 'RENN Prod. Ваша идея. Наш кадр.\n\nОбои в стиле студии: /look'
-LOOK = ('Обои RENN Prod для телефона и компьютера. Сохраните картинку и выберите её в настройках Telegram:\n'
-        'iPhone: Настройки → Оформление → Обои для чатов\nAndroid: Настройки → Настройки чатов → Изменить обои\nMac: Настройки → Оформление → Обои\n\nОбои меняются во всех чатах. Сам бот поставить их не может.')
-TYPES = {'.jpg': 'image/jpeg', '.mp4': 'video/mp4'}
-COMMANDS = {'flow': 'Цепочка съёмки: где мы и что дальше', 'role': 'Моя роль', 'answers': 'Ответы по съёмкам', 'done': 'Проект завершён, в архив', 'open': 'Вернуть проект из архива', 'look': 'Обои RENN Prod'}
+HELLO = 'RENN Prod. Ваша идея. Наш кадр.\n\nТема и обои в стиле студии: /look'
+LOOK = ('Стиль RENN Prod для Telegram.\n\niPhone:\n1. Откройте файл RENN-Prod.tgios-theme и подтвердите внизу экрана: тёмный фон и оранжевый цвет.\n'
+        '2. Сохраните картинку wallpaper-phone в Фото. Настройки → Оформление → Обои для чатов → выберите её.\n3. Нажмите кнопку под этим сообщением, и мои кнопки станут оранжевыми.\n\n'
+        'Android: Настройки → Настройки чатов → Изменить обои.\nMac: Настройки → Оформление → Обои.\n\nТема и обои меняются во всех чатах. Сам бот поставить их не может.')
+TYPES = {'.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.tgios-theme': 'application/x-tgtheme-ios'}
+COMMANDS = {'flow': 'Цепочка съёмки: где мы и что дальше', 'role': 'Моя роль', 'answers': 'Ответы по съёмкам', 'done': 'Проект завершён, в архив', 'open': 'Вернуть проект из архива', 'look': 'Стиль RENN Prod: тема и обои'}
 _icons = {}
 
 
@@ -38,14 +39,35 @@ def greet(message):
     where = {'chat_id': ident, **({'message_thread_id': message['message_thread_id']} if message.get('is_topic_message') else {})}
     try:
         if words == '/look':
-            parts = {'phone': FILES / 'wallpaper-phone.jpg', 'desktop': FILES / 'wallpaper-desktop.jpg'}
-            upload('sendMediaGroup', {**where, 'media': [{'type': 'document', 'media': 'attach://phone'}, {'type': 'document', 'media': 'attach://desktop', 'caption': LOOK}]}, parts)
+            parts = {'phone': FILES / 'wallpaper-phone.jpg', 'desktop': FILES / 'wallpaper-desktop.jpg', 'theme': FILES / 'RENN-Prod.tgios-theme'}
+            upload('sendMediaGroup', {**where, 'media': [{'type': 'document', 'media': f'attach://{k}'} for k in ('theme', 'phone', 'desktop')]}, parts)
+            bot.call('sendMessage', {**where, 'text': LOOK, 'reply_markup': {'inline_keyboard': [[{'text': 'Тема стоит, включить оранжевые кнопки', 'callback_data': 'lk:on'}], [{'text': 'Вернуть обычные кнопки', 'callback_data': 'lk:off'}]]}})
         elif words == '/start':
             with core.connect() as c:
                 if c.execute('SELECT 1 FROM bot_meta WHERE key=?', (key,)).fetchone():return
             upload('sendAnimation', {**where, 'caption': HELLO, 'width': 1280, 'height': 720, 'duration': 6}, {'animation': FILES / 'welcome.mp4'})
             with core.connect() as c:c.execute('INSERT OR IGNORE INTO bot_meta VALUES(?,?)', (key, core.now()))
     except (RuntimeError, OSError):print('Brand picture was not sent', flush=True)
+
+def press(c, query):
+    """Telegram paints a main button with the accent of the person's own theme: amber with ours, blue without it. So buttons are painted only for those who said the theme is on."""
+    ident = (query.get('from') or {}).get('id');on = query.get('data') == 'lk:on'
+    if ((query.get('message') or {}).get('chat') or {}).get('id') != ident:return 'Кнопка недоступна.'
+    if on:c.execute('INSERT OR REPLACE INTO bot_meta VALUES(?,?)', (f'look:{ident}', core.now()))
+    else:c.execute('DELETE FROM bot_meta WHERE key=?', (f'look:{ident}',))
+    import chats
+    chats.queue(c, ident, 'text', text='Готово: кнопки теперь в цвет вашей темы.' if on else 'Готово: кнопки снова обычные.', reply_markup=bot.MENU)
+    return 'Готово'
+
+def paint(payload):
+    """The whole menu and the first button of every row of a card become main ones. The caller's own keyboard is not touched."""
+    markup = payload.get('reply_markup') if isinstance(payload, dict) else None;kind = next((k for k in ('keyboard', 'inline_keyboard') if isinstance(markup, dict) and markup.get(k)), None)
+    if not kind:return payload
+    try:
+        with core.connect() as c:on = c.execute('SELECT 1 FROM bot_meta WHERE key=?', (f"look:{payload.get('chat_id')}",)).fetchone()
+    except sqlite3.Error:return payload  # a plain button is better than no message
+    if not on:return payload
+    return {**payload, 'reply_markup': {**markup, kind: [[{**b, 'style': 'primary'} if kind == 'keyboard' or not i else b for i, b in enumerate(row)] for row in markup[kind]]}}
 
 def topic_look(form):
     """Icon and colour of a new topic. Without the list of icons the topic keeps the amber colour only."""

@@ -1,0 +1,99 @@
+name: RENN Prod
+basedOn: night
+dark: true
+root:
+  tabBar:
+    background: f0131517
+    selectedIcon: ffad29
+    selectedText: ffad29
+    badgeBackground: ffad29
+    badgeText: 17170f
+  navBar:
+    button: ffad29
+    control: ffad29
+    accentText: ffad29
+    primaryText: f4f1e9
+    secondaryText: a9a59a
+    badgeFill: ffad29
+    badgeText: 17170f
+  searchBar:
+    accent: ffad29
+list:
+  accent: ffad29
+  primaryText: f4f1e9
+  check:
+    bg: ffad29
+    stroke: 41464a
+    fg: 17170f
+chatList:
+  bg: 101214
+  itemBg: 101214
+  pinnedItemBg: 1b1e21
+  title: f4f1e9
+  checkmark: ffad29
+  unreadBadgeActiveBg: ffad29
+  unreadBadgeActiveText: 17170f
+  onlineDot: ffad29
+chat:
+  defaultWallpaper: 0b0c0d 3a2611 14100c 0b0c0d
+  message:
+    incoming:
+      bubble:
+        withWp:
+          bg: e61b1e21
+          gradientBg: e61b1e21
+          highlightedBg: 34393d
+          stroke: 33ffad29
+        withoutWp:
+          bg: 1b1e21
+          gradientBg: 1b1e21
+          highlightedBg: 34393d
+          stroke: 33ffad29
+      primaryText: f4f1e9
+      secondaryText: a9a59a
+      linkText: ffad29
+      accentText: ffad29
+      accentControl: ffad29
+      mediaActiveControl: ffad29
+      fileTitle: ffad29
+      actionButtonsBg:
+        withWp: cc241a0c
+        withoutWp: 241a0c
+      actionButtonsStroke:
+        withWp: ffad29
+        withoutWp: ffad29
+      actionButtonsText:
+        withWp: ffad29
+        withoutWp: ffad29
+    outgoing:
+      bubble:
+        withWp:
+          bg: 6b4610
+          gradientBg: 6b4610
+          highlightedBg: 7d5316
+          stroke: 6b4610
+        withoutWp:
+          bg: 6b4610
+          gradientBg: 6b4610
+          highlightedBg: 7d5316
+          stroke: 6b4610
+      primaryText: fff8ea
+      secondaryText: e0cba4
+      linkText: ffd48a
+    infoLinkText: ffad29
+    outgoingCheck: ffd48a
+  inputPanel:
+    panelControlAccent: ffad29
+    actionControlBg: ffad29
+    actionControlFg: 17170f
+    inputText_v2: f4f1e9
+  inputButtonPanel:
+    panelBg: e6131517
+    buttonText: f4f1e9
+  historyNav:
+    badgeBg: ffad29
+    badgeStroke: ffad29
+    badgeText: 17170f
+actionSheet:
+  standardActionText: ffad29
+  controlAccent: ffad29
