@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RENN Prod · Календарь</title>
 <style>
 :root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;--wait:#f2c14e;color-scheme:dark}
@@ -32,10 +32,23 @@ a{color:var(--accent)}
 .msg{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
 .msg b{font-size:14px}
 @media(max-width:420px){.body{margin-left:0}}
+/* Same look as the public site: monospace, eye mark, soft cards. */
+body{background:radial-gradient(ellipse at 95% 0,#342b1d,transparent 50%) no-repeat 0 0/100% 700px,#101214;font:15px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{padding:12px 16px;gap:4px 18px}
+header b{display:flex;align-items:center;gap:9px;flex:1 0 100%;min-height:44px;color:var(--text);font:800 22px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace}
+header i{font-style:normal;font-weight:500;color:var(--accent)}
+.eye{display:inline-flex;width:42px;color:var(--accent)}.eye svg{width:100%;height:28px}
+header a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;border:0;color:var(--muted)}
+header a[aria-current]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.15;letter-spacing:-1px;margin:14px 0}
+.event{border-radius:12px;background:linear-gradient(140deg,#25292c,#181b1d);padding:16px}
+button,.button{border-radius:8px}
+input,select,textarea{border-radius:8px;font-size:16px}
+#status{background:transparent}#status:not(:empty){background:#101214}
 </style>
 </head>
 <body>
-<header><b>RENN Prod</b><a href="/edits">Монтаж</a><a href="/clients">Клиенты</a><a href="/calendar" aria-current="page">Календарь</a><a href="/kit">Партнёры</a><a href="/projects">Проекты</a><a href="/shoots">Съёмки</a><a href="/account">Аккаунт</a></header>
+<header><b><span class="eye"><svg viewBox="0 0 100 60" aria-hidden="true" focusable="false"><path d="M4 30Q50 -16 96 30Q50 76 4 30Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="30" r="13" fill="currentColor"/></svg></span><span>RENN <i>Prod</i></span></b><a href="/edits">Монтаж</a><a href="/clients">Клиенты</a><a href="/calendar" aria-current="page">Календарь</a><a href="/kit">Партнёры</a><a href="/projects">Проекты</a><a href="/shoots">Съёмки</a><a href="/account">Аккаунт</a></header>
 <main>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="view"></div>
