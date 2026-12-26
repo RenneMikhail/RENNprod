@@ -82,10 +82,12 @@ def handle(message,connection=None):
     with (core.nullcontext(connection) if connection else core.connect()) as c:
         shoot_reply=shoot_message(message,c)
         if shoot_reply is not None:return shoot_reply
-        import chats,people
+        import asks,chats,people
         if raw=='/role':people.start(c,ident);return None
         busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
         if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw):return None
+        if raw=='/answers':return asks.summary(c,ident)
+        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and asks.typed(c,ident,message):return None
         if (message.get('reply_to_message') or not busy_form and raw not in BUTTONS) and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and chats.private_message(c,message):return None
         if not text:return 'Отправьте текстовый ответ или нажмите «Анкета».'
         if text in ('Съёмки','/shoots'):return shoot_list(ident,c)
@@ -403,6 +405,9 @@ def process_update(update):
         if query and str(query.get('data','')).startswith(('ag:','gl:')):
             import chats
             reply={'answer':chats._callback(c,query)}
+        elif query and str(query.get('data','')).startswith('aq:'):
+            import asks
+            reply={'answer':asks.press(c,query)}
         elif query and str(query.get('data','')).startswith('pr:'):
             import people
             reply={'answer':people.press(c,query)}

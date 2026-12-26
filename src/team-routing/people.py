@@ -1,7 +1,14 @@
 """What a person does on a shoot. The bot looks at what they wrote about themselves in Telegram (signature in the group, name, bio), offers a role, and the person agrees or writes in their own words.
 Nothing is kept before a «yes». A role does not give any rights: who may confirm is decided in projects.py."""
-import json
+import json, re
 import ai, chats, core, knowledge
+
+
+# «жена продюсера» is not a producer
+SOMEBODY_ELSES = re.compile(r'\b(жен[аыу]|муж|супруг\w*|сын|доч\w*|мам[аы]|пап[аы]|брат|сестр\w*|друг|подруг\w*|wife|husband|friend)\b', re.I)
+
+
+def _roles_in(text):return [] if SOMEBODY_ELSES.search(text or '') else knowledge.roles_of(text)
 
 
 def schema(c):
@@ -29,6 +36,14 @@ def names(c, ident):
     r = c.execute("SELECT * FROM person_role WHERE telegram_id=? AND status='confirmed'", (ident,)).fetchone()
     return (', '.join(short(x).lower() for x in json.loads(r['roles'])) or r['own']) if r else ''
 
+def roles(c, ident):
+    r = c.execute("SELECT roles FROM person_role WHERE telegram_id=? AND status='confirmed'", (ident,)).fetchone()
+    return json.loads(r['roles']) if r else []
+
+def busy(c):
+    """Those who are answering about their role now: nothing else is asked meanwhile."""
+    return {r['telegram_id'] for r in c.execute("SELECT telegram_id FROM person_role WHERE status!='confirmed'")}
+
 def _ask(c, ident, roles, own='', seen=''):
     roles = roles[:3]
     if not roles and not own:
@@ -45,7 +60,7 @@ def look(c, ident, profile):
     """First question. profile: the answer of Telegram getChat, or {} when it is not available."""
     tag = c.execute('SELECT tag FROM person_tag WHERE telegram_id=?', (ident,)).fetchone()
     for text, seen in ((tag['tag'] if tag else '', 'подписи в группе'), (profile.get('bio') or '', 'описанию вашего профиля в Telegram'), (' '.join(str(profile.get(k) or '') for k in ('first_name', 'last_name')), 'имени в Telegram')):
-        roles = knowledge.roles_of(text)
+        roles = _roles_in(text)
         if roles:return _ask(c, ident, roles, seen=seen)
     _ask(c, ident, [])
 
@@ -55,7 +70,7 @@ def typed(c, ident, text):
     row = c.execute("SELECT status,updated_at FROM person_role WHERE telegram_id=? AND status IN ('words','asked','thinking')", (ident,)).fetchone()
     if not row:return False
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and c.execute('SELECT 1 FROM private_note WHERE tg_id=? AND sent_at>?', (ident, row['updated_at'])).fetchone():return False  # a newer question about a shoot is waiting for these words
-    roles = knowledge.roles_of(text)
+    roles = _roles_in(text)
     if roles:_ask(c, ident, roles)
     else:_set(c, ident, 'thinking', own=' '.join(text.split()))  # unusual words: the model will look
     return True

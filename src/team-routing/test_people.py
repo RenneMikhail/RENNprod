@@ -28,6 +28,9 @@ class PeopleTests(Base):
         self.assertIn('Запишу вашими словами: «кормлю всю группу»', self.sent[-1][1]['text']);self.tap('pr:y');self.assertEqual(self.status(), {'status': 'confirmed', 'roles': '[]', 'own': 'кормлю всю группу'})
         self.assertIn('Анкет', str(self.private('просто текст')))  # after the answer the chat works as before
 
+    def test_somebody_elses_role_is_not_taken(self):
+        self.assertEqual(people._roles_in('жена продюсера'), []);self.assertEqual(people._roles_in('продюсер'), ['producer'])
+
     def test_the_signature_in_the_group_comes_first(self):
         self.bind();self.say('Привет', user=70, sender_tag='stylist');self.private('/role');self.assertIn('подписи в группе', self.look(first_name='Вера', bio='Монтажёр')['text'])
 

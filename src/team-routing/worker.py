@@ -4,7 +4,7 @@ One company is one data folder. The graphics card is shared, so all companies on
 import fcntl, json, os, re, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, bot, chats, config, core, edits, gcal, gear, kits, people
+import agreements, ai, asks, bot, chats, config, core, edits, gcal, gear, kits, people
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
@@ -126,6 +126,12 @@ def person_next():
     return True
 
 
+def asks_next():
+    """Questions about the coming shoots, each to its own person."""
+    with core.connect() as c:chats.schema(c);asks.schema(c);people.schema(c);asks.step(c)
+    return False  # the next question waits for an answer, so there is never a queue here
+
+
 def translate_next():
     """A client's remark into Russian for the manager. The original always stays next to it."""
     with core.connect() as c:
@@ -211,7 +217,7 @@ def outage(down):
 def step():
     """One round. Each part fails on its own."""
     busy = False;off = []
-    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
+    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('asks', asks_next), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
         try:
             result = part()
             if name in ('stt', 'llm', 'translate'):busy = busy or result

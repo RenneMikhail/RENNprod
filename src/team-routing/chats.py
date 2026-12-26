@@ -65,6 +65,7 @@ def forget_project(c, order_id):
     c.execute("DELETE FROM chat_outbox WHERE kind IN ('card','edit') AND ref IN (SELECT id FROM proposal WHERE order_id=?)", (order_id,))
     c.execute('DELETE FROM private_note WHERE chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)', (order_id,))
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='gear_list'").fetchone():c.execute('DELETE FROM gear_list WHERE order_id=?', (order_id,))
+    if c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone():c.execute('DELETE FROM shoot_ask WHERE order_id=?', (order_id,))
     for table in ('proposal', 'tg_message', 'tg_chat'):c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
 
 
