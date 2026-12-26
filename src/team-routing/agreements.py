@@ -17,7 +17,8 @@ SYSTEM = '''Ты секретарь съёмочной группы. Читае�
 
 Что выписывать:
 - Договорились или объявили: «съёмка в понедельник в 12», «созвон завтра в пять», «материал сдаём до пятницы». Одного человека достаточно, если он сообщает решение.
-- Предложение, на которое согласились («давай», «ок», «подходит»). Согласие в новых сообщениях может относиться к предложению из старых.
+- Предложение, на которое согласились («давай», «ок», «подходит»). Согласие бывает коротким: «норм», «да», «+», «жду». Согласие в новых сообщениях может относиться к предложению из старых.
+- Обещание сделать к сроку, которое приняли: «цветокор отдам в среду» — «хорошо». Это deadline.
 - Исправление или перенос известного события: action = "update", ref = его номер. Пиши только то, что изменилось, остальные поля пустые.
 - Отмену известного события: action = "cancel", ref = его номер.
 
@@ -153,6 +154,9 @@ def read(job):
         day_words = _week_ahead(day_words, source['text'])
         day = dates_ru.resolve_date(day_words, sent, date.fromisoformat(event['day']) if event else None)
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
+        if not start and action == 'create':  # the model glued «без четверти два» to the date
+            lost = re.search(r'\bбез \w+(?: минут)? \w+(?: утра| дня| вечера| ночи)?', source['text'].lower())
+            if lost:start = dates_ru.resolve_time(lost[0])[0]
         values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _place(item.get('place'), talk + ' ' + (event['place'] if event else '')),
                   'format': item.get('format') if item.get('format') in chats.FORMATS else ''}
         base['unclear'] = time_words if time_words and not start else ''
@@ -164,6 +168,7 @@ def read(job):
             out.append({'do': 'update', 'values': values, **base});continue
         if day and day < sent.date():continue
         kind = item.get('kind') if item.get('kind') in chats.KINDS else 'other'
+        if kind in ('deadline', 'other') and values['format'] and not re.search(r'сда[её]|сдат|сдач|дедлайн|срок|монтаж|чернов|отда|пришл|скин', source['text'].lower()):kind = 'shoot'
         values.update(kind=kind, title=_clean(item.get('title'), 80) or chats.KINDS[kind])
         if not day:  # agreed, but the date is not clear: ask people, do not guess
             if asked:out.append({'do': 'ask', 'values': values, 'words': day_words, **base})

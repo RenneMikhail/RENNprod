@@ -136,7 +136,8 @@ class OutageTests(EditBase):
         self.bind();self.say('Снимаем послезафтра в 12, ок?');self.analyze({'day_words': 'послезавтра', 'time_words': 'в 12'});self.assertEqual(self.rows('SELECT day FROM calendar_event')[0]['day'], '2099-12-28')
         self.say('Давайте в 14');self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'пн', 'time_words': 'в 14'})
         self.assertEqual(self.rows('SELECT start_time FROM calendar_event')[0]['start_time'], '14:00');self.assertFalse(any('Какое это число' in r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')))
-        self.say('Созвон через неделю в пятницу');self.analyze({'kind': 'call', 'title': 'Созвон', 'day_words': 'в пятницу'});self.assertEqual(self.rows("SELECT day FROM calendar_event WHERE kind='call'")[0]['day'], '2100-01-01')
+        self.say('Созвон через неделю в субботу');self.analyze({'kind': 'call', 'title': 'Созвон', 'day_words': 'в субботу'});self.assertEqual(self.rows("SELECT day FROM calendar_event WHERE kind='call'"), [])  # 2 or 9 January: people say which
+        self.say('Интервью 15 января без четверти два');self.analyze({'kind': 'deadline', 'format': 'interview', 'day_words': '15 января без четверти'});self.assertEqual(len(self.rows("SELECT 1 FROM calendar_event WHERE kind='shoot' AND day='2100-01-15' AND start_time='13:45'")), 1)
         self.say('Договорились, встречаемся');self.analyze({'kind': 'meeting', 'title': 'Встреча', 'day_words': 'в среду'});self.assertTrue(any('Какое это число' in r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')));self.assertEqual(self.rows("SELECT 1 FROM calendar_event WHERE kind='meeting'"), [])
 
     def test_a_format_alone_makes_no_card(self):

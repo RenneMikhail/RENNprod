@@ -18,6 +18,11 @@ class ChoiceTests(unittest.TestCase):
         self.assertEqual(dates_ru.resolve_time('не в 12, а в 14'), ('14:00', None))
         self.assertEqual(dates_ru.resolve_date('послепослезавтра', self.SENT).isoformat(), '2026-12-26')
 
+    def test_week_from_now_is_asked_when_two_dates_fit(self):
+        self.assertEqual(dates_ru.resolve_date('через неделю в пятницу', self.SENT).isoformat(), '2027-01-01')
+        self.assertIsNone(dates_ru.resolve_date('через неделю в пятницу', datetime(2026, 12, 26)))
+        self.assertEqual(dates_ru.resolve_time('в двенацать'), ('12:00', None))
+
     def test_spoken_times(self):
         for words, expected in (('десять тридцать', ('10:30', None)), ('четверть третьего', ('14:15', None)), ('в полночь', ('00:00', None)), ('с 22 до 2', ('22:00', '02:00')), ('в 15 тысяч', (None, None)), ('с 11 до 3', ('11:00', '15:00'))):
             with self.subTest(words):self.assertEqual(dates_ru.resolve_time(words), expected)
@@ -28,7 +33,7 @@ class DateTests(unittest.TestCase):
         for words, want in {'сегодня': '2026-12-26', 'завтра': '2026-12-27', 'послезавтра': '2026-12-28', 'в понедельник': '2026-12-28', 'в субботу': '2027-01-02', 'в эту субботу': '2026-12-26',
                             'в следующую среду': '2026-12-30', 'в пн': '2026-12-28', '28-го': '2026-12-28', '10-го': '2027-01-10', '5 января': '2027-01-05', 'пятое января': '2027-01-05', '28.12': '2026-12-28',
                             '28.12.2027': '2027-12-28', 'двадцать восьмого декабря': '2026-12-28', 'через неделю': '2027-01-02', 'через два дня': '2026-12-28', 'в понедельник 28-го': '2026-12-28',
-                            'через неделю в пятницу': '2027-01-01', 'в следующий вторник': '2026-12-29', 'в панидельник': '2026-12-28', 'послезавтро': '2026-12-28', 'четвертого января': '2027-01-04'}.items():
+                            'в следующий вторник': '2026-12-29', 'в панидельник': '2026-12-28', 'послезавтро': '2026-12-28', 'четвертого января': '2027-01-04'}.items():
             with self.subTest(words):self.assertEqual(resolve_date(words, SAT).isoformat(), want)
 
     def test_unclear_or_contradicting_words_give_nothing(self):

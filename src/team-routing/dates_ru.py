@@ -17,7 +17,8 @@ NUMBERS = {'час': 1, 'один': 1, 'одного': 1, 'одну': 1, 'одн
 HALF = {'перв': 0, 'втор': 1, 'треть': 2, 'четверт': 3, 'пят': 4, 'шест': 5, 'седьм': 6, 'восьм': 7, 'девят': 8, 'десят': 9, 'одиннадцат': 10, 'двенадцат': 11}
 KNOWN = ('понедельник', 'понедельника', 'понедельнику', 'вторник', 'вторника', 'вторнику', 'четверг', 'четверга', 'четвергу', 'пятница', 'пятницу', 'пятницы', 'пятнице',
          'суббота', 'субботу', 'субботы', 'субботе', 'воскресенье', 'воскресенья', 'воскресенью', 'сегодня', 'завтра', 'послезавтра',
-         'послепослезавтра', 'полдень', 'четверти', 'неделю', 'недели')
+         'послепослезавтра', 'полдень', 'четверти', 'неделю', 'недели',
+         *(w for w in NUMBERS if len(w) >= 8))
 
 
 def _norm(text):
@@ -98,7 +99,9 @@ def resolve_date(expr, sent, current=None):
         return named if named and named.weekday() == weekday else None
     if weekday is not None:
         monday = base - timedelta(days=base.weekday())
-        if re.search(r'через неделю', t):return monday + timedelta(days=7 + weekday)
+        if re.search(r'через неделю', t):  # the coming Friday plus a week, or the Friday of next week: when they differ, ask
+            found = base + timedelta(days=((weekday - base.weekday()) % 7 or 7) + 7)
+            return found if found == monday + timedelta(days=7 + weekday) else None
         if re.search(r'следующ|\bnext\b', t):return monday + timedelta(days=7 + weekday)
         ahead = (weekday - base.weekday()) % 7
         if ahead == 0 and not re.search(r'\bэт(от|у|о)\b', t):ahead = 7
