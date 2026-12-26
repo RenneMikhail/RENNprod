@@ -31,7 +31,7 @@ class ShootHTTPTests(unittest.TestCase):
   op=self.login('op');mgr=self.login('manager')
   self.assertEqual(self.request('/api/calendar/list',{})[0],401);self.assertEqual(self.request('/api/calendar/list',{},cookie=op)[0],403)
   self.assertEqual(self.request('/api/calendar/list',{},cookie=mgr,csrf=False)[0],403)
-  self.assertEqual(self.request('/calendar',cookie=op)[0],303);self.assertEqual(self.request('/calendar',cookie=mgr)[0],200)
+  self.assertEqual(self.request('/flow',cookie=op)[0],303);self.assertEqual(self.request('/flow',cookie=mgr)[0],200);self.assertEqual(self.request('/calendar',cookie=op)[0],303);self.assertEqual(self.request('/calendar',cookie=mgr)[0],200)
   import chats
   with core.connect() as c:
    chats.schema(c);chats.add_event(c,-1,c.execute('SELECT id FROM orders').fetchone()[0],{'kind':'shoot','day':'2099-12-28','start_time':'12:00'})

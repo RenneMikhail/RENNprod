@@ -1,0 +1,530 @@
+{
+ "version": 1,
+ "rule": "Если условие if верно, идём по then. Если нет, дальше по главной цепочке. exceptions: другие исходы, их предлагает модель, а решает человек из who. when проверяет код: missing (поле пустое), known (поле заполнено), more (первое число больше второго, share: доля второго), ask (спросить человека, yes: какой ответ включает ветку). to: next или этап, куда вернуться. formats: all или список видов съёмки.",
+ "branches": [
+  {
+   "id": "goal",
+   "stage": "idea",
+   "formats": "all",
+   "if": "Не понятно, зачем снимаем",
+   "when": {
+    "missing": [
+     "goal"
+    ]
+   },
+   "then": {
+    "text": "Спросить цель одним вопросом, дальше не идти",
+    "who": "producer",
+    "to": "idea"
+   },
+   "exceptions": [],
+   "basis": "inference"
+  },
+  {
+   "id": "budget",
+   "stage": "brief",
+   "formats": "all",
+   "if": "Клиент не назвал бюджет",
+   "when": {
+    "missing": [
+     "budget_limit"
+    ]
+   },
+   "then": {
+    "text": "Попросить вилку бюджета",
+    "who": "manager",
+    "to": "next"
+   },
+   "exceptions": [
+    {
+     "id": "budget.1",
+     "text": "Показать три варианта: просто, хорошо, максимум",
+     "if": "Клиент не хочет называть сумму",
+     "who": "producer",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "result",
+   "stage": "brief",
+   "formats": "all",
+   "if": "Не ясно, что сдаём: сколько роликов, длина, стороны кадра",
+   "when": {
+    "missing": [
+     "deliverables"
+    ]
+   },
+   "then": {
+    "text": "Уточнить у клиента до сметы",
+    "who": "manager",
+    "to": "brief"
+   },
+   "exceptions": [
+    {
+     "id": "result.1",
+     "text": "Пересчитать кадр, монтаж и цену, получить согласие",
+     "if": "Клиент добавил вертикальную версию позже",
+     "who": "producer",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "script",
+   "stage": "script",
+   "formats": "all",
+   "if": "Сценария или вопросов ещё нет",
+   "when": {
+    "missing": [
+     "script"
+    ]
+   },
+   "then": {
+    "text": "Поставить срок сценаристу и напомнить",
+    "who": "producer",
+    "to": "script"
+   },
+   "exceptions": [
+    {
+     "id": "script.1",
+     "text": "Заменить сценарий списком обязательных кадров",
+     "if": "Снимаем без сценария, как репортаж",
+     "who": "director",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "over",
+   "stage": "estimate",
+   "formats": "all",
+   "if": "Смета больше предела бюджета",
+   "when": {
+    "more": [
+     "estimate_total",
+     "budget_limit"
+    ]
+   },
+   "then": {
+    "text": "Урезать дни, технику или команду и посчитать заново",
+    "who": "producer",
+    "to": "estimate"
+   },
+   "exceptions": [
+    {
+     "id": "over.1",
+     "text": "Записать новый предел бюджета и согласие клиента",
+     "if": "Клиент согласен доплатить",
+     "who": "client",
+     "to": "next"
+    },
+    {
+     "id": "over.2",
+     "text": "Начать только с письменного «да» и аванса",
+     "if": "Съёмка срочная, смету не успевают утвердить",
+     "who": "producer",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "place",
+   "stage": "prep",
+   "formats": "all",
+   "if": "Площадка не выбрана",
+   "when": {
+    "missing": [
+     "location"
+    ]
+   },
+   "then": {
+    "text": "Показать три варианта с фото, светом и ценой",
+    "who": "location",
+    "to": "prep"
+   },
+   "exceptions": [
+    {
+     "id": "place.1",
+     "text": "Взять запасную и заново проверить свет, звук и парковку",
+     "if": "Площадка отказала в последний момент",
+     "who": "manager",
+     "to": "prep"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "permit",
+   "stage": "prep",
+   "formats": "all",
+   "if": "Нет разрешения на съёмку",
+   "when": {
+    "missing": [
+     "location_permit"
+    ]
+   },
+   "then": {
+    "text": "Отправить запрос и назвать крайний срок ответа",
+    "who": "producer",
+    "to": "next"
+   },
+   "exceptions": [
+    {
+     "id": "permit.1",
+     "text": "Другая площадка или другая дата",
+     "if": "Разрешение не успевает к дате",
+     "who": "producer",
+     "to": "prep"
+    },
+    {
+     "id": "permit.2",
+     "text": "Разрешение не нужно, отметить это в проекте",
+     "if": "Снимаем на своей площадке",
+     "who": "manager",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "power",
+   "stage": "prep",
+   "formats": "all",
+   "if": "Свету нужно больше 80% мощности площадки",
+   "when": {
+    "more": [
+     "light_power_w",
+     "power_available_w"
+    ],
+    "share": 0.8
+   },
+   "then": {
+    "text": "Генератор или приборы экономнее",
+    "who": "gaffer",
+    "to": "next"
+   },
+   "exceptions": [
+    {
+     "id": "power.1",
+     "text": "Снимать на аккумуляторах и дневном свете",
+     "if": "Генератор нельзя: шум или запрет площадки",
+     "who": "dop",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "weather",
+   "stage": "prep",
+   "formats": [
+    "documentary",
+    "travel",
+    "event",
+    "report",
+    "sport",
+    "wedding",
+    "fashion"
+   ],
+   "if": "Снимаем на улице, а плана на плохую погоду нет",
+   "when": {
+    "missing": [
+     "weather_plan"
+    ]
+   },
+   "then": {
+    "text": "Выбрать запасной день или место под крышей",
+    "who": "producer",
+    "to": "next"
+   },
+   "exceptions": [],
+   "basis": "inference"
+  },
+  {
+   "id": "risk",
+   "stage": "prep",
+   "formats": "all",
+   "if": "Есть риск: высота, вода, трюки, дети, животные, дрон",
+   "when": {
+    "known": [
+     "risks"
+    ]
+   },
+   "then": {
+    "text": "Страховка, отдельное разрешение и ответственный человек",
+    "who": "producer",
+    "to": "next"
+   },
+   "exceptions": [],
+   "basis": "inference"
+  },
+  {
+   "id": "people",
+   "stage": "confirm",
+   "formats": "all",
+   "if": "Кто-то из команды или героев не подтвердил дату",
+   "when": {
+    "ask": "Все подтвердили дату, место и своё время?",
+    "yes": false
+   },
+   "then": {
+    "text": "Напомнить лично, через сутки предложить замену",
+    "who": "manager",
+    "to": "next"
+   },
+   "exceptions": [
+    {
+     "id": "people.1",
+     "text": "Перенести съёмку и заново спросить всех",
+     "if": "Не может главный герой",
+     "who": "producer",
+     "to": "prep"
+    },
+    {
+     "id": "people.2",
+     "text": "Взять замену с той же ролью",
+     "if": "Не может один человек из команды",
+     "who": "manager",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "release",
+   "stage": "confirm",
+   "formats": "all",
+   "if": "Нет согласий тех, кто в кадре",
+   "when": {
+    "missing": [
+     "releases"
+    ]
+   },
+   "then": {
+    "text": "Собрать согласия до съёмки",
+    "who": "manager",
+    "to": "next"
+   },
+   "exceptions": [
+    {
+     "id": "release.1",
+     "text": "Не снимать его крупно или заменить",
+     "if": "Человек отказался подписать",
+     "who": "producer",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "call",
+   "stage": "day",
+   "formats": "all",
+   "if": "К мотору что-то не готово",
+   "when": {
+    "ask": "Все на месте, свет и звук готовы?",
+    "yes": false
+   },
+   "then": {
+    "text": "Второй режиссёр сдвигает расписание и пишет всем новое время",
+    "who": "ad1",
+    "to": "next"
+   },
+   "exceptions": [
+    {
+     "id": "call.1",
+     "text": "Снять детали, общие планы и место без героя",
+     "if": "Герой опаздывает",
+     "who": "director",
+     "to": "next"
+    },
+    {
+     "id": "call.2",
+     "text": "Запасной прибор, рентал везёт замену",
+     "if": "Сломалась камера или свет",
+     "who": "dop",
+     "to": "next"
+    },
+    {
+     "id": "call.3",
+     "text": "Оставить обязательные кадры, остальное добрать отдельно",
+     "if": "Не успеваем снять всё",
+     "who": "director",
+     "to": "next"
+    },
+    {
+     "id": "call.4",
+     "text": "Укрыть технику и людей, снять сцены под крышей, остальное перенести на запасной день",
+     "if": "Дождь, снег, ветер или гроза мешают снимать на улице",
+     "who": "ad1",
+     "to": "next"
+    },
+    {
+     "id": "call.5",
+     "text": "Ничего на карту не писать и не чистить, отложить, снимать на другую и сразу проверить, что пропало",
+     "if": "Карта памяти с материалом не читается",
+     "who": "dit",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "copies_day",
+   "stage": "day",
+   "formats": [
+    "commercial",
+    "corporate",
+    "course",
+    "estate",
+    "fashion",
+    "music_video",
+    "reels",
+    "vertical_drama",
+    "youtube"
+   ],
+   "if": "Копии материала не проверены",
+   "when": {
+    "ask": "Три копии сделаны и проверены?",
+    "yes": false
+   },
+   "then": {
+    "text": "Карты не чистить, доделать копии",
+    "who": "dit",
+    "to": "next"
+   },
+   "exceptions": [],
+   "basis": "inference"
+  },
+  {
+   "id": "copies",
+   "stage": "handover",
+   "formats": "all",
+   "if": "Копии материала не проверены",
+   "when": {
+    "ask": "Три копии сделаны и проверены?",
+    "yes": false
+   },
+   "then": {
+    "text": "Карты не чистить, доделать копии",
+    "who": "dit",
+    "to": "handover"
+   },
+   "exceptions": [
+    {
+     "id": "copies.1",
+     "text": "Ничего на неё не писать, отдать специалисту",
+     "if": "Карта не читается",
+     "who": "post_producer",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "music",
+   "stage": "edit",
+   "formats": "all",
+   "if": "Нет музыки с правами",
+   "when": {
+    "missing": [
+     "music"
+    ]
+   },
+   "then": {
+    "text": "Подобрать музыку с лицензией под площадки выхода",
+    "who": "editor",
+    "to": "next"
+   },
+   "exceptions": [
+    {
+     "id": "music.1",
+     "text": "Посчитать стоимость прав и согласовать",
+     "if": "Клиент просит известный трек",
+     "who": "producer",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "rounds",
+   "stage": "approve",
+   "formats": "all",
+   "if": "Правок больше, чем договорились",
+   "when": {
+    "ask": "Правки укладываются в оговорённое число кругов?",
+    "yes": false
+   },
+   "then": {
+    "text": "Назвать цену и новый срок, продолжить после согласия",
+    "who": "producer",
+    "to": "next"
+   },
+   "exceptions": [
+    {
+     "id": "rounds.1",
+     "text": "Вернуться к монтажу с новым заданием",
+     "if": "Клиент просит изменить смысл ролика",
+     "who": "producer",
+     "to": "edit"
+    },
+    {
+     "id": "rounds.2",
+     "text": "Исправить бесплатно и без нового круга",
+     "if": "Ошибка наша",
+     "who": "post_producer",
+     "to": "edit"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "paid",
+   "stage": "deliver",
+   "formats": "all",
+   "if": "Остаток не оплачен",
+   "when": {
+    "ask": "Остаток оплачен?",
+    "yes": false
+   },
+   "then": {
+    "text": "Отправить версию для просмотра, мастер отдать после оплаты",
+    "who": "manager",
+    "to": "deliver"
+   },
+   "exceptions": [
+    {
+     "id": "paid.1",
+     "text": "Отдать мастер и записать срок оплаты",
+     "if": "Клиент постоянный и просит отдать сразу",
+     "who": "producer",
+     "to": "next"
+    }
+   ],
+   "basis": "inference"
+  },
+  {
+   "id": "numbers",
+   "stage": "review",
+   "formats": "all",
+   "if": "Ролик набрал меньше, чем ждали",
+   "when": {
+    "ask": "Результат такой, как ждали?",
+    "yes": false
+   },
+   "then": {
+    "text": "Разобрать первые секунды и обложку, записать вывод",
+    "who": "producer",
+    "to": "next"
+   },
+   "exceptions": [],
+   "basis": "inference"
+  }
+ ]
+}

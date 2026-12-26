@@ -87,8 +87,12 @@ def handle(message,connection=None):
         project=topics.order_of(c,message)
         if raw=='/role':people.start(c,ident,project or '');return None
         if project and raw in ('/done','/open'):return topics.set_archived(c,chats._principal(c,ident),project,raw=='/done')
+        if raw=='/flow':
+            import chain
+            return chain.show(c,ident,project) if project else 'Откройте топик проекта и отправьте /flow там: цепочка у каждого проекта своя.'
         if project and (not raw.startswith('/') and raw not in BUTTONS):  # words in the topic of a project belong to this project, not to the questionnaire
-            if raw and (people.typed(c,ident,raw,project) or asks.typed(c,ident,message,project)) or chats.private_message(c,message,project):return None
+            import chain
+            if raw and (chain.typed(c,ident,message,project) or people.typed(c,ident,raw,project) or asks.typed(c,ident,message,project)) or chats.private_message(c,message,project):return None
             return 'Сейчас по этому проекту вопросов к вам нет. Рабочие договорённости пишите в группу проекта, там их увидят все.'
         busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
         if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw,project):return None
@@ -415,6 +419,9 @@ def process_update(update):
         elif query and str(query.get('data','')).startswith('aq:'):
             import asks
             reply={'answer':asks.press(c,query)}
+        elif query and str(query.get('data','')).startswith('fl:'):
+            import chain
+            reply={'answer':chain.press(c,query)}
         elif query and str(query.get('data','')).startswith('pr:'):
             import people
             reply={'answer':people.press(c,query)}

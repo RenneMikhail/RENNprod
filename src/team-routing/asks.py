@@ -13,9 +13,9 @@ DONT_KNOW = re.compile(r'(пока )?(не знаю|хз|без понятия|�
 
 
 def schema(c):
-    c.executescript('''CREATE TABLE IF NOT EXISTS shoot_ask(id INTEGER PRIMARY KEY AUTOINCREMENT,event_id TEXT NOT NULL,order_id TEXT NOT NULL,chat_id INTEGER NOT NULL,question TEXT NOT NULL,
+    for one in '''CREATE TABLE IF NOT EXISTS shoot_ask(id INTEGER PRIMARY KEY AUTOINCREMENT,event_id TEXT NOT NULL,order_id TEXT NOT NULL,chat_id INTEGER NOT NULL,question TEXT NOT NULL,
       tg_id INTEGER NOT NULL,text TEXT NOT NULL,fills TEXT NOT NULL,answer TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'asked',asked_at TEXT NOT NULL,told INTEGER NOT NULL DEFAULT 0,UNIQUE(event_id,question));
-    CREATE UNIQUE INDEX IF NOT EXISTS one_open_ask ON shoot_ask(tg_id) WHERE status='asked';''')
+    CREATE UNIQUE INDEX IF NOT EXISTS one_open_ask ON shoot_ask(tg_id) WHERE status='asked' '''.split(';'):c.execute(one)  # executescript would commit the update that the bot is working on
 
 def _ready(c):return c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone()
 

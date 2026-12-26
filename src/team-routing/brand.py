@@ -19,6 +19,7 @@ HELLO = 'RENN Prod. Ваша идея. Наш кадр.\n\nОбои в стил�
 LOOK = ('Обои RENN Prod для телефона и компьютера. Сохраните картинку и выберите её в настройках Telegram:\n'
         'iPhone: Настройки → Оформление → Обои для чатов\nAndroid: Настройки → Настройки чатов → Изменить обои\nMac: Настройки → Оформление → Обои\n\nОбои меняются во всех чатах. Сам бот поставить их не может.')
 TYPES = {'.jpg': 'image/jpeg', '.mp4': 'video/mp4'}
+COMMANDS = {'flow': 'Цепочка съёмки: где мы и что дальше', 'role': 'Моя роль', 'answers': 'Ответы по съёмкам', 'done': 'Проект завершён, в архив', 'open': 'Вернуть проект из архива', 'look': 'Обои RENN Prod'}
 _icons = {}
 
 
@@ -68,6 +69,7 @@ def dress(name, keep):
         if getattr(e, 'code', None) != 400:raise
         upload('setMyProfilePhoto', {'photo': {'type': 'static', 'photo': 'attach://avatar'}}, {'avatar': FILES / 'avatar.jpg'});print('Аватарка: неподвижный глазик, живой Telegram не принял')
     bot.call('setMyDescription', {'description': ABOUT});bot.call('setMyShortDescription', {'short_description': SHORT})
+    bot.call('setMyCommands', {'commands': [{'command': k, 'description': v} for k, v in COMMANDS.items()], 'scope': {'type': 'all_private_chats'}})
     print(f"@{me['username']}: аватарка и описания обновлены")
 
 def dress_topics():
