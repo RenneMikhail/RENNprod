@@ -4,6 +4,7 @@ import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import chats, core, knowledge, people
+from knowledge import calc
 
 DAYS = 14            # earlier than this nobody knows the answers
 PER_DAY = 5          # questions to one person in one day
@@ -40,6 +41,33 @@ def _known(c, e):
 
 def _format(e):return next((f for f in knowledge.names('formats') if e['format'] and knowledge.load(f'formats/{f}')['legacy'] == e['format']), None)
 
+NUMBERS = {'одна': 1, 'одну': 1, 'один': 1, 'две': 2, 'два': 2, 'три': 3, 'четыре': 4, 'пять': 5}
+BITRATE = {'id': 'calc.bitrate', 'text': 'Сколько Мбит/с показывает камера в этом режиме? Нужно, чтобы посчитать карты и диски.', 'fills': ['bitrate_mbps'], 'role': 'dop'}
+
+def _said(c, e, field):return ' '.join(r['answer'] for r in c.execute("SELECT * FROM shoot_ask WHERE event_id=? AND status='answered' ORDER BY id DESC", (e['id'],)) if field in r['fills'].split())
+
+def _mbps(mode, model):
+    """From the words «280 Мбит» or «XAVC S-I 4K 25p» and the table of cameras. None: ask, never guess."""
+    m = re.search(r'(\d+(?:[.,]\d+)?)\s*(?:мбит|mbit|mbps|мб/с)', mode, re.I) or re.fullmatch(r'\s*(\d{2,4})\s*', mode)
+    if m:return float(m[1].replace(',', '.'))
+    fps = re.search(r'(?<![\d.,])(\d{2,3}(?:[.,]\d+)?)\s*(?:p|к/с|кадр|fps)', mode, re.I);plain = calc._same(mode)
+    if not fps:return None
+    fits = [x for x in knowledge.load('camera_modes')['modes'] if x['fps'] == round(float(fps[1].replace(',', '.'))) and calc._same(x['codec']) in plain and calc._same(x['resolution']) in plain and (not x['model'] or calc._same(x['model'].split()[-1]) in calc._same(model))]
+    longest = max((len(x['codec']) for x in fits), default=0);found = {x['mbps'] for x in fits if len(x['codec']) == longest}
+    return found.pop() if len(found) == 1 else None
+
+def media(c, e):
+    """How much will be recorded, in words, or ''. Per hour of recording, because nobody knows yet how long the camera will run."""
+    model, mbps = _said(c, e, 'camera_model'), None
+    for r in c.execute("SELECT answer FROM shoot_ask WHERE event_id=? AND status='answered' AND fills LIKE '%bitrate_mbps%' ORDER BY id", (e['id'],)):mbps = _mbps(r['answer'], model) or mbps
+    if not mbps:return ''
+    n = re.search(r'(\d+)\s*(?:камер|шт)|(?<!\w)[xх×]\s*(\d+)\b', model, re.I);count = int(n[1] or n[2]) if n else next((NUMBERS[w] for w in re.findall(r'\w+', model.lower()) if w in NUMBERS), None)
+    gb = calc.footage_gb(mbps, 60, count or 1);text = f"💾 Час записи {'на ' + str(count) + ' кам.' if count and count > 1 else 'на одну камеру'}: около {round(gb)} ГБ ({mbps:g} Мбит/с, с запасом 20%)."
+    if e['start_time'] and e['end_time'] > e['start_time']:
+        minutes = (datetime.strptime(e['end_time'], '%H:%M') - datetime.strptime(e['start_time'], '%H:%M')).seconds // 60;d = calc.drives(calc.footage_gb(mbps, minutes, count or 1))
+        text += f" Если писать всю смену без остановки, хватит дисков по {d['size_tb']} ТБ: {d['total']} шт. (три копии)."
+    return text
+
 def step(c, now=None):
     """Ask at most one question to each free person. True when something was sent."""
     sent = False
@@ -56,6 +84,8 @@ def step(c, now=None):
             for ident, roles in crew.items():
                 if c.execute("SELECT 1 FROM shoot_ask WHERE tg_id=? AND (status='asked' OR status='stopped' AND event_id=?)", (ident, e['id'])).fetchone():continue
                 q = next((q for q in wanted if q['ask'] in roles and q['id'] not in asked), None)
+                mode = c.execute("SELECT 1 FROM shoot_ask WHERE event_id=? AND tg_id=? AND status='answered' AND fills LIKE '%bitrate_mbps%'", (e['id'], ident)).fetchone()
+                if mode and BITRATE['id'] not in asked and not media(c, e):q = {**BITRATE, 'role': roles[0]}  # the mode is not in the table
                 if not q:_report(c, chat, e, ident, boss);continue
                 since = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(ZoneInfo('UTC')).isoformat()
                 if c.execute('SELECT COUNT(*) FROM shoot_ask WHERE tg_id=? AND asked_at>?', (ident, since)).fetchone()[0] >= PER_DAY:continue
@@ -74,7 +104,8 @@ def _report(c, chat, e, ident, boss):
     rows = c.execute("SELECT * FROM shoot_ask WHERE event_id=? AND tg_id=? AND told=0 AND status!='asked' ORDER BY id", (e['id'], ident)).fetchall()
     if not rows:return
     c.execute("UPDATE shoot_ask SET told=1 WHERE event_id=? AND tg_id=? AND status!='asked'", (e['id'], ident))
-    if boss and boss != ident:chats.tell(c, chat['chat_id'], chat['order_id'], f"{_title(e)}\n\n{_who(c, chat['chat_id'], ident)}:\n" + '\n'.join(map(_line, rows)), e['id'])
+    size = media(c, e) if any('bitrate_mbps' in r['fills'] for r in rows) else ''
+    if boss and (boss != ident or size):chats.tell(c, chat['chat_id'], chat['order_id'], f"{_title(e)}\n\n{_who(c, chat['chat_id'], ident)}:\n" + '\n'.join(map(_line, rows)) + ('\n\n' + size if size else ''), e['id'])
 
 def _who(c, chat_id, ident):
     r = c.execute('SELECT author_name FROM tg_message WHERE chat_id=? AND author_tg=? ORDER BY id DESC LIMIT 1', (chat_id, ident)).fetchone()
@@ -111,5 +142,5 @@ def summary(c, ident):
     out = []
     for e in c.execute("SELECT * FROM calendar_event WHERE kind='shoot' AND status='confirmed' AND day>=? ORDER BY day,start_time", ((datetime.now(ZoneInfo('UTC')) - timedelta(days=1)).date().isoformat(),)).fetchall():
         rows = c.execute('SELECT * FROM shoot_ask WHERE event_id=? ORDER BY id', (e['id'],)).fetchall()
-        if rows and chats.can_confirm(c, ident, e['order_id']):out.append(_title(e) + '\n' + '\n'.join(f'{_line(r)}' + (f" ({_who(c, r['chat_id'], r['tg_id'])})" if r['answer'] else '') for r in rows))
+        if rows and chats.can_confirm(c, ident, e['order_id']):out.append(_title(e) + '\n' + '\n'.join(f'{_line(r)}' + (f" ({_who(c, r['chat_id'], r['tg_id'])})" if r['answer'] else '') for r in rows) + ('\n' + media(c, e) if media(c, e) else ''))
     return '\n\n'.join(out)[:4000] or 'Ответов по будущим съёмкам пока нет.'

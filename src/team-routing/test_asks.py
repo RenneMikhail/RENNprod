@@ -53,6 +53,12 @@ class AsksTests(Base):
             c.executemany("INSERT INTO shoot_ask(event_id,order_id,chat_id,question,tg_id,text,fills,status,asked_at) VALUES('x','x',1,?,70,'','','skipped','2100')", [(str(i),) for i in range(asks.PER_DAY)])
         self.step();self.assertEqual(self.questions(70), [])
 
+    def test_the_size_of_the_footage_is_counted_and_an_unknown_mode_is_asked(self):
+        for text, want in (('280 Мбит/с', 280), ('XAVC S-I 4K 25p', 250), ('4K 25p', None), ('BRAW 6K 25p', None), ('4к', None), ('140', 140)):
+            with self.subTest(text):self.assertEqual(asks._mbps(text, 'Sony FX3'), want)
+        self.step();self.private('Две FX3');self.step();self.private('BRAW 6K 25p');self.step();self.assertIn('Сколько Мбит/с', self.questions(70)[-1]['text'])
+        self.private('100');said = str(self.private('/answers', 2));self.assertIn('на 2 кам.: около 108 ГБ', said)
+
     def test_words_for_a_newer_card_stay_with_the_card(self):
         self.step()
         with core.connect() as c:c.execute("INSERT INTO private_note(tg_id,message_id,chat_id,sent_at) VALUES(70,5,?,'2999')", (GROUP,));self.assertFalse(asks.typed(c, 70, {'text': 'в 14', 'message_id': 1}))
