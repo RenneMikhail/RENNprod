@@ -29,7 +29,7 @@ class GearTests(Base):
 
     def setUp(self):
         super().setUp()
-        p = patch.object(bot, 'send_file', lambda chat, name, raw, caption:self.sent.append(('file', {'chat_id': chat, 'name': name, 'raw': raw, 'caption': caption})) or {'message_id': 1});p.start();self.addCleanup(p.stop)
+        p = patch.object(bot, 'send_file', lambda chat, name, raw, caption, thread=None:self.sent.append(('file', {'chat_id': chat, 'name': name, 'raw': raw, 'caption': caption})) or {'message_id': 1});p.start();self.addCleanup(p.stop)
 
     def test_lines(self):
         for text, want in (('Sony FX6 - 2 шт', ('Sony FX6', 2)), ('Объектив 24-70 x2', ('Объектив 24-70', 2)), ('• 4 x C-stand', ('C-stand', 4)), ('Aputure 600 (2 шт)', ('Aputure 600', 2)), ('Рама 6х6', ('Рама 6х6', 1)), ('Объектив 24-70', ('Объектив 24-70', 1)), ('Микрофон: 3', ('Микрофон', 3))):
@@ -37,6 +37,21 @@ class GearTests(Base):
         for text in ('Итого 5', '+7 900 000 00 00', 'https://a.example', '12.12.2099', ''):self.assertIsNone(gear.line(text))
         self.assertEqual({k: gear.line('1  Aputure 600d   2   4 500   9 000')[k] for k in ('name', 'qty', 'price')}, {'name': 'Aputure 600d', 'qty': 2, 'price': 4500})
         self.assertIsNone(gear.line('Aputure 600d\t2\t4500\t8000')['price'])  # the sum does not agree: no price
+
+    def test_only_the_table_of_a_rental_estimate_is_read(self):
+        text = '''                         Адрес: г. Энск, Примерная улица д.1, стр.2
+                         Режим работы: круглосуточно, без выходных
+   №:     Наименование товаров и услуг:                          Ед.   Кол-во   Цена за     Кол-во     Сумма,
+                                                                                 сутки     суток       руб.
+    1     Sony a7S III body                                      шт.       1       2500        11        2500
+    2     LED прибор Amaran Halo 300X 2700-6500K                 шт.       2        600        11        1200
+    3     Стойка на колесах Avenger A5017 Roller Stand 17 (1.0-2.4 м / 12 кг)    шт.    1    150    11    150
+    4     Столик для ноутбука Manfrotto MLTSA4301B Laptop Deck   шт.       1        150        2        300
+    5     Аккумулятор Sony NP-FZ100                              шт.       1         0         11         0
+                                         Итого:                    4000        руб. 00 коп
+1. Срок аренды имущества установлен с 22:00 01.02.2030 г. по 22:00 02.02.2030 г.
+3. Арендатор возмещает оценочную стоимость'''
+        items = gear.parse(text);self.assertEqual([(i['qty'], i['price']) for i in items], [(1, 2500), (2, 600), (1, 150), (1, 150), (1, 0)]);self.assertEqual(items[4]['name'], 'Аккумулятор Sony NP-FZ100');self.assertTrue(gear.looks_like_list(items, ''))
 
     def test_every_section_of_the_dictionary_exists_in_the_estimate(self):
         for k in knowledge.load('gear_words')['words']:self.assertIn(gear.SAME.get(k, k), kits.CATEGORIES)

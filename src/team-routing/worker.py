@@ -4,7 +4,7 @@ One company is one data folder. The graphics card is shared, so all companies on
 import fcntl, json, os, re, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, asks, bot, chats, config, core, edits, gcal, gear, kits, people
+import agreements, ai, asks, bot, chats, config, core, edits, gcal, gear, kits, people, topics
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
@@ -122,7 +122,7 @@ def person_next():
     try:
         with Turn():roles = people.understand(r['own'])
     except ai.BadAnswer:roles = []
-    with core.connect() as c:people._ask(c, r['telegram_id'], roles, '' if roles else r['own'])
+    with core.connect() as c:people._ask(c, r['telegram_id'], roles, '' if roles else r['own'], order=r['order_id'])
     return True
 
 
@@ -163,7 +163,7 @@ def flush():
     sent = 0;blocked = set()
     for row in rows:
         if row['chat_id'] in blocked:continue  # keep the order inside a group
-        method, payload = 'sendMessage', json.loads(row['payload']);note = payload.pop('_note', None)
+        method, payload = 'sendMessage', json.loads(row['payload']);note, order = payload.pop('_note', None), payload.pop('_order', None)
         if row['kind'] in ('card', 'edit'):
             with core.connect() as c:
                 p = c.execute('SELECT * FROM proposal WHERE id=?', (row['ref'],)).fetchone()
@@ -171,19 +171,30 @@ def flush():
                 if skip:c.execute('UPDATE chat_outbox SET sent=-1 WHERE id=?', (row['id'],))
                 else:text, keyboard = chats.card(c, p)
             if skip:continue
-            note = {'chat': p['chat_id'], 'event': p['event_id']}
+            note, order = {'chat': p['chat_id'], 'event': p['event_id']}, p['order_id']
             payload = {'text': text[:4000], 'reply_markup': {'inline_keyboard': keyboard}}
             if row['kind'] == 'edit':method = 'editMessageText';payload['message_id'] = p['card_message_id']
         elif row['kind'] == 'replace':method = 'editMessageText';payload['message_id'] = int(row['ref'])
         elif row['kind'] == 'file':
             with core.connect() as c:e = chats._event(c, row['ref']);name, caption, table = gear.document(c, e, payload['doc'])
+            order = e['order_id']
         elif row['kind'] == 'react':method = 'setMessageReaction';payload['message_id'] = int(row['ref'])
         elif row['kind'] == 'whisper':payload['ephemeral_message_parameters'] = {'receiver_user_id': int(row['ref'])}
         if method != 'setMessageReaction':payload['link_preview_options'] = {'is_disabled': True}
-        try:result = bot.send_file(row['chat_id'], name, gear.xlsx(table), caption) if row['kind'] == 'file' else bot.call(method, {'chat_id': row['chat_id'], **payload})
+        try:
+            if method == 'sendMessage' and row['chat_id'] > 0:  # into the topic of the project
+                if note and order is None:
+                    with core.connect() as c:t = c.execute('SELECT order_id FROM tg_chat WHERE chat_id=?', (note['chat'],)).fetchone();order = t['order_id'] if t else None
+                here = topics.ensure(row['chat_id'], order)
+                if here:
+                    payload['message_thread_id'] = here
+                    if order and note:
+                        with core.connect() as c:topics.reopen(c, order)
+            result = bot.send_file(row['chat_id'], name, gear.xlsx(table), caption, payload.get('message_thread_id')) if row['kind'] == 'file' else bot.call(method, {'chat_id': row['chat_id'], **payload})
         except Exception as e:
-            dead = getattr(e, 'code', None) in (400, 403)
+            gone = getattr(e, 'no_thread', False);dead = getattr(e, 'code', None) in (400, 403) and not gone
             with core.connect() as c:
+                if gone:topics.lost(c, row['chat_id'], payload['message_thread_id'])
                 c.execute('UPDATE chat_outbox SET attempts=attempts+1,after=?,sent=? WHERE id=?', ((datetime.now(timezone.utc) + timedelta(seconds=5 * 2 ** row['attempts'])).isoformat(), -1 if dead else 0, row['id']))
                 if dead and row['kind'] == 'whisper':chats.queue(c, int(row['ref']), 'text', text=payload['text'])  # an older Telegram server: answer in the private chat
             if not dead:blocked.add(row['chat_id'])
@@ -217,7 +228,7 @@ def outage(down):
 def step():
     """One round. Each part fails on its own."""
     busy = False;off = []
-    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('asks', asks_next), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
+    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('asks', asks_next), ('topics', topics.step), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
         try:
             result = part()
             if name in ('stt', 'llm', 'translate'):busy = busy or result

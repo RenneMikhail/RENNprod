@@ -95,6 +95,14 @@ def _arrival(text, before=''):
     if re.search(r'\b(?:перен[оеё]с|сдви[гн]|начн|начин|снимаем|встречаемся|не в )', t):return False
     return bool(re.search(r'\b(?:подъе[дх]|приед|доед|подойд|прид[уе]|прибуд|подтян|опозда|задерж)\w*|\bбуд(?:у|ем)\b(?! \w+ть)', t))
 
+OTHER = {'call': r'\bсозв\w+|\bзум\w*|\bzoom\b', 'meeting': r'\bвстреч[ауеи]\b', 'deadline': r'\bдедлайн\w*'}
+
+def _other_event(text, event):
+    """The kind of event the message names when it is clearly not the known one, else None."""
+    if not event or re.search(r'съ[её]м|снима|съем', text.lower()):return None
+    kinds = [k for k, words in OTHER.items() if re.search(words, text.lower())]
+    return kinds[0] if kinds and event['kind'] not in kinds and event['kind'] in ('shoot', *OTHER) else None
+
 def _echo(words, event, sent):
     """The model copied the date of the known event or of the message itself: nobody has moved anything."""
     day = dates_ru.resolve_date(words, sent)
@@ -124,7 +132,7 @@ def take(c, chat):
     for event_id in set(cards.values()) - known:
         e = chats._event(c, event_id)
         if e and e['status'] != 'cancelled':events.append(e)
-    return {'chat': dict(chat), 'new': [dict(m) for m in ready], 'old': [dict(m) for m in old], 'events': [dict(e) for e in events], 'cards': cards, 'topics': topics, 'roles': {a: people.names(c, a) for a in {m['author_tg'] for m in [*ready, *old]}}}
+    return {'chat': dict(chat), 'new': [dict(m) for m in ready], 'old': [dict(m) for m in old], 'events': [dict(e) for e in events], 'cards': cards, 'topics': topics, 'roles': {a: people.names(c, a, chat['order_id']) for a in {m['author_tg'] for m in [*ready, *old]}}}
 
 
 def prompt(job):
@@ -170,7 +178,11 @@ def read(job):
             source = next((m for m in reversed(everything) if _said(day_words, m['text'])), source)
         event_id = job['cards'].get(source['id']) or refs.get(str(item.get('ref', '')).strip())
         event = events.get(event_id)
-        action = item.get('action')
+        action = item.get('action');other = _other_event(everything[index]['text'], event) if item.get('action') != 'cancel' else None
+        if other:  # «завтра в 16 созвон» does not move the shoot
+            said = everything[index]
+            if source is not said:source, day_words = said, said['text']
+            event_id = event = None;action = 'create';item.update(kind=other, title=chats.KINDS[other].capitalize(), place='', format='')
         if action != 'create' and not event:
             if action == 'cancel':continue
             action = 'create'

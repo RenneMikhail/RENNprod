@@ -3,12 +3,12 @@ The questions, and who answers when a role is missing, live in knowledge/; here 
 import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
-import chats, core, knowledge, people
+import chats, core, knowledge, people, topics
 from knowledge import calc
 
 DAYS = 14            # earlier than this nobody knows the answers
 PER_DAY = 5          # questions to one person in one day
-HOURS = (9, 21)      # local time of the group
+HOURS = (10, 21)     # local time of the group; people may be two hours to the west
 DONT_KNOW = re.compile(r'(пока )?(не знаю|хз|без понятия|не ко мне|не моё|не мое|позже)[.! ]*$', re.I)
 
 
@@ -23,10 +23,10 @@ def _crew(c, chat):
     """({telegram id: role ids}, who decides). These are people who wrote in the group and agreed to a role; the one who decides also answers as the manager."""
     out = {}
     for r in c.execute('SELECT DISTINCT author_tg FROM tg_message WHERE chat_id=?', (chat['chat_id'],)).fetchall():
-        roles = people.roles(c, r['author_tg'])
-        if roles:out[r['author_tg']] = roles
+        roles = people.roles(c, r['author_tg'], chat['order_id'])
+        if roles and r['author_tg'] not in people.busy(c, chat['order_id']):out[r['author_tg']] = roles
     boss = chats.decider(c, chat['order_id'], chat['chat_id'])
-    if boss and boss not in people.busy(c):out[boss] = [*out.get(boss, []), 'manager']
+    if boss and boss not in people.busy(c, chat['order_id']):out[boss] = [*out.get(boss, []), 'manager']
     return out, boss
 
 def _known(c, e):
@@ -75,6 +75,7 @@ def step(c, now=None):
     for chat in c.execute('SELECT * FROM tg_chat WHERE active=1').fetchall():
         local = (now or datetime.now(ZoneInfo('UTC'))).astimezone(ZoneInfo(chat['tz']));today = local.date()
         c.execute("UPDATE shoot_ask SET status='dropped' WHERE status='asked' AND chat_id=? AND event_id IN (SELECT id FROM calendar_event WHERE day<?)", (chat['chat_id'], today.isoformat()))
+        if topics.archived(c, chat['order_id']):continue
         if not HOURS[0] <= local.hour < HOURS[1]:continue
         for e in c.execute("SELECT * FROM calendar_event WHERE order_id=? AND kind='shoot' AND status='confirmed' AND day>=? AND day<=? ORDER BY day,start_time", (chat['order_id'], today.isoformat(), (today + timedelta(days=DAYS)).isoformat())).fetchall():
             if e['day'] == today.isoformat() and e['start_time'] and e['start_time'] <= local.strftime('%H:%M'):continue  # already shooting
@@ -95,7 +96,7 @@ def step(c, now=None):
 def _send(c, chat, e, ident, q):
     n = c.execute('INSERT INTO shoot_ask(event_id,order_id,chat_id,question,tg_id,text,fills,asked_at) VALUES(?,?,?,?,?,?,?,?)', (e['id'], chat['order_id'], chat['chat_id'], q['id'], ident, q['text'], ' '.join(q['fills']), core.now())).lastrowid
     how = f"Пришлите список в группу «{chat['title']}», я разберу его сам." if 'gear_list' in q['fills'] else 'Ответьте здесь обычным текстом.'
-    chats.queue(c, ident, 'text', text=f"{_title(e)}\n\n{q['text']}\n\n{how}", reply_markup={'inline_keyboard': [[{'text': 'Не знаю / не ко мне', 'callback_data': f'aq:s:{n}'}, {'text': 'Не спрашивать об этой съёмке', 'callback_data': f'aq:x:{n}'}]]})
+    chats.queue(c, ident, 'text', text=f"{_title(e)}\n\n{q['text']}\n\n{how}", _order=chat['order_id'], reply_markup={'inline_keyboard': [[{'text': 'Не знаю / не ко мне', 'callback_data': f'aq:s:{n}'}, {'text': 'Не спрашивать об этой съёмке', 'callback_data': f'aq:x:{n}'}]]})
 
 def _title(e):return f"🎬 {e['title']}, {e['day'][8:]}.{e['day'][5:7]}" + (f" в {e['start_time']}" if e['start_time'] else '')
 
@@ -109,19 +110,19 @@ def _report(c, chat, e, ident, boss):
 
 def _who(c, chat_id, ident):
     r = c.execute('SELECT author_name FROM tg_message WHERE chat_id=? AND author_tg=? ORDER BY id DESC LIMIT 1', (chat_id, ident)).fetchone()
-    return ', '.join(x for x in (r['author_name'] if r else 'Участник', people.names(c, ident)) if x)
+    return ', '.join(x for x in (r['author_name'] if r else 'Участник', people.names(c, ident, (chats.chat_row(c, chat_id) or {'order_id': ''})['order_id'])) if x)
 
 def _line(r):return f"• {r['text']}\n  " + (r['answer'] or ('ждёт ответа' if r['status'] == 'asked' else 'ответа нет'))
 
-def typed(c, ident, message):
+def typed(c, ident, message, order=None):
     """A private text. True when it answers the open question."""
     if not _ready(c):return False
-    row = c.execute("SELECT * FROM shoot_ask WHERE tg_id=? AND status='asked'", (ident,)).fetchone()
+    row = c.execute("SELECT * FROM shoot_ask WHERE tg_id=? AND status='asked' AND (? IS NULL OR order_id=?)", (ident, order, order)).fetchone()
     if not row:return False
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone():
         replied = (message.get('reply_to_message') or {}).get('message_id')
         if replied and c.execute('SELECT 1 FROM private_note WHERE tg_id=? AND message_id=?', (ident, replied)).fetchone():return False
-        if not replied and c.execute('SELECT 1 FROM private_note WHERE tg_id=? AND sent_at>?', (ident, row['asked_at'])).fetchone():return False  # a newer card is waiting for these words
+        if not replied and chats.newer_note(c, ident, row['asked_at'], order):return False  # a newer card is waiting for these words
     text = message['text'].strip()
     if DONT_KNOW.match(text):c.execute("UPDATE shoot_ask SET status='skipped' WHERE id=?", (row['id'],))
     else:c.execute("UPDATE shoot_ask SET status='answered',answer=? WHERE id=?", (text[:2000], row['id']))

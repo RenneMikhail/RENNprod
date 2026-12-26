@@ -66,6 +66,8 @@ def forget_project(c, order_id):
     c.execute('DELETE FROM private_note WHERE chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)', (order_id,))
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='gear_list'").fetchone():c.execute('DELETE FROM gear_list WHERE order_id=?', (order_id,))
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone():c.execute('DELETE FROM shoot_ask WHERE order_id=?', (order_id,))
+    for table in ('private_topic', 'project_archive', 'person_role'):
+        if c.execute('SELECT 1 FROM sqlite_master WHERE name=?', (table,)).fetchone():c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
     for table in ('proposal', 'tg_message', 'tg_chat'):c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
 
 
@@ -250,17 +252,21 @@ def _whisper(c, message, text):
     """An answer in the group that only the person who asked can see (Telegram «ephemeral message»). They are online: they have just written."""
     queue(c, message['chat']['id'], 'whisper', str(message['from']['id']), text=text, **({'message_thread_id': message['message_thread_id']} if message.get('is_topic_message') else {}))
 
-def private_message(c, message):
+def newer_note(c, tg_id, since, order=None):
+    """A card or question about an event came after this moment, so plain words are for it. order: only of this project."""
+    return bool(c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and c.execute('SELECT 1 FROM private_note WHERE tg_id=? AND sent_at>? AND (? IS NULL OR chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?))', (tg_id, since, order, order)).fetchone())
+
+def private_message(c, message, order=None):
     """An answer to the bot in the private chat: text or voice, as a reply or simply next after the question. True when it was one."""
     user = message.get('from') or {};replied = (message.get('reply_to_message') or {}).get('message_id')
     if not (message.get('text') or message.get('voice')) or (message.get('text') or '').startswith('/'):return False
     if replied:note = c.execute('SELECT * FROM private_note WHERE tg_id=? AND message_id=?', (user.get('id'), replied)).fetchone()
-    else:note = c.execute('SELECT * FROM private_note WHERE tg_id=? AND sent_at>? ORDER BY message_id DESC LIMIT 1', (user.get('id'), (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat())).fetchone()
-    bound = chat_row(c, note['chat_id']) if note else None
+    else:note = c.execute('SELECT * FROM private_note WHERE tg_id=? AND sent_at>? AND (? IS NULL OR chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)) ORDER BY message_id DESC LIMIT 1', (user.get('id'), (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat(), order, order)).fetchone()
+    bound = chat_row(c, note['chat_id']) if note else c.execute('SELECT * FROM tg_chat WHERE order_id=? AND active=1 ORDER BY bound_at DESC', (order,)).fetchone() if order else None
     if not bound or not can_confirm(c, user['id'], bound['order_id']):return False
     low = c.execute('SELECT MIN(tg_message_id) FROM tg_message WHERE chat_id=?', (bound['chat_id'],)).fetchone()[0] or 0
     number = min(low, 0) - 1  # own numbers, they never meet the numbers of the group
-    _store(c, bound, {**message, 'message_id': number, 'reply_to_message': {'message_id': note['message_id']}}, edited=False)
+    _store(c, bound, {**message, 'message_id': number, 'is_topic_message': False, 'reply_to_message': {'message_id': note['message_id']} if note else {}}, edited=False)
     c.execute('UPDATE tg_message SET private=1 WHERE chat_id=? AND tg_message_id=?', (bound['chat_id'], number))
     return True
 
@@ -275,7 +281,7 @@ def roles_text(c, bound, asking=None):
         actor = _principal(c, ident);level = projects.access_level(c, actor, bound['order_id'])
         role = {'owner': 'владелец, ' + decides, 'manager': 'менеджер проекта, ' + decides, 'producer': 'продюсер, ' + decides}.get(level)
         if not role:role = 'роль не назначена, может писать и предлагать' if not actor else 'исполнитель, пишет и предлагает, решает менеджер' if actor['role'] == 'employee' else 'менеджер другого проекта, здесь не решает'
-        does = people.names(c, ident)
+        does = people.names(c, ident, bound['order_id'])
         lines.append(f'• {name}: ' + (does + '. ' if does else '') + role)
     return 'Кто есть кто в этой группе:\n\n' + '\n'.join(lines) + '\n\nВ списке те, кто здесь уже писал.'
 

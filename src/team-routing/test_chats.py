@@ -31,6 +31,7 @@ class Base(unittest.TestCase):
         return {'id': ident, 'role': role, 'permissions': ['tasks:approve'], 'username': name}
 
     def telegram(self, method, payload=None):
+        if method == 'getMe':return {'username': 'bot'}
         self.sent.append((method, payload));return {'message_id': 5000 + len(self.sent), 'file_path': 'voice/file_1.oga'}
 
     def update(self, **what):
@@ -68,6 +69,12 @@ class Base(unittest.TestCase):
 
 
 class GroupTests(Base):
+    def test_a_call_does_not_move_the_shoot(self):
+        self.press('ag:y:' + self.agreed()['id'], 2);self.say('Послезавтра подумаем', user=2);self.analyze();self.say('Завтра в 16:00 давай созвон', user=2)
+        self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'послезавтра', 'time_words': 'в 16:00'})
+        got = {e['kind']: (e['day'], e['start_time'], e['status'], e['title']) for e in self.rows('SELECT * FROM calendar_event')}
+        self.assertEqual(got, {'shoot': ('2099-12-28', '12:00', 'confirmed', 'Съёмка подкаста'), 'call': ('2099-12-27', '16:00', 'tentative', 'Созвон')})
+
     def test_only_managers_bind_and_unbound_groups_are_not_stored(self):
         self.say('секрет до подключения')
         self.assertIn('привяжите', self.press('ag:b:' + self.oid, 99))

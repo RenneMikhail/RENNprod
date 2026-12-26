@@ -12,16 +12,23 @@ def _roles_in(text):return [] if SOMEBODY_ELSES.search(text or '') else knowledg
 
 
 def schema(c):
-    c.execute('''CREATE TABLE IF NOT EXISTS person_role(telegram_id INTEGER PRIMARY KEY,status TEXT NOT NULL,roles TEXT NOT NULL DEFAULT '[]',own TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL)''')
+    """order_id '' is what the person does in general; a row with a project is their role there."""
+    old = [r['name'] for r in c.execute('PRAGMA table_info(person_role)')]
+    if old and 'order_id' not in old:c.execute('ALTER TABLE person_role RENAME TO person_role_old')
+    c.execute("CREATE TABLE IF NOT EXISTS person_role(telegram_id INTEGER NOT NULL,order_id TEXT NOT NULL DEFAULT '',status TEXT NOT NULL,roles TEXT NOT NULL DEFAULT '[]',own TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL,PRIMARY KEY(telegram_id,order_id))")
+    if old and 'order_id' not in old:
+        c.execute("INSERT INTO person_role SELECT telegram_id,'',status,roles,own,updated_at FROM person_role_old");c.execute('DROP TABLE person_role_old')
     c.execute('CREATE TABLE IF NOT EXISTS person_tag(telegram_id INTEGER PRIMARY KEY,tag TEXT NOT NULL)')
 
-def _set(c, ident, status, roles=(), own=''):
-    c.execute('INSERT INTO person_role VALUES(?,?,?,?,?) ON CONFLICT(telegram_id) DO UPDATE SET status=excluded.status,roles=excluded.roles,own=excluded.own,updated_at=excluded.updated_at',
-              (ident, status, json.dumps(list(roles)), own[:500], core.now()))
+def _set(c, ident, status, roles=(), own='', order=''):
+    c.execute('INSERT INTO person_role(telegram_id,order_id,status,roles,own,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(telegram_id,order_id) DO UPDATE SET status=excluded.status,roles=excluded.roles,own=excluded.own,updated_at=excluded.updated_at',
+              (ident, order, status, json.dumps(list(roles)), own[:500], core.now()))
 
-def start(c, ident):
+def start(c, ident, order=''):
     """After an invitation, or /role. The worker looks at the profile, because that needs the network."""
-    schema(c);_set(c, ident, 'new')
+    schema(c)
+    if order:_ask(c, ident, [], order=order)
+    else:_set(c, ident, 'new')
 
 def remember_tag(c, user, tag):
     """The signature next to the name in a group: «stylist», «creative prod»."""
@@ -30,31 +37,36 @@ def remember_tag(c, user, tag):
 
 def short(role):return knowledge.load(f'roles/{role}')['short']
 
-def names(c, ident):
+def _role(c, ident, order=''):
+    """The confirmed role in this project, else the general one."""
+    return c.execute("SELECT * FROM person_role WHERE telegram_id=? AND order_id IN ('',?) AND status='confirmed' ORDER BY order_id DESC LIMIT 1", (ident, order)).fetchone()
+
+def names(c, ident, order=''):
     """The confirmed role in words, or ''."""
     if not c.execute("SELECT 1 FROM sqlite_master WHERE name='person_role'").fetchone():return ''
-    r = c.execute("SELECT * FROM person_role WHERE telegram_id=? AND status='confirmed'", (ident,)).fetchone()
+    r = _role(c, ident, order)
     return (', '.join(short(x).lower() for x in json.loads(r['roles'])) or r['own']) if r else ''
 
-def roles(c, ident):
-    r = c.execute("SELECT roles FROM person_role WHERE telegram_id=? AND status='confirmed'", (ident,)).fetchone()
+def roles(c, ident, order=''):
+    r = _role(c, ident, order)
     return json.loads(r['roles']) if r else []
 
-def busy(c):
+def busy(c, order=''):
     """Those who are answering about their role now: nothing else is asked meanwhile."""
-    return {r['telegram_id'] for r in c.execute("SELECT telegram_id FROM person_role WHERE status!='confirmed'")}
+    return {r['telegram_id'] for r in c.execute("SELECT telegram_id FROM person_role WHERE status!='confirmed' AND order_id IN ('',?)", (order,))}
 
-def _ask(c, ident, roles, own='', seen=''):
+def _ask(c, ident, roles, own='', seen='', order=''):
     roles = roles[:3]
     if not roles and not own:
-        _set(c, ident, 'words');text, keys = 'Чем вы занимаетесь на съёмках? Напишите своими словами, например: «гафер, иногда оператор».', None
+        _set(c, ident, 'words', order=order);project = c.execute('SELECT title FROM orders WHERE id=?', (order,)).fetchone() if order else None
+        text, keys = f"Кто вы в проекте «{project['title']}»? Можно назвать несколько ролей, например: «оператор и гафер»." if project else 'Чем вы занимаетесь на съёмках? Напишите своими словами, например: «гафер, иногда оператор».', None
     else:
-        _set(c, ident, 'asked', roles, own)
+        _set(c, ident, 'asked', roles, own, order)
         if roles:text = f"Вы {' и '.join(short(r).lower() for r in roles)}, верно?\n\n" + '\n'.join('• ' + knowledge.load(f'roles/{r}')['does'] for r in roles)
         else:text = f'Такой роли у меня в списке нет. Запишу вашими словами: «{own}». Верно?'
         text += (f'\n\nТак я понял по {seen}.' if seen else '') + '\n\nЕсли неверно, напишите своими словами, чем занимаетесь.'
-        keys = {'inline_keyboard': [[{'text': '✅ Верно', 'callback_data': 'pr:y'}, {'text': 'Напишу иначе', 'callback_data': 'pr:n'}]]}
-    chats.queue(c, ident, 'text', text=text, **({'reply_markup': keys} if keys else {}))
+        keys = {'inline_keyboard': [[{'text': '✅ Верно', 'callback_data': 'pr:y:' + order}, {'text': 'Напишу иначе', 'callback_data': 'pr:n:' + order}]]}
+    chats.queue(c, ident, 'text', text=text, _order=order, **({'reply_markup': keys} if keys else {}))
 
 def look(c, ident, profile):
     """First question. profile: the answer of Telegram getChat, or {} when it is not available."""
@@ -64,15 +76,15 @@ def look(c, ident, profile):
         if roles:return _ask(c, ident, roles, seen=seen)
     _ask(c, ident, [])
 
-def typed(c, ident, text):
+def typed(c, ident, text, order=None):
     """The person's own words. True when they were an answer to our question."""
     if not c.execute("SELECT 1 FROM sqlite_master WHERE name='person_role'").fetchone():return False
-    row = c.execute("SELECT status,updated_at FROM person_role WHERE telegram_id=? AND status IN ('words','asked','thinking')", (ident,)).fetchone()
+    row = c.execute("SELECT order_id,status,updated_at FROM person_role WHERE telegram_id=? AND status IN ('words','asked','thinking') AND (? IS NULL OR order_id=?) ORDER BY updated_at DESC", (ident, order, order)).fetchone()
     if not row:return False
-    if c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and c.execute('SELECT 1 FROM private_note WHERE tg_id=? AND sent_at>?', (ident, row['updated_at'])).fetchone():return False  # a newer question about a shoot is waiting for these words
+    if chats.newer_note(c, ident, row['updated_at'], order):return False  # a newer question about a shoot is waiting for these words
     roles = _roles_in(text)
-    if roles:_ask(c, ident, roles)
-    else:_set(c, ident, 'thinking', own=' '.join(text.split()))  # unusual words: the model will look
+    if roles:_ask(c, ident, roles, order=row['order_id'])
+    else:_set(c, ident, 'thinking', own=' '.join(text.split()), order=row['order_id'])  # unusual words: the model will look
     return True
 
 def understand(own):
@@ -84,14 +96,15 @@ def understand(own):
 
 def press(c, query):
     user, message = query.get('from') or {}, query.get('message') or {};ident = user.get('id');schema(c)
-    row = c.execute("SELECT * FROM person_role WHERE telegram_id=? AND status='asked'", (ident,)).fetchone()
+    parts = str(query.get('data')).split(':');order = parts[2] if len(parts) > 2 else ''
+    row = c.execute("SELECT * FROM person_role WHERE telegram_id=? AND order_id=? AND status='asked'", (ident, order)).fetchone()
     if not row or (message.get('chat') or {}).get('id') != ident:return 'Вопрос устарел. Изменить роль: /role'
     close = lambda text:chats.queue(c, ident, 'replace', str(message.get('message_id')), text=text)
-    if query.get('data') != 'pr:y':
-        _set(c, ident, 'words');close('Напишите своими словами, чем занимаетесь на съёмках.');return 'Жду ваш ответ'
-    roles = json.loads(row['roles']);_set(c, ident, 'confirmed', roles, row['own'])
-    s = c.execute('SELECT id,profile FROM specialist WHERE telegram_id=?', (ident,)).fetchone()
+    if parts[1] != 'y':
+        _set(c, ident, 'words', order=order);close('Напишите своими словами, чем занимаетесь на съёмках.');return 'Жду ваш ответ'
+    roles = json.loads(row['roles']);_set(c, ident, 'confirmed', roles, row['own'], order)
+    s = c.execute('SELECT id,profile FROM specialist WHERE telegram_id=?', (ident,)).fetchone() if not order else None
     if s:
         p = json.loads(s['profile']);p['roles'] = list(dict.fromkeys(x for x in (knowledge.load(f'roles/{r}')['legacy'] for r in roles) if x));p['role_words'] = names(c, ident)
         c.execute('UPDATE specialist SET profile=? WHERE id=?', (json.dumps(p, ensure_ascii=False), s['id']))
-    close(f'Записал: {names(c, ident)}. Буду обращаться к вам только с вопросами по вашей части. Изменить роль: /role');return 'Записал'
+    close(f'Записал: {names(c, ident, order)}. Буду обращаться к вам только с вопросами по вашей части. Изменить роль: /role');return 'Записал'

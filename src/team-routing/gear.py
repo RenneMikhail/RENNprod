@@ -45,8 +45,9 @@ def _columns(line):
     numbers = [_int(re.sub(UNIT, '', x, flags=re.I)) for x in cols[at + 1:]];numbers = [n for n in numbers if n is not None]
     if not numbers or not 0 < numbers[0] <= 999:return None
     qty, price = numbers[0], None
-    for i in range(1, len(numbers) - 1):
-        if numbers[i] and numbers[i + 1] % (qty * numbers[i]) == 0 and numbers[i + 1] // (qty * numbers[i]) == 1:price = numbers[i];break
+    for i in range(1, len(numbers) - 1):  # there may be a column of days between the price and the sum
+        days = numbers[i + 1:-1]
+        if numbers[-1] in (qty * numbers[i], *(qty * numbers[i] * d for d in days)):price = numbers[i];break
     return cols[at], qty, price
 
 def line(text):
@@ -64,14 +65,28 @@ def line(text):
     if not 2 <= len(name) <= 160 or len(re.findall(r'[a-zа-яё]', name, re.I)) < 2 or qty == 0:return None
     return {'name': name, 'qty': qty or 1, 'known': qty is not None, 'price': price}
 
+HEADER = re.compile(r'наименован|позици|оборудован|номенклатур|\b(?:item|description)\b', re.I)
+COUNT = re.compile(r'кол-?\s?во|количеств|\bqty\b|quantity', re.I)
+TOTAL = re.compile(r'\s*(?:итого|всего|total)\b', re.I)
+
+def _tables(text):
+    """Only the rows between the heading of a table and its total. None: the file has no such table."""
+    rows, inside, found = [], False, False
+    for raw in text.splitlines():
+        if HEADER.search(raw) and COUNT.search(raw):inside = found = True;continue
+        if inside and TOTAL.match(raw):inside = False
+        if inside:rows.append(raw)
+    return rows if found else None
+
 def parse(text):
     """All lines of a list, with a department where the words or the heading above tell it."""
-    items, section = [], None
-    for raw in text.splitlines():
+    items, section = [], None;table = _tables(text)
+    for raw in text.splitlines() if table is None else table:
         i = line(raw)
         if not i:continue
         found = department(i['name'])
         if not i['known'] and (raw.strip().endswith(':') or found and len(i['name'].split()) <= 3 and i['name'].isupper()):section = found;continue  # «СВЕТ:»
+        if table is not None and not i['known']:continue  # a heading or the second line of a long name
         items.append({**i, 'category': found or section})
         if len(items) >= MAX_ITEMS:break
     return items
@@ -191,7 +206,7 @@ def press(c, actor, message, parts):
     for i in json.loads(g['items']):
         was = prices.get(_key(i['name'])) or {};given = i.get('price')
         fresh.append({'category': i['category'], 'name': i['name'], 'qty': i['qty'], 'on': True, 'note': '; '.join(x for x in ('' if i['known'] else 'количество не указано', 'раздел определён автоматически' if i.get('guessed') else '') if x),
-                      'price': given or was.get('price'), 'price_max': given or was.get('price_max'), 'currency': 'RUB' if given else was.get('currency', ''), 'source': ('из файла ' + g['file_name'])[:200] if given and g['file_name'] else 'из списка' if given else was.get('source', ''),
+                      'price': given if given is not None else was.get('price'), 'price_max': given if given is not None else was.get('price_max'), 'currency': 'RUB' if given is not None else was.get('currency', ''), 'source': ('из файла ' + g['file_name'])[:200] if given is not None and g['file_name'] else 'из списка' if given is not None else was.get('source', ''),
                       'checked_at': core.now()[:10] if given else was.get('checked_at', '')})
     if parts[1] == 'a' and saved:
         merged = {_key(i['name']): i for i in old}

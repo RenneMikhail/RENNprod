@@ -28,9 +28,9 @@ def download(file_path,limit):
     if len(raw)>limit:raise RuntimeError('Telegram file too large')
     return raw
 
-def send_file(chat_id,name,raw,caption):
+def send_file(chat_id,name,raw,caption,thread=None):
     mark=secrets.token_hex(16);part=lambda head,body:f'--{mark}\r\nContent-Disposition: form-data; {head}\r\n\r\n'.encode()+body+b'\r\n'
-    body=part('name="chat_id"',str(chat_id).encode())+part('name="caption"',caption[:1000].encode())+part(f'name="document"; filename="{name}"\r\nContent-Type: application/octet-stream',raw)+f'--{mark}--\r\n'.encode()
+    body=part('name="chat_id"',str(chat_id).encode())+(part('name="message_thread_id"',str(thread).encode()) if thread else b'')+part('name="caption"',caption[:1000].encode())+part(f'name="document"; filename="{name}"\r\nContent-Type: application/octet-stream',raw)+f'--{mark}--\r\n'.encode()
     return call('sendDocument',body,'multipart/form-data; boundary='+mark)
 
 def call(method,payload=None,kind='application/json'):
@@ -43,7 +43,7 @@ def call(method,payload=None,kind='application/json'):
         try:description=json.loads(e.read()).get('description','')
         except Exception:description=''
         if method=='editMessageText' and e.code==400 and 'message is not modified' in description:return True
-        err=RuntimeError('Telegram transport/API failure (details suppressed)');err.code=e.code;raise err from None
+        err=RuntimeError('Telegram transport/API failure (details suppressed)');err.code=e.code;err.no_thread=e.code==400 and 'thread not found' in description.lower();raise err from None
     except Exception:raise RuntimeError('Telegram transport/API failure (details suppressed)') from None
 FIELDS=[('name','Как вас зовут?'),('city','Ваш город?'),('roles','Роли (коды через запятую): '+', '.join(core.ROLES)),('skills','Навыки (коды через запятую): '+', '.join(core.SKILLS)),('tasks','Типы задач (коды через запятую): '+', '.join(core.TASKS)),('mobility','Формат: city / travel / remote'),('equipment','Техника: none / camera / camera_audio / studio'),('rate_unit','Как оплачивается работа? Выберите кнопкой.'),('rate','Ставка — число, в выбранной единице. Точные условия подтверждаются в предложении.'),('currency','Валюта: RUB / EUR / USD'),('languages','Языки через запятую: ru, en, es, ka'),('email','Email для резерва (обязателен, подтверждение пока не подключено)'),('phone','Телефон (необязательно; отправьте - для пропуска)'),('timezone','Часовой пояс: Europe/Moscow, Europe/Madrid, Asia/Tbilisi, America/New_York или UTC'),('portfolio','Ссылка на портфолио (https://...)'),('portfolio_role','Ваша собственная роль в работах портфолио'),('consent','Согласны сохранить анкету в локальной базе RENN Prod для рассмотрения проектного сотрудничества? Ответьте ДА. Контакты не подтверждаются автоматически, квалификацию проверит человек; задания/доход не гарантируются.')]
 CONSENT_TEXT=('Согласны сохранить анкету в локальной базе RENN Prod для рассмотрения проектного сотрудничества?\n'
@@ -83,11 +83,17 @@ def handle(message,connection=None):
         shoot_reply=shoot_message(message,c)
         if shoot_reply is not None:return shoot_reply
         import asks,chats,people
-        if raw=='/role':people.start(c,ident);return None
+        import topics
+        project=topics.order_of(c,message)
+        if raw=='/role':people.start(c,ident,project or '');return None
+        if project and raw in ('/done','/open'):return topics.set_archived(c,chats._principal(c,ident),project,raw=='/done')
+        if project and (not raw.startswith('/') and raw not in BUTTONS):  # words in the topic of a project belong to this project, not to the questionnaire
+            if raw and (people.typed(c,ident,raw,project) or asks.typed(c,ident,message,project)) or chats.private_message(c,message,project):return None
+            return 'Сейчас по этому проекту вопросов к вам нет. Рабочие договорённости пишите в группу проекта, там их увидят все.'
         busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw):return None
+        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw,project):return None
         if raw=='/answers':return asks.summary(c,ident)
-        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and asks.typed(c,ident,message):return None
+        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and asks.typed(c,ident,message,project):return None
         if (message.get('reply_to_message') or not busy_form and raw not in BUTTONS) and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and chats.private_message(c,message):return None
         if not text:return 'Отправьте текстовый ответ или нажмите «Анкета».'
         if text in ('Съёмки','/shoots'):return shoot_list(ident,c)
@@ -466,6 +472,10 @@ def main():
                 with core.connect() as c:ui=prompt(ident,c)
                 if reply and msg.get('chat',{}).get('type')=='private' and msg['chat'].get('id')==ident:
                     payload={'chat_id':msg['chat']['id'],**(reply if isinstance(reply,dict) else ui or {'text':reply})}
+                    import topics
+                    with core.connect() as c:here=topics.thread(c,ident,topics.FORM) if msg.get('text') in ('Анкета','/start','Профиль','/profile') else None
+                    here=here or (msg.get('message_thread_id') if msg.get('is_topic_message') else None)
+                    if here and not (query and ui):payload['message_thread_id']=here
                     payload.setdefault('reply_markup',MENU);(payload.update({'protect_content':True}) if payload.pop('_secret',None) else None)
                     if query and ui:
                         payload['message_id']=msg['message_id']
