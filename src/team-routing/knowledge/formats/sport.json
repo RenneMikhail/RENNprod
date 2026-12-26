@@ -1,0 +1,227 @@
+{
+ "id": "sport",
+ "name": "Спортивная трансляция",
+ "legacy": "",
+ "crew": {
+  "min": 6,
+  "typical": 25,
+  "max": 120,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 1,
+  "typical": 1,
+  "high": 1.2,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Эфир без сценария: сюжет готовят заранее, а дальше решают за секунды.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Права и договор",
+   "joins": [
+    "client",
+    "producer",
+    "manager"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "площадки, спонсоры"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "producer"
+     ],
+     "what": "обязательства перед спонсорами"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Спонсорский показ забыли",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "План сигнала и сюжеты",
+   "joins": [
+    "stream_director",
+    "stream_tech",
+    "dop",
+    "sound",
+    "location",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "главные сюжеты"
+    },
+    {
+     "who": "stream_tech",
+     "what": "основной и запасной путь сигнала"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "designer"
+     ],
+     "what": "графика и статистика"
+    },
+    {
+     "from": "stream_tech",
+     "to": [
+      "dop"
+     ],
+     "what": "точки и кабели"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Технику выбрали раньше требований",
+     "basis": "bmg_sport"
+    },
+    {
+     "text": "Один путь сигнала",
+     "basis": "bmg_sport"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Тест резерва",
+   "joins": [
+    "camera",
+    "host"
+   ],
+   "decisions": [
+    {
+     "who": "stream_tech",
+     "what": "резерв проверен"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "host"
+     ],
+     "what": "сюжеты и порядок"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Резерв ни разу не включали",
+     "basis": "bmg_sport"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Игра",
+   "joins": [
+    "admin",
+    "driver"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "повтор, статистика, реклама"
+    },
+    {
+     "who": "stream_director",
+     "what": "камера в эфире"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "stream_director"
+     ],
+     "what": "что дальше"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Команды длинные и непонятные",
+     "basis": "bmg_producer"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Запись и лучшие моменты",
+   "joins": [
+    "editor",
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "какие моменты"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "stream_tech",
+     "to": [
+      "editor"
+     ],
+     "what": "запись и метки"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "deliver",
+   "name": "Нарезки",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "выпуск"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "обзор и вертикальные ролики"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Обзор вышел, когда его уже не ждут",
+     "basis": "inference"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Переключение на резерв лучше автоматическое",
+   "basis": "bmg_sport"
+  },
+  {
+   "text": "Отдельный оператор повторов и отдельный оператор графики",
+   "basis": "bmg_sport"
+  }
+ ],
+ "sources": [
+  "bmg_sport",
+  "bmg_producer"
+ ]
+}

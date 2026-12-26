@@ -1,0 +1,300 @@
+{
+ "id": "series",
+ "name": "Сериал",
+ "legacy": "",
+ "crew": {
+  "min": 30,
+  "typical": 70,
+  "max": 200,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 6,
+  "typical": 15,
+  "high": 40,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Конвейер: пока один блок снимают, другой готовят, а третий монтируют. Главный за единство: шоураннер.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Пилот, библия, заказ сезона",
+   "joins": [
+    "screenwriter",
+    "producer",
+    "client"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "заказ сезона"
+    },
+    {
+     "who": "producer",
+     "what": "шоураннер"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "producer"
+     ],
+     "what": "сценарии серий"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Съёмки начинают, когда сценарии последних серий не готовы",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Смета сезона и блоки",
+   "joins": [
+    "line_producer"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "блоками или по одной серии"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "line_producer",
+     "to": [
+      "producer"
+     ],
+     "what": "смета на серию и на сезон"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Повторяющиеся объекты не собрали вместе",
+     "basis": "editshare_tv"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Подготовка блока",
+   "joins": [
+    "director",
+    "dop",
+    "art",
+    "casting",
+    "location",
+    "ad1",
+    "costume",
+    "makeup",
+    "sound",
+    "script_supervisor",
+    "gaffer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "общий взгляд на серию"
+    },
+    {
+     "who": "producer",
+     "what": "тон серии"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "director"
+     ],
+     "what": "разбор тона"
+    },
+    {
+     "from": "ad1",
+     "to": [
+      "line_producer"
+     ],
+     "what": "КПП блока"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Спорные вещи всплывают на площадке, а не на встрече о тоне",
+     "basis": "writtenby"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка блока",
+   "joins": [
+    "camera",
+    "ac1",
+    "ac2",
+    "dit",
+    "lighting",
+    "grip",
+    "props",
+    "admin",
+    "driver"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "сцена снята"
+    },
+    {
+     "who": "producer",
+     "what": "изменения смысла текста"
+    },
+    {
+     "who": "ad1",
+     "what": "порядок"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "ad1",
+     "to": [
+      "manager"
+     ],
+     "what": "вызывной на завтра"
+    },
+    {
+     "from": "script_supervisor",
+     "to": [
+      "editor"
+     ],
+     "what": "отчёт"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Большие правки текста доходят до актёров поздно",
+     "basis": "wgae"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Материал каждый день",
+   "joins": [
+    "editor",
+    "post_producer"
+   ],
+   "decisions": [
+    {
+     "who": "post_producer",
+     "what": "приём материала"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "копии и звук"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Монтаж ждёт материал из-за блочной съёмки",
+     "basis": "editshare_tv"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж серий параллельно",
+   "joins": [
+    "sound_post",
+    "colorist",
+    "vfx_supervisor",
+    "composer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "своя версия"
+    },
+    {
+     "who": "producer",
+     "what": "финальная версия серии"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "post_producer"
+     ],
+     "what": "закрытая серия"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Замечания идут без важности: обязательное вместе с желательным",
+     "basis": "editshare_tv"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Сдача серий",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "принял серию"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "post_producer",
+     "to": [
+      "client"
+     ],
+     "what": "серия по требованиям"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Сверили только на студийном экране",
+     "basis": "editshare_tv"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Блочная съёмка группирует места всех серий и экономит переезды, но монтажёры дольше ждут материал",
+   "basis": "editshare_tv"
+  },
+  {
+   "text": "Разбор тона держать в пределах полутора часов",
+   "basis": "wgae"
+  },
+  {
+   "text": "Замечания делить на три группы: обязательно, желательно, если успеем",
+   "basis": "editshare_tv"
+  },
+  {
+   "text": "Режиссёры меняются, поэтому стиль, свет и настройки записываем в регламент сезона",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "editshare_tv",
+  "fd_tv",
+  "wgae",
+  "writtenby",
+  "ss_script"
+ ]
+}

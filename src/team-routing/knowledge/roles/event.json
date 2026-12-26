@@ -1,0 +1,92 @@
+{
+ "id": "event",
+ "name": "Организатор мероприятия",
+ "short": "Организатор мероприятия",
+ "legacy": "event",
+ "department": "production",
+ "from_scale": "medium",
+ "who_else": "client",
+ "words": [
+  "организатор",
+  "ивент",
+  "ивент-менеджер",
+  "event manager",
+  "event producer",
+  "wedding planner",
+  "распорядитель"
+ ],
+ "does": "Отвечает за само событие: программа, площадка, участники",
+ "decides": [
+  "программа и доступ съёмочной группы"
+ ],
+ "questions": [
+  {
+   "id": "event.1",
+   "stage": "prep",
+   "text": "Пришлите поминутный план. Что может сдвинуться?",
+   "fills": [
+    "run_of_show"
+   ],
+   "needs": [
+    "shoot_date"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "event.2",
+   "stage": "prep",
+   "text": "Когда нас пустят и когда надо освободить зал?",
+   "fills": [
+    "location_window"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "event.3",
+   "stage": "prep",
+   "text": "Кто отвечает за звук и даст ли сигнал с пульта?",
+   "fills": [
+    "noise"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "event.4",
+   "stage": "prep",
+   "text": "Кого обязательно снять и кого снимать нельзя?",
+   "fills": [
+    "cast_list"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [],
+ "makes": [
+  "run_of_show"
+ ],
+ "gets": [
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "План события сдвинулся, а съёмочной группе не сказали",
+   "basis": "inference"
+  },
+  {
+   "text": "Съёмочная группа узнала о запретах площадки на месте",
+   "basis": "sm_nosecond"
+  }
+ ],
+ "sources": [
+  "sb_event",
+  "vm_event",
+  "sm_nosecond"
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "id": "story_producer",
+ "name": "Сюжетный продюсер, шеф-редактор реалити",
+ "short": "Сюжетный продюсер",
+ "legacy": "",
+ "department": "direction",
+ "from_scale": "large",
+ "who_else": "director",
+ "words": [
+  "сюжетный продюсер",
+  "редактор сюжета",
+  "полевой продюсер",
+  "story producer",
+  "field producer"
+ ],
+ "does": "В реалити находит историю: ведёт героев на площадке и собирает сюжет из материала",
+ "decides": [
+  "какая линия становится серией",
+  "какие вопросы задать в синхроне"
+ ],
+ "questions": [
+  {
+   "id": "story_producer.1",
+   "stage": "prep",
+   "text": "У кого из героев есть конфликт или цель на этот день?",
+   "fills": [
+    "cast_list"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "story_producer.2",
+   "stage": "day",
+   "text": "Что главное случилось за день? Нужна сводка для монтажа с тайм-кодом.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "story_producer.3",
+   "stage": "edit",
+   "text": "Каких объяснений героев не хватает для сюжета?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Сюжетные редакторы",
+  "расшифровка",
+  "логирование"
+ ],
+ "makes": [],
+ "gets": [
+  "footage_plan"
+ ],
+ "mistakes": [
+  {
+   "text": "Обещают сцену, которой нет в материале",
+   "basis": "wrapbook_story"
+  },
+  {
+   "text": "Сводку дня не передали монтажу, и часы материала смотрят заново",
+   "basis": "staffmeup"
+  }
+ ],
+ "sources": [
+  "staffmeup",
+  "wrapbook_story",
+  "ncta",
+  "postmag"
+ ]
+}

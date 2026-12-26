@@ -1,0 +1,286 @@
+{
+ "id": "corporate",
+ "name": "Корпоративный ролик",
+ "legacy": "",
+ "crew": {
+  "min": 2,
+  "typical": 6,
+  "max": 20,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 5,
+  "typical": 12,
+  "high": 25,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Сложность не в съёмке, а в согласовании внутри компании.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Задача бизнеса",
+   "joins": [
+    "client",
+    "manager",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "одна цель и один ответственный"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "producer"
+     ],
+     "what": "подписанный бриф с форматами сдачи"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Видео ради видео",
+     "basis": "venture"
+    },
+    {
+     "text": "Несколько главных мыслей",
+     "basis": "venture"
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "name": "Идея и вопросы",
+   "joins": [
+    "screenwriter",
+    "director"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "сценарий или вопросы"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "client"
+     ],
+     "what": "сценарий в две колонки"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Замечания к тексту приходят после съёмки",
+     "basis": "sb_corp"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Смета",
+   "joins": [
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "смета"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "смета и график"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "prep",
+   "name": "Подготовка",
+   "joins": [
+    "dop",
+    "location",
+    "sound",
+    "makeup"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "сотрудники в кадре"
+    },
+    {
+     "who": "dop",
+     "what": "где снимать в офисе"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "location"
+     ],
+     "what": "пропуска"
+    },
+    {
+     "from": "manager",
+     "to": [
+      "talent"
+     ],
+     "what": "время и одежда"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Дату закрыли раньше подготовки",
+     "basis": "vidpros"
+    },
+    {
+     "text": "Устные согласия",
+     "basis": "vidpros"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "camera",
+    "gaffer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "ответ записан"
+    },
+    {
+     "who": "client",
+     "what": "факты верны"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "dit"
+     ],
+     "what": "материал"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Руководителю дали пятнадцать минут вместо часа",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж",
+   "joins": [
+    "editor",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "одна сводка правок от одного человека"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "версия"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Главный руководитель впервые видит ролик на закрытом монтаже",
+     "basis": "vidpros"
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "name": "Письменное согласие",
+   "joins": [
+    "colorist",
+    "sound_post"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "«принято, правок больше нет»"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "manager",
+     "to": [
+      "editor"
+     ],
+     "what": "согласие"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "deliver",
+   "name": "Версии",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "где показываем"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "форматы и субтитры"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не измерили результат",
+     "basis": "venture"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "График с запасом 10%",
+   "basis": "vidpros"
+  },
+  {
+   "text": "Ролик о компании или обучение занимает 4–8 недель",
+   "basis": "vidpros"
+  },
+  {
+   "text": "Автоматические субтитры проверять: источник оценивает точность примерно в 90%",
+   "basis": "vidpros"
+  }
+ ],
+ "sources": [
+  "sb_corp",
+  "venture",
+  "vidpros"
+ ]
+}

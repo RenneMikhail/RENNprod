@@ -3,12 +3,12 @@ setup photos to the manager (with «Принято / Поправить»), the 
 At most 10 attempts; transport runs without a database write lock; the sent message id is kept
 so a Telegram reply to the notice lands in the right shoot."""
 import json, os, threading
-import core, bot, shoots
+import config, core, bot, shoots
 _lock = threading.Lock()
 
 
 def origin():
-    return os.environ.get('RENN_PUBLIC_ORIGIN', '').rstrip('/')
+    return config.get('RENN_PUBLIC_ORIGIN', '').rstrip('/')
 
 
 def link(shoot_id):
@@ -98,13 +98,5 @@ def _flush():
 
 def telegram_file(file_id):
     """Bytes of a photo the operator sent to the bot (for the cabinet). The token never leaves this process."""
-    import urllib.request
     info = bot.call('getFile', {'file_id': file_id})
-    path = info.get('file_path') if isinstance(info, dict) else None
-    if not path or '..' in path:raise RuntimeError('Telegram file unavailable')
-    try:
-        with urllib.request.urlopen('https://api.telegram.org/file/bot' + bot.token() + '/' + path, timeout=30) as r:
-            raw = r.read(10 * 1024 * 1024 + 1)
-    except Exception:raise RuntimeError('Telegram file unavailable') from None
-    if len(raw) > 10 * 1024 * 1024:raise RuntimeError('Telegram file too large')
-    return raw
+    return bot.download(info.get('file_path') if isinstance(info, dict) else None, 10 * 1024 * 1024)

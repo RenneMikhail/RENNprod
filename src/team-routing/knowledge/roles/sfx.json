@@ -1,0 +1,63 @@
+{
+ "id": "sfx",
+ "name": "Специалист по спецэффектам",
+ "short": "Специалист по спецэффектам",
+ "legacy": "",
+ "department": "vfx",
+ "from_scale": "large",
+ "who_else": "safety",
+ "words": [
+  "спецэффекты",
+  "пиротехник",
+  "=sfx",
+  "special effects",
+  "pyrotechnician"
+ ],
+ "does": "Дым, дождь, огонь, искры на площадке",
+ "decides": [
+  "можно ли сделать эффект безопасно"
+ ],
+ "questions": [
+  {
+   "id": "sfx.1",
+   "stage": "prep",
+   "text": "Какой эффект, где, и разрешает ли площадка?",
+   "fills": [
+    "risks"
+   ],
+   "needs": [
+    "script",
+    "location"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "sfx.2",
+   "stage": "prep",
+   "text": "Нужен ли пожарный или медик на площадке?",
+   "fills": [
+    "crew_list"
+   ],
+   "needs": [
+    "risks"
+   ],
+   "from_scale": "medium"
+  }
+ ],
+ "estimate_lines": [
+  "Спецэффекты",
+  "материалы",
+  "пожарный"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Дым включил пожарную сигнализацию площадки",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

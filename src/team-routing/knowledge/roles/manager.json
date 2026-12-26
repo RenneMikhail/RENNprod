@@ -1,0 +1,142 @@
+{
+ "id": "manager",
+ "name": "Менеджер проекта",
+ "short": "Менеджер проекта",
+ "legacy": "manager",
+ "department": "general",
+ "from_scale": "small",
+ "who_else": "producer",
+ "words": [
+  "менеджер",
+  "проджект",
+  "аккаунт",
+  "координатор",
+  "project manager",
+  "account manager",
+  "coordinator"
+ ],
+ "does": "Держит связь между заказчиком и командой, собирает подтверждения, ведёт смету и сроки",
+ "decides": [
+  "дата, место и время после согласия всех",
+  "кого звать",
+  "что уходит в общую группу"
+ ],
+ "questions": [
+  {
+   "id": "manager.1",
+   "stage": "brief",
+   "text": "Какой это вид съёмки?",
+   "fills": [
+    "format"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "manager.2",
+   "stage": "confirm",
+   "text": "Подтверждаете дату съёмки?",
+   "fills": [
+    "shoot_date"
+   ],
+   "needs": [
+    "shoot_date"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "manager.3",
+   "stage": "confirm",
+   "text": "Подтверждаете адрес и точку на карте?",
+   "fills": [
+    "address",
+    "geo_point"
+   ],
+   "needs": [
+    "address"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "manager.4",
+   "stage": "confirm",
+   "text": "Подтверждаете время сбора, начала и конца?",
+   "fills": [
+    "call_time",
+    "start_time",
+    "end_time"
+   ],
+   "needs": [
+    "start_time"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "manager.5",
+   "stage": "confirm",
+   "text": "Подтверждаете список техники и рентал?",
+   "fills": [
+    "rental"
+   ],
+   "needs": [
+    "gear_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "manager.6",
+   "stage": "estimate",
+   "text": "Какой аванс, какой остаток и к какому сроку?",
+   "fills": [
+    "payment_terms"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "manager.7",
+   "stage": "handover",
+   "text": "Все копии проверены. Можно очистить карты?",
+   "fills": [
+    "footage_status"
+   ],
+   "needs": [
+    "footage_status"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Ведение проекта",
+  "связь",
+  "непредвиденное"
+ ],
+ "makes": [
+  "estimate",
+  "call_sheet",
+  "edit_brief"
+ ],
+ "gets": [
+  "gear_full",
+  "footage_plan"
+ ],
+ "mistakes": [
+  {
+   "text": "Состав работ меняется после согласования цены, а смета остаётся прежней",
+   "basis": "aicp"
+  },
+  {
+   "text": "О переносе не сообщили одному из участников",
+   "basis": "unisender"
+  },
+  {
+   "text": "Устная договорённость не записана",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "aicp",
+  "unisender",
+  "sostav"
+ ]
+}

@@ -1,0 +1,289 @@
+{
+ "id": "short",
+ "name": "Короткометражный фильм",
+ "legacy": "",
+ "crew": {
+  "min": 5,
+  "typical": 12,
+  "max": 30,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 5,
+  "typical": 12,
+  "high": 30,
+  "basis": "inference"
+ },
+ "output_per_day": {
+  "minutes": "4–5",
+  "basis": "midlands"
+ },
+ "summary": "Те же этапы, что у полного метра, но люди совмещают роли, а дни считаются поштучно.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Сценарий",
+   "joins": [
+    "screenwriter",
+    "director",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "история помещается в хронометраж"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "director"
+     ],
+     "what": "сценарий"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Сценарий длиннее, чем позволяют деньги",
+     "basis": "lwlies"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Расписание, потом смета",
+   "joins": [
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "сколько дней и сколько денег"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "смета с запасом 10%"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Смету считают без расписания",
+     "basis": "midlands"
+    },
+    {
+     "text": "Забыли еду, страховку, субтитры",
+     "basis": "midlands"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Подготовка",
+   "joins": [
+    "dop",
+    "art",
+    "casting",
+    "location",
+    "ad1",
+    "sound",
+    "makeup"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "актёры и раскадровка"
+    },
+    {
+     "who": "dop",
+     "what": "камера"
+    },
+    {
+     "who": "producer",
+     "what": "разрешения"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "dop",
+      "art",
+      "ad1"
+     ],
+     "what": "раскадровка"
+    },
+    {
+     "from": "ad1",
+     "to": [
+      "producer"
+     ],
+     "what": "КПП"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Люди работают бесплатно и срываются в последний день",
+     "basis": "midlands"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "camera",
+    "gaffer",
+    "lighting",
+    "ac1",
+    "script_supervisor",
+    "admin"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "дубль снят"
+    },
+    {
+     "who": "ad1",
+     "what": "что сокращаем"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "dit"
+     ],
+     "what": "карты"
+    },
+    {
+     "from": "script_supervisor",
+     "to": [
+      "editor"
+     ],
+     "what": "отчёт"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Плана на дождь нет",
+     "basis": "lwlies"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Копии и передача",
+   "joins": [
+    "dit",
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "карты можно очистить"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "материал и звук"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Один диск на всё",
+     "basis": "unify_dit"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж, цвет, звук",
+   "joins": [
+    "colorist",
+    "sound_post",
+    "composer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "финальная версия"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "colorist",
+      "sound_post"
+     ],
+     "what": "закрытый монтаж"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Музыка без прав закрывает дорогу на фестивали",
+     "basis": "midlands"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Фестивали и показ",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "стратегия фестивалей"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "мастер, субтитры, пресс-кит"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не заложили взносы за фестивали",
+     "basis": "midlands"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Одна страница сценария считается примерно за минуту экрана",
+   "basis": "midlands"
+  },
+  {
+   "text": "Источник советует планировать 4–5 минут готового материала в день",
+   "basis": "midlands"
+  },
+  {
+   "text": "Питание: две еды на человека в день, лучше горячие",
+   "basis": "midlands"
+  }
+ ],
+ "sources": [
+  "midlands",
+  "lwlies",
+  "bfi",
+  "sb_stages"
+ ]
+}

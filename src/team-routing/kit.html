@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RENN Prod · Техника и партнёры</title>
+<style>
+:root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;--wait:#f2c14e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{color:var(--accent)}
+header a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+header a[aria-current]{border-color:var(--accent)}
+main{padding:14px 16px 80px;max-width:720px;margin:auto}
+h1{font-size:22px;margin:8px 0}
+h2{font-size:15px;margin:22px 0 6px;color:var(--muted);font-weight:600}
+.event{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+.event.wait{border-color:var(--wait)}
+.row{display:flex;gap:12px;align-items:baseline}
+.time{flex:0 0 52px;font-variant-numeric:tabular-nums;font-weight:700}
+.name{flex:1;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.state{font-size:14px;color:var(--ok)}
+.wait .state{color:var(--wait)}
+.body{margin-left:64px}
+.ask{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+button,.button{font:inherit;cursor:pointer;min-height:44px;padding:8px 14px;margin:8px 8px 0 0;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px}
+button.primary{background:var(--accent);color:#17170f;font-weight:700}
+button:disabled{opacity:.5}
+a{color:var(--accent)}
+#status{min-height:24px;color:var(--accent);position:sticky;top:0;background:var(--bg);z-index:2}
+.msg{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg b{font-size:14px}
+@media(max-width:420px){.body{margin-left:0}}
+label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
+input,select,textarea{font:inherit;box-sizing:border-box;width:100%;min-height:44px;padding:8px;background:#101214;color:var(--text);border:1px solid #6e685a;border-radius:6px}
+textarea{min-height:110px}
+input[type=checkbox]{accent-color:var(--accent);width:24px;min-height:24px;height:24px;flex:none;margin:0}
+.line{display:grid;grid-template-columns:24px 1fr 64px 96px;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.line .muted{grid-column:2/-1}
+.off{opacity:.5}
+.total{font-weight:700;margin:14px 0 0}
+.warn{color:var(--wait)}
+pre{white-space:pre-wrap;font:inherit;margin:8px 0;overflow-wrap:anywhere}
+.check{display:flex;gap:10px;align-items:center}
+/* Same look as the public site: monospace, eye mark, soft cards. */
+body{background:radial-gradient(ellipse at 95% 0,#342b1d,transparent 50%) no-repeat 0 0/100% 700px,#101214;font:15px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{padding:12px 16px;gap:4px 18px}
+header b{display:flex;align-items:center;gap:9px;flex:1 0 100%;min-height:44px;color:var(--text);font:800 22px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace}
+header i{font-style:normal;font-weight:500;color:var(--accent)}
+.eye{display:inline-flex;width:42px;color:var(--accent)}.eye svg{width:100%;height:28px}
+header a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;border:0;color:var(--muted)}
+header a[aria-current]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.15;letter-spacing:-1px;margin:14px 0}
+.event{border-radius:12px;background:linear-gradient(140deg,#25292c,#181b1d);padding:16px}
+button,.button{border-radius:8px}
+input,select,textarea{border-radius:8px;font-size:16px}
+#status{background:transparent}#status:not(:empty){background:#101214}
+</style>
+</head>
+<body>
+<header><b><span class="eye"><svg viewBox="0 0 100 60" aria-hidden="true" focusable="false"><path d="M4 30Q50 -16 96 30Q50 76 4 30Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="30" r="13" fill="currentColor"/></svg></span><span>RENN <i>Prod</i></span></b><a href="/edits">Монтаж</a><a href="/clients">Клиенты</a><a href="/calendar">Календарь</a><a href="/kit" aria-current="page">Партнёры</a><a href="/projects">Проекты</a><a href="/shoots">Съёмки</a><a href="/account">Аккаунт</a></header>
+<main>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="view"></div>
+</main>
+<script>
+const SESSION='__SESSION__',view=document.querySelector('#view'),status=document.querySelector('#status'),EVENT=new URLSearchParams(location.search).get('event');
+async function api(path,body){
+ const r=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':SESSION},body:JSON.stringify(body)});
+ const j=await r.json();if(r.status===401)location.assign('/login');if(!r.ok)throw Error(j.error||'Не получилось');return j;
+}
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function button(text,run,cls){const b=el('button',text,cls);b.type='button';b.onclick=async()=>{b.disabled=true;try{await run()}catch(e){status.textContent=e.message}b.disabled=false};return b}
+function field(label,node){const l=el('label',label);l.append(node);return l}
+function select(options,value,empty){const s=el('select');if(empty)s.append(new Option(empty,''));for(const [k,v] of Object.entries(options))s.append(new Option(v,k));s.value=value||'';return s}
+const num=v=>v.toLocaleString('ru-RU'),SIGN={RUB:'₽',EUR:'€',USD:'$'};
+const range=(a,b,c)=>(a===b?num(a):num(a)+'–'+num(b))+' '+SIGN[c];
+
+async function estimate(change){
+ const d=await api('/api/kit/get',{event:EVENT,...change}),items=d.items;let dirty=!d.saved||!!change;
+ view.replaceChildren(el('h1',d.event.title),el('div',[d.event.when,d.event.place].filter(Boolean).join(' · '),'muted'));
+ const kind=select(d.formats,d.format,'Выберите формат'),city=el('input');city.value=d.city;
+ const reload=()=>{if(d.saved&&!confirmed()){kind.value=d.format;city.value=d.city;return}estimate({format:kind.value,city:city.value}).catch(fail)};
+ let asked=false;const confirmed=()=>{if(asked)return true;asked=true;status.textContent='Список соберётся заново из шаблона. Выберите ещё раз, чтобы продолжить.';return false};
+ kind.onchange=reload;city.onchange=reload;
+ view.append(field('Формат съёмки',kind),field('Город, для цен и партнёров',city));
+ if(!d.format&&!d.saved)return;
+ const list=el('div'),total=el('div');
+ const count=()=>{dirty=true;sum()};
+ const discount=el('input');discount.type='number';discount.min=0;discount.max=90;discount.value=d.discount;discount.oninput=count;
+ function sum(){
+  const s={};let unknown=0;for(const i of items){if(!i.on||!i.qty)continue;if(i.price==null){unknown++;continue}const t=s[i.currency]??=[0,0];t[0]+=i.price*i.qty;t[1]+=(i.price_max??i.price)*i.qty}
+  const parts=Object.entries(s).map(([c,v])=>range(v[0],v[1],c));
+  total.replaceChildren(el('p',(unknown?'Уже известно: ':'Итого за смену: ')+(parts.join(' + ')||'пока нет цен'),'total'));
+  const off=parseInt(discount.value)||0;
+  if(off&&parts.length){const n={};for(const i of items){if(!i.on||!i.qty||i.price==null)continue;const k=i.category==='crew'?1:1-off/100,t=n[i.currency]??=[0,0];t[0]+=i.price*i.qty*k;t[1]+=(i.price_max??i.price)*i.qty*k}
+   total.append(el('p','Со скидкой '+off+'% на технику: '+Object.entries(n).map(([c,v])=>range(Math.round(v[0]),Math.round(v[1]),c)).join(' + '),'total'))}
+  if(unknown)total.append(el('p','Это не вся смета. Без цены строк: '+unknown,'warn'));
+ }
+ function draw(){
+  list.replaceChildren();let cat='';
+  for(const i of items){
+   if(i.category!==cat){cat=i.category;list.append(el('h2',d.categories[cat]))}
+   const row=el('div',null,'line'+(i.on?'':' off')),on=el('input'),qty=el('input'),price=el('input');
+   on.type='checkbox';on.checked=i.on;on.setAttribute('aria-label','Берём: '+i.name);on.onchange=()=>{i.on=on.checked;row.classList.toggle('off',!i.on);count()};
+   qty.type='number';qty.min=0;qty.value=i.qty;qty.setAttribute('aria-label','Количество: '+i.name);qty.oninput=()=>{i.qty=Math.max(0,parseInt(qty.value)||0);count()};
+   price.inputMode='numeric';price.placeholder='уточн.';price.value=i.price??'';price.setAttribute('aria-label','Цена: '+i.name);
+   const note=el('div',null,'muted');const about=()=>{note.textContent=[i.note,i.price==null?'':[i.price_max>i.price?range(i.price,i.price_max,i.currency):'',i.source,i.stale?'цена старая, проверьте':''].filter(Boolean).join(', ')].filter(Boolean).join(' · ')};
+   price.onchange=()=>{const v=price.value.replace(/\s/g,'');if(v&&!/^\d+$/.test(v)){status.textContent='Цена: целое число или пусто';price.value=i.price??'';return}
+    Object.assign(i,{price:v?+v:null,price_max:v?+v:null,currency:v?(i.currency||money.value):'',source:v?'введено вручную':'',checked_at:v?new Date().toISOString().slice(0,10):'',stale:false});about();count()};
+   about();row.append(on,el('span',i.name),qty,price,note);list.append(row);
+  }
+ }
+ const money=select({RUB:'₽ рубли',EUR:'€ евро',USD:'$ доллары'},items.find(i=>i.currency)?.currency||'RUB');
+ const name=el('input'),where=select(d.categories,'other');name.placeholder='Например, петличка';
+ const add=el('details');add.append(el('summary','Добавить строку'),field('Что',name),field('Раздел',where),button('Добавить',()=>{if(!name.value.trim())return;const item={category:where.value,name:name.value.trim(),qty:1,on:true,note:'',price:null,price_max:null,currency:'',source:'',checked_at:''};let at=items.findLastIndex(i=>i.category===item.category);items.splice(at<0?items.length:at+1,0,item);name.value='';draw();count()}));
+ const save=async template=>{await api('/api/kit/save',{event:EVENT,format:kind.value,city:city.value,items,template,discount:parseInt(discount.value)||0});await estimate();status.textContent=template?'Сохранено. Новые съёмки этого формата начнутся с такого списка.':'Сохранено'};
+ draw();sum();
+ const texts=el('div'),docs=el('div');docs.id='docs';
+ view.append(list,total,field('Скидка ренталов на технику, %',discount),field('Валюта для цен, которые вводите вы',money),add,button('Сохранить',()=>save(false),'primary'),button('Сохранить и как шаблон',()=>save(true)),
+  el('h1','Документы для команды'),el('p','Каждому только его часть. Цены видит только продюсер.','muted'),button('Показать документы',async()=>{if(dirty)await save(false);const r=await api('/api/kit/documents',{event:EVENT});cards(document.querySelector('#docs'),r.documents)}),docs,
+  el('h1','Сообщения партнёрам'),el('p','Скопируйте и отправьте сами. Бот никому не пишет.','muted'),button('Показать тексты',async()=>{if(dirty)await save(false);await messages(document.querySelector('#texts'))}),texts);
+ texts.id='texts';
+}
+async function messages(box){
+ cards(box,(await api('/api/kit/messages',{event:EVENT})).messages);
+}
+function cards(box,list){
+ box.replaceChildren();for(const m of list){
+  const c=el('article',null,'event');c.append(el('div',m.name,'name'),el('div',[m.kind,m.contact].filter(Boolean).join(' · '),'muted'));
+  if(m.missing?.length)c.append(el('div','Не заполнено: '+m.missing.join(', '),'warn'));
+  c.append(el('pre',m.text),button('Скопировать',async()=>{await navigator.clipboard.writeText(m.text);status.textContent='Скопировано'}));box.append(c);
+ }
+}
+async function partners(edit){
+ const d=await api('/api/kit/partners',{});view.replaceChildren(el('h1','Ренталы и партнёры'));
+ if(!d.partners.length)view.append(el('p','Добавьте ренталы, студии и операторов по городам. Для каждой съёмки сайт подготовит им текст.'));
+ let city='';for(const p of d.partners){
+  if(p.city!==city){city=p.city;view.append(el('h2',city))}
+  const c=el('article',null,'event');c.append(el('div',p.name,'name'),el('div',[d.kinds[p.kind],p.contact].filter(Boolean).join(' · '),'muted'));
+  if(p.note)c.append(el('div',p.note));c.append(el('div',p.mine?(p.shared?'Видит вся команда':'Вижу только я'):'Общий контакт','muted'));
+  if(p.mine)c.append(button('Изменить',()=>form(p,d)));view.append(c);
+ }
+ const holder=el('div');holder.id='form';view.append(button('+ Добавить партнёра',()=>form({},d),'primary'),holder);
+ function form(p,d){
+  const v={name:el('input'),kind:select(d.kinds,p.kind||'rental'),city:el('input'),contact:el('input'),language:select(d.languages,p.language||'ru'),note:el('textarea'),body:el('textarea')};
+  for(const k of ['name','city','contact','note','body'])v[k].value=p[k]||'';
+  const shared=el('input');shared.type='checkbox';shared.checked=!!p.shared;const share=el('label','','check');share.append(shared,el('span','Показать контакт всей команде'));
+  const f=document.querySelector('#form');f.replaceChildren(el('h2',p.id?'Изменить':'Новый партнёр'),field('Название или имя',v.name),field('Кто это',v.kind),field('Город',v.city),field('Контакт',v.contact),field('Язык сообщений',v.language),field('Заметка',v.note),
+   field('Свой текст, если готовый не подходит. Подставятся {дата} {время} {место} {формат} {список}',v.body),share,
+   button('Сохранить',async()=>{await api('/api/kit/partner/save',{id:p.id,...Object.fromEntries(Object.entries(v).map(([k,n])=>[k,n.value])),shared:shared.checked});await partners();status.textContent='Сохранено'},'primary'));
+  if(p.id){let sure=false;f.append(button('Удалить',async()=>{if(!sure){sure=true;status.textContent='Нажмите «Удалить» ещё раз, чтобы удалить партнёра';return}await api('/api/kit/partner/remove',{id:p.id});await partners();status.textContent='Удалено'}))}
+  f.scrollIntoView({behavior:'smooth'});v.name.focus();
+ }
+}
+const fail=e=>{status.textContent=e.message};
+(EVENT?estimate():partners()).catch(fail);
+</script>
+</body>
+</html>

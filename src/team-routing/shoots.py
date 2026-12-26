@@ -9,11 +9,11 @@ Who sees what:
 Telegram notices go through shoot_notice (an outbox); see shoot_delivery.py."""
 import json, os, re, shutil
 from pathlib import Path
-import core, documents, projects
+import config, core, documents, projects
 
 URL_RE = re.compile(r'^https?://[^\s<>"\']{3,480}$')
 MEDIA_RE = re.compile(r'^/shoot-media/[A-Za-z0-9._-]{1,120}$')
-MEDIA = (Path(os.environ['RENN_DATA_DIR']) if os.environ.get('RENN_DATA_DIR') else core.ROOT / 'data') / 'shoot-media'
+MEDIA = config.data_dir() / 'shoot-media'
 IMAGE_EXT = ('.jpg', '.jpeg', '.png', '.webp')
 FIT = ('hi', 'mid', 'lo')
 LOC_STATUS = ('sel', 'cand', 'rej')

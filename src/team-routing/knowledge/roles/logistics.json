@@ -1,0 +1,97 @@
+{
+ "id": "logistics",
+ "name": "Логист, начальник транспорта",
+ "short": "Логист",
+ "legacy": "driver",
+ "department": "transport",
+ "from_scale": "large",
+ "who_else": "admin",
+ "words": [
+  "логист",
+  "начальник колонны",
+  "транспортный координатор",
+  "transport coordinator",
+  "transport captain",
+  "logistics"
+ ],
+ "does": "Собирает машины, маршрут людей и техники",
+ "decides": [
+  "какие машины и в каком порядке едут"
+ ],
+ "questions": [
+  {
+   "id": "logistics.1",
+   "stage": "prep",
+   "text": "Сколько мест и какой вес у рентала и реквизита?",
+   "fills": [
+    "gear_volume"
+   ],
+   "needs": [
+    "gear_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "logistics.2",
+   "stage": "prep",
+   "text": "Какие машины нужны и сколько водителей?",
+   "fills": [
+    "vehicles"
+   ],
+   "needs": [
+    "gear_volume",
+    "crew_count"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "logistics.3",
+   "stage": "prep",
+   "text": "Есть разрешение на стоянку колонны?",
+   "fills": [
+    "parking"
+   ],
+   "needs": [
+    "address"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "logistics.4",
+   "stage": "confirm",
+   "text": "К какому часу машина должна стоять на разгрузке?",
+   "fills": [
+    "personal_call"
+   ],
+   "needs": [
+    "call_time"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Машины",
+  "водители",
+  "топливо",
+  "стоянка",
+  "переработка водителей"
+ ],
+ "makes": [
+  "gear_transport"
+ ],
+ "gets": [
+  "gear_transport",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Технику посчитали по названиям, а не по кофрам, и она не влезла",
+   "basis": "inference"
+  },
+  {
+   "text": "Водителю не заложили отдых между сменами",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

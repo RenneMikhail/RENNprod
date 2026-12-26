@@ -1,0 +1,331 @@
+{
+ "id": "music_video",
+ "name": "Музыкальный клип",
+ "legacy": "",
+ "crew": {
+  "min": 5,
+  "typical": 20,
+  "max": 50,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 10,
+  "typical": 20,
+  "high": 40,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Звук уже готов, зато картинка должна совпасть с ним. Артист, менеджер и лейбл утверждают вместе.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Бриф от артиста или лейбла",
+   "joins": [
+    "client",
+    "manager",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "бюджет и настроение"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "director"
+     ],
+     "what": "песня и бриф"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Бюджет не назвали",
+     "basis": "wrapbook_mv"
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "name": "Тритмент",
+   "joins": [
+    "director"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "письменное согласие на тритмент"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "client"
+     ],
+     "what": "тритмент на 1–3 страницы"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Согласие только на словах",
+     "basis": "wrapbook_mv"
+    },
+    {
+     "text": "Идея требует массовки и разрешений, а денег нет",
+     "basis": "wrapbook_mv"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Смета",
+   "joins": [
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "смета"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "смета по разделам"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "prep",
+   "name": "Подготовка",
+   "joins": [
+    "dop",
+    "art",
+    "stylist",
+    "makeup",
+    "choreographer",
+    "casting",
+    "location",
+    "ad1",
+    "gaffer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "раскадровка и образы"
+    },
+    {
+     "who": "producer",
+     "what": "меньше переездов"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "choreographer",
+     "to": [
+      "director"
+     ],
+     "what": "запись репетиции"
+    },
+    {
+     "from": "stylist",
+     "to": [
+      "director"
+     ],
+     "what": "образы"
+    },
+    {
+     "from": "ad1",
+     "to": [
+      "producer"
+     ],
+     "what": "КПП"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Артист не репетировал, движения губ не совпадают",
+     "basis": "wrapbook_mv"
+    },
+    {
+     "text": "Нет разрешения на место",
+     "basis": "ent171_mv"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка под фонограмму",
+   "joins": [
+    "camera",
+    "lighting",
+    "ac1",
+    "dit",
+    "sound",
+    "props",
+    "admin",
+    "bts"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "дубль"
+    },
+    {
+     "who": "client",
+     "what": "образ артиста"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "sound",
+     "to": [
+      "camera"
+     ],
+     "what": "воспроизведение и тайм-код трека"
+    },
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "материал"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Мало планов",
+     "basis": "ent171_mv"
+    },
+    {
+     "text": "Нет запаса времени: заложите лишний час",
+     "basis": "wrapbook_mv"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж от исполнения",
+   "joins": [
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "своя версия"
+    },
+    {
+     "who": "client",
+     "what": "одна сводка правок"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "версии"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Режут только в бит, не слыша строения песни",
+     "basis": "wrapbook_mv"
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "name": "Цвет, чистка, графика",
+   "joins": [
+    "colorist",
+    "cg",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "цвет"
+    },
+    {
+     "who": "client",
+     "what": "финал"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "colorist",
+      "cg"
+     ],
+     "what": "закрытый монтаж"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Титры с ошибками в именах",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Премьера и короткие версии",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "дата премьеры"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "горизонтальная и вертикальные версии"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Вертикальные версии не заложены в съёмку",
+     "basis": "ent171_mv"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Доли сметы: группа 30–40%, техника 20–25%, место 10–15%, художники 10–15%, пост 15–20%, запас около 10%",
+   "basis": "ent171_mv"
+  },
+  {
+   "text": "Пост занимает 2–4 недели",
+   "basis": "ent171_mv"
+  },
+  {
+   "text": "Звук площадки нужен только для совмещения, фонограмма главная",
+   "basis": "inference"
+  },
+  {
+   "text": "Титры проверяют все участники: на этом этапе полезна отдельная тема в группе",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "wrapbook_mv",
+  "ent171_mv"
+ ]
+}

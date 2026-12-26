@@ -5,7 +5,7 @@ Contacts and request ids are shown only to the owner and to managers holding con
 import os, re, json, time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
-import core, documents
+import config, core, documents
 
 DEFAULT_TIME = '10:00'
 DEFAULT_ZONE = 'Europe/Moscow'
@@ -14,7 +14,7 @@ CLOSED_STATUSES = ('cancelled', 'closed', 'done', 'completed')
 REPEAT_WINDOW_DAYS = 60
 
 def zone_name():
-    name = os.environ.get('RENN_REMINDER_TZ', DEFAULT_ZONE)
+    name = config.get('RENN_REMINDER_TZ', DEFAULT_ZONE)
     try: ZoneInfo(name)
     except Exception: return DEFAULT_ZONE
     return name

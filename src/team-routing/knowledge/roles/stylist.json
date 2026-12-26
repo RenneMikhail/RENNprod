@@ -1,0 +1,80 @@
+{
+ "id": "stylist",
+ "name": "Стилист",
+ "short": "Стилист",
+ "legacy": "costume",
+ "department": "style",
+ "from_scale": "medium",
+ "who_else": "director",
+ "words": [
+  "стилист",
+  "стайлист",
+  "stylist",
+  "wardrobe stylist",
+  "fashion stylist"
+ ],
+ "does": "Подбирает образы",
+ "decides": [
+  "образы после согласия режиссёра"
+ ],
+ "questions": [
+  {
+   "id": "stylist.1",
+   "stage": "prep",
+   "text": "Сколько образов и на кого? Какие размеры?",
+   "fills": [
+    "looks"
+   ],
+   "needs": [
+    "cast_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "stylist.2",
+   "stage": "prep",
+   "text": "Какой фон и свет? Что из одежды с ними спорит?",
+   "fills": [
+    "looks"
+   ],
+   "needs": [
+    "location",
+    "sets"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "stylist.3",
+   "stage": "confirm",
+   "text": "Сколько времени на переодевание между образами?",
+   "fills": [
+    "makeup_minutes"
+   ],
+   "needs": [
+    "looks"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Стилист",
+  "аренда одежды",
+  "химчистка",
+  "возврат"
+ ],
+ "makes": [],
+ "gets": [
+  "schedule_doc",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Площадка готова под один образ, а героя собрали в другом",
+   "basis": "petapixel"
+  }
+ ],
+ "sources": [
+  "petapixel",
+  "vc_reklama"
+ ]
+}

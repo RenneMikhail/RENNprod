@@ -1,0 +1,78 @@
+{
+ "id": "colorist",
+ "name": "Колорист",
+ "short": "Колорист",
+ "legacy": "editor",
+ "department": "post",
+ "from_scale": "medium",
+ "who_else": "editor",
+ "words": [
+  "колорист",
+  "цветокор",
+  "цветокорректор",
+  "colorist",
+  "colourist",
+  "grader"
+ ],
+ "does": "Сводит цвет камер и создаёт настроение",
+ "decides": [
+  "цвет после согласия оператора и режиссёра"
+ ],
+ "questions": [
+  {
+   "id": "colorist.1",
+   "stage": "edit",
+   "text": "В каком цветовом пространстве снято и есть ли LUT?",
+   "fills": [
+    "codec"
+   ],
+   "needs": [
+    "codec"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "colorist.2",
+   "stage": "edit",
+   "text": "Есть кадр-пример цвета?",
+   "fills": [
+    "references"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "colorist.3",
+   "stage": "approve",
+   "text": "Для каких экранов сдаём: SDR или HDR?",
+   "fills": [
+    "export_spec"
+   ],
+   "needs": [
+    "platforms"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Цвет",
+  "студия"
+ ],
+ "makes": [],
+ "gets": [
+  "edit_brief"
+ ],
+ "mistakes": [
+  {
+   "text": "Масштаб и эффекты из монтажа не перенеслись в цвет",
+   "basis": "frameio_prep"
+  },
+  {
+   "text": "Нет контрольного файла с тайм-кодом",
+   "basis": "frameio_prep"
+  }
+ ],
+ "sources": [
+  "frameio_prep"
+ ]
+}

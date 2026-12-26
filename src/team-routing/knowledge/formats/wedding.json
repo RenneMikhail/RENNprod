@@ -1,0 +1,268 @@
+{
+ "id": "wedding",
+ "name": "Свадьба",
+ "legacy": "",
+ "crew": {
+  "min": 1,
+  "typical": 2,
+  "max": 5,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 8,
+  "typical": 15,
+  "high": 30,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Заказчик эмоционален, дубля нет, а результат ждут неделями. Спасают анкета, договор и звук.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Запрос и договор",
+   "joins": [
+    "client",
+    "manager"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "пакет, стиль, предоплата"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "manager",
+     "to": [
+      "client"
+     ],
+     "what": "договор и примеры полных фильмов"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Отвечают медленно и расплывчато",
+     "basis": "filmlifestyle"
+    },
+    {
+     "text": "В договоре нет исходников, музыки и срока",
+     "basis": "theknot"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Анкета и план дня",
+   "joins": [
+    "camera",
+    "event"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "главные люди и моменты"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "camera"
+     ],
+     "what": "анкета: семья, речи, сюрпризы"
+    },
+    {
+     "from": "event",
+     "to": [
+      "camera"
+     ],
+     "what": "план дня"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Список из тридцати «обязательных» кадров",
+     "basis": "candid"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Неделя до",
+   "joins": [
+    "sound"
+   ],
+   "decisions": [
+    {
+     "who": "manager",
+     "what": "время, места, контакты"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "manager",
+     "to": [
+      "client"
+     ],
+     "what": "сводка дня"
+    },
+    {
+     "from": "camera",
+     "to": [
+      "event"
+     ],
+     "what": "где можно стоять"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Место смотрели в другое время дня",
+     "basis": "candid"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "fpv"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "что ловим"
+    },
+    {
+     "who": "event",
+     "what": "сдвиг программы"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "sound",
+     "to": [
+      "camera"
+     ],
+     "what": "петличка на клятвы, сигнал от диджея на речи"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Встроенный микрофон на клятвах",
+     "basis": "candid"
+    },
+    {
+     "text": "Одна карта",
+     "basis": "candid"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Копии до отъезда",
+   "joins": [
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "карты не чистим до двух копий"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "материал по частям дня"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Уехали с единственной копией",
+     "basis": "filmlifestyle"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж",
+   "joins": [
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "одна общая сводка правок"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "короткий фильм, потом полный"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Правок без конца",
+     "basis": "filmlifestyle"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Сдача и отзыв",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "можно ли публиковать"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "manager",
+     "to": [
+      "client"
+     ],
+     "what": "файлы и инструкция"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Срок сдачи уплыл",
+     "basis": "filmlifestyle"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Приоритетных кадров 10–15, остальное как получится",
+   "basis": "candid"
+  },
+  {
+   "text": "Обычный срок сдачи 6–12 недель, записать в договор",
+   "basis": "candid"
+  },
+  {
+   "text": "В договоре: часы, доплата за лишний час, исходники, музыка, перенос, еда для группы",
+   "basis": "theknot"
+  },
+  {
+   "text": "Список кадров получить за две недели",
+   "basis": "candid"
+  }
+ ],
+ "sources": [
+  "filmlifestyle",
+  "theknot",
+  "candid"
+ ]
+}

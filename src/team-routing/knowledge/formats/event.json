@@ -1,0 +1,243 @@
+{
+ "id": "event",
+ "name": "Мероприятие",
+ "legacy": "event",
+ "crew": {
+  "min": 1,
+  "typical": 4,
+  "max": 15,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 5,
+  "typical": 15,
+  "high": 30,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Съёмочная группа гость на чужом празднике: программа и звук принадлежат организатору.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Что получить в итоге",
+   "joins": [
+    "client",
+    "event",
+    "manager"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "список роликов, формат и срок письменно"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "manager"
+     ],
+     "what": "программа и контакты"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Состав не записан",
+     "basis": "sb_event"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Осмотр и поминутный план",
+   "joins": [
+    "camera",
+    "sound"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "точки"
+    },
+    {
+     "who": "sound",
+     "what": "сигнал с пульта"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "event",
+     "to": [
+      "camera"
+     ],
+     "what": "поминутный план и список важных людей"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Площадку не посмотрели",
+     "basis": "sb_event"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Комплект и контакты",
+   "joins": [
+    "manager"
+   ],
+   "decisions": [
+    {
+     "who": "manager",
+     "what": "кто главный в день события"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "manager",
+     "to": [
+      "camera"
+     ],
+     "what": "два списка кадров: обязательные и желательные"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Забыли запасные карты и питание",
+     "basis": "sb_event"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "host"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "что важнее, если план сдвинулся"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "event",
+     "to": [
+      "camera"
+     ],
+     "what": "изменения программы сразу"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Идут по списку, когда программа уже другая",
+     "basis": "sb_event"
+    },
+    {
+     "text": "Один источник звука",
+     "basis": "sb_event"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Копии в тот же день",
+   "joins": [
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "manager",
+     "what": "карты можно очистить"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "материал по частям программы"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "edit",
+   "name": "Сначала короткий ролик",
+   "joins": [
+    "editor",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "ролик"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "обзор, потом полные выступления"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Имена и должности в плашках с ошибками",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Сдача",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "принял"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "все форматы"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Недооценили число версий",
+     "basis": "sb_event"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Одна камера стоит на общем плане, вторая ходит",
+   "basis": "sb_event"
+  },
+  {
+   "text": "Подружиться с техником зала: звук и экран у него",
+   "basis": "vm_event"
+  },
+  {
+   "text": "Итоговый ролик занимает 1–3 недели",
+   "basis": "vidpros"
+  }
+ ],
+ "sources": [
+  "sb_event",
+  "vm_event",
+  "vidpros"
+ ]
+}

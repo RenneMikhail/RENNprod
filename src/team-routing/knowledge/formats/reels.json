@@ -1,0 +1,240 @@
+{
+ "id": "reels",
+ "name": "Рилс, шортс, короткие ролики",
+ "legacy": "",
+ "crew": {
+  "min": 1,
+  "typical": 2,
+  "max": 6,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 3,
+  "typical": 8,
+  "high": 20,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Снимают пачками. Один съёмочный день даёт несколько роликов, если крючки и тексты готовы заранее.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Цель пачки",
+   "joins": [
+    "client",
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "темы и призыв"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "publisher"
+     ],
+     "what": "бриф: площадка, зритель, действие"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Одна мастер-версия на все площадки",
+     "basis": "liddell_reels"
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "name": "Крючки и тексты",
+   "joins": [
+    "screenwriter"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "тексты всей пачки сразу"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "client"
+     ],
+     "what": "таблица: крючок, текст, кадры"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Длинные фразы не читаются на телефоне",
+     "basis": "liddell_reels"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "План дня",
+   "joins": [
+    "camera",
+    "stylist"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "порядок по местам и одежде"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "publisher",
+     "to": [
+      "camera"
+     ],
+     "what": "сетка кадра 9:16 с безопасной зоной"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Снимают горизонтально и обрезают потом",
+     "basis": "liddell_reels"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка пачки",
+   "joins": [
+    "host",
+    "makeup"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "дубль"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "editor"
+     ],
+     "what": "файлы по номерам роликов"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Одежду не меняли, и ролики выглядят как один день",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж",
+   "joins": [
+    "editor",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "вся пачка одной сводкой правок"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "ссылки по номерам"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Субтитры закрыты кнопками",
+     "basis": "liddell_reels"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Публикация",
+   "joins": [],
+   "decisions": [
+    {
+     "who": "publisher",
+     "what": "порядок и время"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "чистая версия и версия с текстом"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Водяной знак чужого приложения",
+     "basis": "sme_batch"
+    }
+   ]
+  },
+  {
+   "id": "review",
+   "name": "Итоги",
+   "joins": [],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "что снимаем дальше"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "publisher",
+     "to": [
+      "client"
+     ],
+     "what": "удержание, сохранения"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Поменяли сразу всё и не поняли, что сработало",
+     "basis": "liddell_reels"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "1080×1920, 30 кадров/с, H.264",
+   "basis": "liddell_reels"
+  },
+  {
+   "text": "Важное держать вне верхних 14%, нижних 35% и 6% по бокам",
+   "basis": "liddell_reels"
+  },
+  {
+   "text": "Хранить версию без текста и эффектов",
+   "basis": "sme_batch"
+  },
+  {
+   "text": "Пачка из 5–10 роликов занимает 1–2 недели",
+   "basis": "vidpros"
+  }
+ ],
+ "sources": [
+  "liddell_reels",
+  "sme_batch",
+  "vidpros"
+ ]
+}

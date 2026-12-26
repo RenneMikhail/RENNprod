@@ -1,0 +1,75 @@
+{
+ "id": "script_supervisor",
+ "name": "Скрипт-супервайзер",
+ "short": "Скрипт-супервайзер",
+ "legacy": "",
+ "department": "direction",
+ "from_scale": "medium",
+ "who_else": "ad1",
+ "words": [
+  "скрипт-супервайзер",
+  "скриптсупервайзер",
+  "помощник режиссера",
+  "script supervisor",
+  "continuity",
+  "помреж"
+ ],
+ "does": "Следит за непрерывностью, хронометражем и записывает дубли для монтажа",
+ "decides": [
+  "какие дубли отмечены",
+  "чего не хватает для монтажа"
+ ],
+ "questions": [
+  {
+   "id": "script_supervisor.1",
+   "stage": "prep",
+   "text": "Какой хронометраж у каждой сцены по сценарию?",
+   "fills": [
+    "script_pages",
+    "final_minutes"
+   ],
+   "needs": [
+    "script"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "script_supervisor.2",
+   "stage": "day",
+   "text": "Какие сцены сегодня сняты полностью и чего не хватает?",
+   "fills": [],
+   "needs": [
+    "shot_list"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "script_supervisor.3",
+   "stage": "handover",
+   "text": "Передайте монтажёру отчёт: дубли, отмеченные режиссёром, замечания.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium"
+  }
+ ],
+ "estimate_lines": [
+  "Скрипт-супервайзер"
+ ],
+ "makes": [],
+ "gets": [
+  "schedule_doc"
+ ],
+ "mistakes": [
+  {
+   "text": "Без отчёта монтажёр ищет хороший дубль сам",
+   "basis": "inference"
+  },
+  {
+   "text": "Костюм или реквизит отличается в кадрах одной сцены",
+   "basis": "sb_micro"
+  }
+ ],
+ "sources": [
+  "ss_script"
+ ]
+}

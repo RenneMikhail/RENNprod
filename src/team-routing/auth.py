@@ -1,7 +1,8 @@
 """Local accounts and opaque revocable sessions. Never publish data/."""
 import argparse,contextlib,getpass,hashlib,hmac,json,os,secrets,sqlite3,time,uuid
 from pathlib import Path
-DB=Path(os.environ['RENN_DATA_DIR'])/'auth.sqlite' if os.environ.get('RENN_DATA_DIR') else Path(__file__).parent/'data'/'auth.sqlite'
+import config
+DB=config.data_dir()/'auth.sqlite'
 BASE={'owner':{'*'},'manager':{'dashboard:read','employees:read','employees:update','tasks:read'},'employee':{'self:read','self:update','offers:respond','availability:self'}}
 DELEGATE={'employees:approve','employees:add','tasks:approve','finances:read','contacts:read'}
 @contextlib.contextmanager
@@ -110,6 +111,10 @@ def create_invite(actor,role,permissions=(),path=None):
   _migrate(c)
   c.execute('INSERT INTO invite VALUES(?,?,?,?,?,0)',(_invite_digest(code),role,json.dumps(sorted(set(permissions))),actor['id'],expires))
  return {'code':code,'role':role,'expires_at':expires}
+def invite_role(code,path=None):
+ with connect(path) as c:
+  _migrate(c);row=c.execute('SELECT role FROM invite WHERE digest=? AND used=0 AND expires>?',(_invite_digest(code),time.time())).fetchone()
+ return row['role'] if row else None
 def consume_invite(code,telegram_id,username_hint='',specialist_id=None,path=None):
  """Creates the account for a valid invite. Returns login and a temporary password (shown once, must be changed)."""
  if not isinstance(code,str) or not 20<=len(code)<=80 or isinstance(telegram_id,bool) or not isinstance(telegram_id,int) or telegram_id<=0:raise ValueError('Invalid invite')

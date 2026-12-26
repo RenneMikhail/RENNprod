@@ -1,0 +1,294 @@
+{
+ "id": "podcast",
+ "name": "Видеоподкаст",
+ "legacy": "podcast",
+ "crew": {
+  "min": 1,
+  "typical": 4,
+  "max": 10,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 1.1,
+  "typical": 1.3,
+  "high": 2,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Серийный продукт: один раз настроили свет и звук, дальше повторяем. Главное: звук, синхронизация и нарезки.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Тема и гость",
+   "joins": [
+    "producer",
+    "host",
+    "screenwriter"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "гость и тема"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "host"
+     ],
+     "what": "вопросы"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Гость не знает темы и формата",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Студия и схема",
+   "joins": [
+    "dop",
+    "sound",
+    "location"
+   ],
+   "decisions": [
+    {
+     "who": "dop",
+     "what": "сколько камер и где"
+    },
+    {
+     "who": "sound",
+     "what": "микрофон на каждого"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "dop",
+      "sound"
+     ],
+     "what": "сколько людей за столом"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Камеры по разные стороны от линии взгляда",
+     "basis": "obsbot_pod"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Проверка",
+   "joins": [
+    "talent",
+    "makeup"
+   ],
+   "decisions": [
+    {
+     "who": "dop",
+     "what": "одинаковые настройки камер"
+    },
+    {
+     "who": "sound",
+     "what": "уровни"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dop",
+     "to": [
+      "camera"
+     ],
+     "what": "частота кадров, баланс, экспозиция"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не проверили место на картах и питание",
+     "basis": "obsbot_pod"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Запись",
+   "joins": [
+    "camera"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "ход разговора"
+    },
+    {
+     "who": "producer",
+     "what": "повтор фразы"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "editor"
+     ],
+     "what": "метки: ошибки и яркие места"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Надеялись на запись с пульта, а отдельные камеры не писали",
+     "basis": "obsbot_pod"
+    },
+    {
+     "text": "Нет хлопка для синхронизации",
+     "basis": "obsbot_pod"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Копии",
+   "joins": [
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "карты можно очистить"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "камеры, звук по дорожкам, метки"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Карты стёрли до проверки",
+     "basis": "obsbot_pod"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж",
+   "joins": [
+    "editor",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "версия"
+    },
+    {
+     "who": "producer",
+     "what": "нарезки"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "producer"
+     ],
+     "what": "полный выпуск и список нарезок"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Режут до синхронизации",
+     "basis": "obsbot_pod"
+    },
+    {
+     "text": "Слишком частая смена планов",
+     "basis": "podvideos"
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "name": "Просмотр гостем и заказчиком",
+   "joins": [
+    "client"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "можно публиковать"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "talent"
+     ],
+     "what": "версия на согласование"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Гость просит убрать кусок после публикации",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Выпуск",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "publisher",
+     "what": "заголовок и время"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "видео, звук отдельно, вертикальные нарезки"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Обложку сделали в последний час",
+     "basis": "ytzolo"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Каждый микрофон на своей дорожке, 48 кГц",
+   "basis": "obsbot_pod"
+  },
+  {
+   "text": "Синхронность проверять в начале, середине и конце",
+   "basis": "obsbot_pod"
+  },
+  {
+   "text": "Нарезки помечать ещё на записи и в монтаже",
+   "basis": "podvideos"
+  }
+ ],
+ "sources": [
+  "obsbot_pod",
+  "podvideos"
+ ]
+}

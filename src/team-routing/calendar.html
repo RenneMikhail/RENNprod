@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RENN Prod · Календарь</title>
+<style>
+:root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;--wait:#f2c14e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{color:var(--accent)}
+header a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+header a[aria-current]{border-color:var(--accent)}
+main{padding:14px 16px 80px;max-width:720px;margin:auto}
+h1{font-size:22px;margin:8px 0}
+h2{font-size:15px;margin:22px 0 6px;color:var(--muted);font-weight:600}
+.event{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+.event.wait{border-color:var(--wait)}
+.row{display:flex;gap:12px;align-items:baseline}
+.time{flex:0 0 52px;font-variant-numeric:tabular-nums;font-weight:700}
+.name{flex:1;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.state{font-size:14px;color:var(--ok)}
+.wait .state{color:var(--wait)}
+.body{margin-left:64px}
+.ask{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+button,.button{font:inherit;cursor:pointer;min-height:44px;padding:8px 14px;margin:8px 8px 0 0;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px}
+button.primary{background:var(--accent);color:#17170f;font-weight:700}
+button:disabled{opacity:.5}
+a{color:var(--accent)}
+#status{min-height:24px;color:var(--accent)}
+.msg{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg b{font-size:14px}
+@media(max-width:420px){.body{margin-left:0}}
+/* Same look as the public site: monospace, eye mark, soft cards. */
+body{background:radial-gradient(ellipse at 95% 0,#342b1d,transparent 50%) no-repeat 0 0/100% 700px,#101214;font:15px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{padding:12px 16px;gap:4px 18px}
+header b{display:flex;align-items:center;gap:9px;flex:1 0 100%;min-height:44px;color:var(--text);font:800 22px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace}
+header i{font-style:normal;font-weight:500;color:var(--accent)}
+.eye{display:inline-flex;width:42px;color:var(--accent)}.eye svg{width:100%;height:28px}
+header a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;border:0;color:var(--muted)}
+header a[aria-current]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.15;letter-spacing:-1px;margin:14px 0}
+.event{border-radius:12px;background:linear-gradient(140deg,#25292c,#181b1d);padding:16px}
+button,.button{border-radius:8px}
+input,select,textarea{border-radius:8px;font-size:16px}
+#status{background:transparent}#status:not(:empty){background:#101214}
+</style>
+</head>
+<body>
+<header><b><span class="eye"><svg viewBox="0 0 100 60" aria-hidden="true" focusable="false"><path d="M4 30Q50 -16 96 30Q50 76 4 30Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="30" r="13" fill="currentColor"/></svg></span><span>RENN <i>Prod</i></span></b><a href="/edits">Монтаж</a><a href="/clients">Клиенты</a><a href="/calendar" aria-current="page">Календарь</a><a href="/kit">Партнёры</a><a href="/projects">Проекты</a><a href="/shoots">Съёмки</a><a href="/account">Аккаунт</a></header>
+<main>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="view"></div>
+</main>
+<script>
+const SESSION='__SESSION__',view=document.querySelector('#view'),status=document.querySelector('#status');
+async function api(path,body){
+ const r=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':SESSION},body:JSON.stringify(body)});
+ const j=await r.json();if(r.status===401)location.assign('/login');if(!r.ok)throw Error(j.error||'Не получилось');return j;
+}
+// Everything from the chats is put in as text, never as HTML.
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+const ASK={create:['Подтвердить','Убрать'],update:['Изменить','Оставить как было'],cancel:['Отменить событие','Оставить']};
+function eventCard(e){
+ const w=e.waiting,box=el('article',null,'event'+(w||e.status==='tentative'?' wait':'')),row=el('div',null,'row');
+ row.append(el('span',e.start||'—','time'),el('span',e.title,'name'));box.append(row);
+ const body=el('div',null,'body');box.append(body);
+ body.append(el('div',[e.end?'до '+e.end:'',e.place,e.project].filter(Boolean).join(' · '),'muted'));
+ body.append(el('div',e.status==='confirmed'?'Подтверждено':'Предварительно','state'));
+ if(w){
+  const ask=el('div',null,'ask');
+  if(w.intent==='update')ask.append(el('div','Просят изменить: '+[w.after.when,w.after.place].filter(Boolean).join(', ')));
+  if(w.intent==='cancel')ask.append(el('div','Просят отменить'));
+  if(w.quote)ask.append(el('div','«'+w.quote+'»','muted'));
+  ASK[w.intent].forEach((label,i)=>{const b=el('button',label,i?'':'primary');b.type='button';b.onclick=()=>decide(w.id,!i,ask);ask.append(b)});
+  body.append(ask);
+ }else{const a=el('a','В мой Google Календарь');a.href=e.google;a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
+ if(e.kit){const k=el('a','Техника, смета, тексты');k.href='/kit?event='+encodeURIComponent(e.id);k.style.cssText='display:block;margin-top:8px';body.append(k)}
+ return box;
+}
+async function decide(id,yes,box){
+ box.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{const r=await api('/api/calendar/decide',{id,yes});await list();status.textContent=r.message}
+ catch(e){await list().catch(()=>{});status.textContent=e.message}
+}
+async function list(){
+ const d=await api('/api/calendar/list',{});status.textContent='';view.replaceChildren(el('h1','Календарь'));
+ if(!d.events.length)view.append(el('p',d.chats.length?'Ближайших событий нет. Они появятся здесь, когда в группе о чём-то договорятся.':'Добавьте бота в группу проекта и отправьте там /bind. Договорённости из переписки появятся здесь.'));
+ let day='';for(const e of d.events){if(e.day!==day){day=e.day;view.append(el('h2',e.when.split(',').slice(0,2).join(',')))}view.append(eventCard(e))}
+ if(d.chats.length){view.append(el('h2','Переписка групп'));for(const c of d.chats){const b=el('button',c.title||c.project);b.type='button';b.onclick=()=>open(c.chat_id).catch(fail);view.append(b)}}
+}
+const VOICE={queued:'Голосовое, расшифровывается',failed:'Голосовое, расшифровать не удалось',toobig:'Голосовое больше 20 МБ, бот не может его скачать'};
+const KIND={photo:'Фото',video:'Видео',document:'Файл',location:'Точка на карте'};
+async function open(chat,before,holder){
+ const d=await api('/api/calendar/transcript',{chat,before});
+ if(!holder){
+  const back=el('button','← Календарь');back.type='button';back.onclick=()=>list().catch(fail);
+  holder=el('div');view.replaceChildren(back,el('h1',d.title),holder);
+  if(!d.messages.length)holder.append(el('p','Сообщений пока нет.'));
+ }
+ const rows=d.messages.map(m=>{const n=el('div',null,'msg');n.append(el('b',m.author),el('span','  '+m.at+(m.kind==='voice'&&m.text?' · голосовое':'')+(m.edited?' · изменено':''),'muted'),el('div',VOICE[m.stt]&&!m.text?VOICE[m.stt]:[KIND[m.kind],m.text].filter(Boolean).join(': ')));return n});
+ if(d.messages.length===100){const more=el('button','Раньше');more.type='button';more.onclick=()=>{more.remove();open(chat,d.messages[0].id,holder).catch(fail)};rows.unshift(more)}
+ holder.prepend(...rows);if(!before)scrollTo(0,document.body.scrollHeight);
+}
+const fail=e=>{status.textContent=e.message};
+list().catch(fail);
+</script>
+</body>
+</html>

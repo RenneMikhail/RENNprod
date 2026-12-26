@@ -1,0 +1,517 @@
+{
+ "version": 1,
+ "rule": "Поле из when_changed изменилось и все needs известны: пересчитать makes и сказать только tell. confirm: один человек, который подтверждает. calc: имя функции в calc.py. makes: поля и документы.",
+ "links": [
+  {
+   "id": "footage",
+   "when_changed": [
+    "codec",
+    "resolution",
+    "fps",
+    "bitrate_mbps",
+    "camera_count",
+    "record_minutes",
+    "schedule",
+    "camera_model"
+   ],
+   "needs": [
+    "codec",
+    "resolution",
+    "fps",
+    "camera_count",
+    "record_minutes"
+   ],
+   "makes": [
+    "footage_gb",
+    "footage_plan"
+   ],
+   "calc": "footage_gb",
+   "tell": [
+    "dit",
+    "editor",
+    "post_producer"
+   ],
+   "confirm": "dit",
+   "text": "Режим записи, камеры и минуты по КПП дают объём исходников. Монтажёр заранее освобождает место.",
+   "basis": "inference"
+  },
+  {
+   "id": "drives",
+   "when_changed": [
+    "footage_gb"
+   ],
+   "needs": [
+    "footage_gb"
+   ],
+   "makes": [
+    "backup_drives",
+    "card_count"
+   ],
+   "calc": "drives",
+   "tell": [
+    "dit",
+    "producer"
+   ],
+   "confirm": "producer",
+   "text": "Объём дня даёт число дисков на три копии и число карт.",
+   "basis": "netflix_3copies"
+  },
+  {
+   "id": "record_time",
+   "when_changed": [
+    "final_minutes",
+    "shooting_ratio",
+    "camera_count"
+   ],
+   "needs": [
+    "final_minutes"
+   ],
+   "makes": [
+    "record_minutes"
+   ],
+   "calc": "record_minutes",
+   "tell": [
+    "dop",
+    "dit"
+   ],
+   "confirm": "director",
+   "text": "Нет КПП: минуты записи прикидываем от длины ролика и вида съёмки.",
+   "basis": "inference"
+  },
+  {
+   "id": "gear_split",
+   "when_changed": [
+    "gear_list"
+   ],
+   "needs": [
+    "gear_list"
+   ],
+   "makes": [
+    "gear_full",
+    "gear_light",
+    "gear_transport",
+    "gear_camera",
+    "gear_sound"
+   ],
+   "calc": "",
+   "tell": [
+    "producer",
+    "gaffer",
+    "logistics",
+    "ac1"
+   ],
+   "confirm": "dop",
+   "text": "Один список от оператора превращается в документы: продюсеру всё, гаферу свет, логисту груз и адрес.",
+   "basis": "inference"
+  },
+  {
+   "id": "gear_cost",
+   "when_changed": [
+    "gear_list",
+    "shoot_days"
+   ],
+   "needs": [
+    "gear_list"
+   ],
+   "makes": [
+    "gear_cost"
+   ],
+   "calc": "",
+   "tell": [
+    "producer"
+   ],
+   "confirm": "producer",
+   "text": "Список и число дней дают предварительную цену рентала. Цены видит только тот, кто ведёт смету.",
+   "basis": "inference"
+  },
+  {
+   "id": "gaffer_adds",
+   "when_changed": [
+    "light_list"
+   ],
+   "needs": [
+    "gear_list",
+    "light_list"
+   ],
+   "makes": [
+    "gear_full",
+    "gear_transport",
+    "light_power_w"
+   ],
+   "calc": "power",
+   "tell": [
+    "dop",
+    "producer",
+    "logistics"
+   ],
+   "confirm": "dop",
+   "text": "Гафер дополнил свет: пересчитать мощность, цену и машину.",
+   "basis": "inference"
+  },
+  {
+   "id": "power",
+   "when_changed": [
+    "light_power_w",
+    "power_available_w"
+   ],
+   "needs": [
+    "light_power_w",
+    "power_available_w"
+   ],
+   "makes": [
+    "gear_light"
+   ],
+   "calc": "power",
+   "tell": [
+    "gaffer",
+    "location"
+   ],
+   "confirm": "gaffer",
+   "text": "Приборам нужно больше, чем даёт площадка: ставим вопрос о генераторе до съёмки.",
+   "basis": "inference"
+  },
+  {
+   "id": "vehicle",
+   "when_changed": [
+    "gear_list",
+    "crew_count",
+    "address"
+   ],
+   "needs": [
+    "gear_list",
+    "address"
+   ],
+   "makes": [
+    "gear_transport",
+    "vehicles"
+   ],
+   "calc": "",
+   "tell": [
+    "logistics"
+   ],
+   "confirm": "logistics",
+   "text": "Техника, люди и адрес определяют машины. Размер машины выбирает логист.",
+   "basis": "inference"
+  },
+  {
+   "id": "art",
+   "when_changed": [
+    "script",
+    "storyboard",
+    "location"
+   ],
+   "needs": [
+    "script",
+    "location"
+   ],
+   "makes": [
+    "art_first"
+   ],
+   "calc": "",
+   "tell": [
+    "art",
+    "producer"
+   ],
+   "confirm": "producer",
+   "text": "Сценарий, раскадровка и фото места дают художнику список объектов и заготовку сметы.",
+   "basis": "pd_budget"
+  },
+  {
+   "id": "vfx",
+   "when_changed": [
+    "storyboard",
+    "script"
+   ],
+   "needs": [
+    "storyboard"
+   ],
+   "makes": [
+    "vfx_first"
+   ],
+   "calc": "",
+   "tell": [
+    "vfx_supervisor",
+    "cg",
+    "producer"
+   ],
+   "confirm": "producer",
+   "text": "Раскадровка даёт список кадров с графикой. Цену ставит графика: бот даёт только список и вопросы.",
+   "basis": "vfx_bid"
+  },
+  {
+   "id": "schedule",
+   "when_changed": [
+    "shot_list",
+    "minutes_per_setup",
+    "makeup_minutes",
+    "location_window"
+   ],
+   "needs": [
+    "shot_list",
+    "minutes_per_setup",
+    "shoot_date"
+   ],
+   "makes": [
+    "schedule",
+    "schedule_doc"
+   ],
+   "calc": "day_minutes",
+   "tell": [
+    "ad1",
+    "producer",
+    "director"
+   ],
+   "confirm": "ad1",
+   "text": "Кадры, минуты на расстановку, грим и часы доступа показывают, влезает ли день.",
+   "basis": "inference"
+  },
+  {
+   "id": "date_moved",
+   "when_changed": [
+    "shoot_date"
+   ],
+   "needs": [
+    "shoot_date"
+   ],
+   "makes": [
+    "call_sheet",
+    "location_request",
+    "gear_transport"
+   ],
+   "calc": "",
+   "tell": [
+    "dop",
+    "gaffer",
+    "sound",
+    "location",
+    "logistics",
+    "casting",
+    "makeup"
+   ],
+   "confirm": "manager",
+   "text": "Дата сменилась: свободу заново подтверждают люди, площадка, рентал и герои. Старые «да» больше не считаются.",
+   "basis": "inference"
+  },
+  {
+   "id": "place_changed",
+   "when_changed": [
+    "location",
+    "address",
+    "geo_point"
+   ],
+   "needs": [
+    "location"
+   ],
+   "makes": [
+    "call_sheet",
+    "gear_transport",
+    "gear_light",
+    "art_first",
+    "location_request"
+   ],
+   "calc": "",
+   "tell": [
+    "dop",
+    "gaffer",
+    "sound",
+    "logistics",
+    "art"
+   ],
+   "confirm": "manager",
+   "text": "Место сменилось: заново смотрим свет, розетки, шум, парковку и декорации.",
+   "basis": "inference"
+  },
+  {
+   "id": "time_changed",
+   "when_changed": [
+    "call_time",
+    "start_time",
+    "location_window"
+   ],
+   "needs": [
+    "shoot_date",
+    "call_time"
+   ],
+   "makes": [
+    "call_sheet"
+   ],
+   "calc": "",
+   "tell": [
+    "makeup",
+    "logistics",
+    "admin",
+    "talent"
+   ],
+   "confirm": "ad1",
+   "text": "Время сдвинулось: каждому своё личное время, а не весь КПП.",
+   "basis": "inference"
+  },
+  {
+   "id": "crew_count",
+   "when_changed": [
+    "crew_list"
+   ],
+   "needs": [
+    "crew_list"
+   ],
+   "makes": [
+    "crew_count",
+    "call_sheet"
+   ],
+   "calc": "",
+   "tell": [
+    "admin",
+    "logistics"
+   ],
+   "confirm": "manager",
+   "text": "Состав даёт число обедов, мест в машинах и пропусков.",
+   "basis": "inference"
+  },
+  {
+   "id": "sound",
+   "when_changed": [
+    "sound_people",
+    "fps"
+   ],
+   "needs": [
+    "sound_people"
+   ],
+   "makes": [
+    "gear_sound"
+   ],
+   "calc": "",
+   "tell": [
+    "sound"
+   ],
+   "confirm": "sound",
+   "text": "Сколько людей говорит, столько микрофонов и дорожек. Частоту кадров звук знает заранее.",
+   "basis": "obsbot_pod"
+  },
+  {
+   "id": "risks",
+   "when_changed": [
+    "risks",
+    "script"
+   ],
+   "needs": [
+    "risks"
+   ],
+   "makes": [
+    "insurance",
+    "release_pack"
+   ],
+   "calc": "",
+   "tell": [
+    "safety",
+    "producer"
+   ],
+   "confirm": "producer",
+   "text": "Высота, вода, огонь, дети, животные, дрон: отдельное разрешение, страховка и человек, который отвечает.",
+   "basis": "inference"
+  },
+  {
+   "id": "goods",
+   "when_changed": [
+    "cast_list"
+   ],
+   "needs": [
+    "cast_list"
+   ],
+   "makes": [
+    "release_pack"
+   ],
+   "calc": "",
+   "tell": [
+    "casting",
+    "admin"
+   ],
+   "confirm": "producer",
+   "text": "Каждый человек в кадре подписывает согласие до съёмки.",
+   "basis": "inference"
+  },
+  {
+   "id": "handover",
+   "when_changed": [
+    "footage_status"
+   ],
+   "needs": [
+    "footage_status",
+    "footage_gb"
+   ],
+   "makes": [
+    "edit_brief"
+   ],
+   "calc": "copy_hours",
+   "tell": [
+    "editor",
+    "post_producer"
+   ],
+   "confirm": "dit",
+   "text": "Копии проверены: монтажёр получает задание и ссылку. До этого карту не чистить.",
+   "basis": "unify_dit"
+  },
+  {
+   "id": "deliverables",
+   "when_changed": [
+    "deliverables",
+    "platforms"
+   ],
+   "needs": [
+    "deliverables"
+   ],
+   "makes": [
+    "edit_brief",
+    "delivery"
+   ],
+   "calc": "",
+   "tell": [
+    "dop",
+    "editor",
+    "publisher"
+   ],
+   "confirm": "client",
+   "text": "Добавили вертикальную версию: это меняет кадр у оператора, а не только работу монтажёра.",
+   "basis": "liddell_reels"
+  },
+  {
+   "id": "rounds",
+   "when_changed": [
+    "review_rounds",
+    "deadline"
+   ],
+   "needs": [
+    "deadline"
+   ],
+   "makes": [
+    "edit_brief"
+   ],
+   "calc": "",
+   "tell": [
+    "editor"
+   ],
+   "confirm": "client",
+   "text": "Правки сверх договорённых меняют срок и цену: нужно согласие до работы.",
+   "basis": "aicp"
+  },
+  {
+   "id": "stream_net",
+   "when_changed": [
+    "internet_mbps"
+   ],
+   "needs": [
+    "internet_mbps"
+   ],
+   "makes": [
+    "gear_full"
+   ],
+   "calc": "upload",
+   "tell": [
+    "stream_tech",
+    "producer"
+   ],
+   "confirm": "stream_tech",
+   "text": "Канал меньше, чем поток с запасом: резервный интернет или другая площадка.",
+   "basis": "uscreen"
+  }
+ ]
+}

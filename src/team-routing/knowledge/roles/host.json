@@ -1,0 +1,79 @@
+{
+ "id": "host",
+ "name": "Ведущий, автор в кадре",
+ "short": "Ведущий",
+ "legacy": "",
+ "department": "direction",
+ "from_scale": "small",
+ "who_else": "director",
+ "words": [
+  "ведущий",
+  "ведущая",
+  "блогер",
+  "автор канала",
+  "интервьюер",
+  "=host",
+  "presenter",
+  "interviewer"
+ ],
+ "does": "Ведёт разговор или рассказ в кадре",
+ "decides": [
+  "подача и вопросы в рамках сценария"
+ ],
+ "questions": [
+  {
+   "id": "host.1",
+   "stage": "script",
+   "text": "Проверили вопросы и подводки? Что меняем?",
+   "fills": [
+    "script"
+   ],
+   "needs": [
+    "script"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "host.2",
+   "stage": "confirm",
+   "text": "Будете на площадке или по видеосвязи?",
+   "fills": [
+    "personal_call"
+   ],
+   "needs": [
+    "shoot_date"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "host.3",
+   "stage": "prep",
+   "text": "В чём будете? Пришлите фото одежды.",
+   "fills": [
+    "looks"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Ведущий",
+  "грим",
+  "дорога"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Ведущий читает с листа и теряет контакт с гостем",
+   "basis": "inference"
+  },
+  {
+   "text": "Видеосвязь не проверили заранее",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

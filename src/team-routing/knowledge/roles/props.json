@@ -1,0 +1,63 @@
+{
+ "id": "props",
+ "name": "Реквизитор",
+ "short": "Реквизитор",
+ "legacy": "designer",
+ "department": "art",
+ "from_scale": "medium",
+ "who_else": "art",
+ "words": [
+  "реквизитор",
+  "бутафор",
+  "props",
+  "prop master"
+ ],
+ "does": "Находит, подписывает и выдаёт реквизит",
+ "decides": [
+  "чем заменить предмет"
+ ],
+ "questions": [
+  {
+   "id": "props.1",
+   "stage": "prep",
+   "text": "Что из реквизита нужно в двух экземплярах?",
+   "fills": [
+    "props"
+   ],
+   "needs": [
+    "props"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "props.2",
+   "stage": "handover",
+   "text": "Что возвращаем в аренду и к какому часу?",
+   "fills": [],
+   "needs": [
+    "props"
+   ],
+   "from_scale": "medium"
+  }
+ ],
+ "estimate_lines": [
+  "Реквизитор",
+  "аренда",
+  "покупка",
+  "ремонт"
+ ],
+ "makes": [],
+ "gets": [
+  "art_first",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Повторяющийся предмет не отследили между сценами",
+   "basis": "sb_micro"
+  }
+ ],
+ "sources": [
+  "sb_micro"
+ ]
+}

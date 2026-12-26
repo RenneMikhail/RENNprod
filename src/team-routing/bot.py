@@ -1,4 +1,4 @@
-"""Outbound polling only; only responds to inbound private user messages. Token never logged."""
+"""Outbound polling only. Private messages: questionnaire, offers, shoots. Project groups: see chats.py. Token never logged."""
 import math, json, os, sys, time, urllib.request, urllib.error, fcntl, secrets, sqlite3
 import core
 def token():
@@ -14,8 +14,27 @@ def token():
     except OSError:pass
     raise RuntimeError('Telegram credentials unavailable. Set TELEGRAM_BOT_TOKEN or RENN_PROD_ENV_FILE outside the repository; never commit secrets.')
 
-def call(method,payload=None):
-    req=urllib.request.Request('https://api.telegram.org/bot'+token()+'/'+method,data=json.dumps(payload or {}).encode(),headers={'Content-Type':'application/json'})
+def api():
+    """Another address is needed where Telegram is not reachable directly (own Bot API server or a relay)."""
+    import config
+    return config.get('RENN_TELEGRAM_API','https://api.telegram.org').rstrip('/')
+
+def download(file_path,limit):
+    """Bytes of a file named by getFile. The token stays inside this process."""
+    if not file_path or '..' in file_path:raise RuntimeError('Telegram file unavailable')
+    try:
+        with urllib.request.urlopen(api()+'/file/bot'+token()+'/'+file_path,timeout=60) as r:raw=r.read(limit+1)
+    except Exception:raise RuntimeError('Telegram file unavailable') from None
+    if len(raw)>limit:raise RuntimeError('Telegram file too large')
+    return raw
+
+def send_file(chat_id,name,raw,caption):
+    mark=secrets.token_hex(16);part=lambda head,body:f'--{mark}\r\nContent-Disposition: form-data; {head}\r\n\r\n'.encode()+body+b'\r\n'
+    body=part('name="chat_id"',str(chat_id).encode())+part('name="caption"',caption[:1000].encode())+part(f'name="document"; filename="{name}"\r\nContent-Type: application/octet-stream',raw)+f'--{mark}--\r\n'.encode()
+    return call('sendDocument',body,'multipart/form-data; boundary='+mark)
+
+def call(method,payload=None,kind='application/json'):
+    req=urllib.request.Request(api()+'/bot'+token()+'/'+method,data=payload if isinstance(payload,bytes) else json.dumps(payload or {}).encode(),headers={'Content-Type':kind})
     try:
         with urllib.request.urlopen(req,timeout=40) as r:j=json.load(r)
         if not j.get('ok'):raise RuntimeError('Telegram API rejected request')
@@ -63,10 +82,21 @@ def handle(message,connection=None):
     with (core.nullcontext(connection) if connection else core.connect()) as c:
         shoot_reply=shoot_message(message,c)
         if shoot_reply is not None:return shoot_reply
+        import asks,chats,people
+        if raw=='/role':people.start(c,ident);return None
+        busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
+        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw):return None
+        if raw=='/answers':return asks.summary(c,ident)
+        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and asks.typed(c,ident,message):return None
+        if (message.get('reply_to_message') or not busy_form and raw not in BUTTONS) and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and chats.private_message(c,message):return None
         if not text:return 'Отправьте текстовый ответ или нажмите «Анкета».'
         if text in ('Съёмки','/shoots'):return shoot_list(ident,c)
         in_draft=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone() is not None
         if not in_draft or raw=='Отмена':text=BUTTONS.get(raw,raw)  # inside a questionnaire, button labels are answers
+        code=text.partition(' ')[2].strip() if text.split(' ')[0]=='/start' else ''
+        if len(code)>=20:  # t.me/bot?start=CODE: the same button links a cabinet or accepts an invitation
+            import telegram_link
+            text=('/link ' if telegram_link.known(code,c) else '/invite ')+code
         if text.split(' ')[0]=='/invite':
             import auth,telegram_link
             try:
@@ -74,12 +104,17 @@ def handle(message,connection=None):
                 if c.execute('SELECT 1 FROM telegram_account WHERE telegram_id=?',(ident,)).fetchone():
                     return 'Приглашение не принято: этот Telegram уже привязан к аккаунту.'
                 person=c.execute('SELECT id FROM specialist WHERE telegram_id=?',(ident,)).fetchone()
+                if code and not person and auth.invite_role(code)=='employee':  # the link is enough to start; the questionnaire can wait
+                    who=message['from'];name=' '.join(x for x in (who.get('first_name'),who.get('last_name')) if x)[:120] or 'Специалист'
+                    person={'id':core.uid()}
+                    c.execute('INSERT INTO specialist(id,name,profile,verified,telegram_id,created_at) VALUES(?,?,?,0,?,?)',(person['id'],name,json.dumps({'name':name,'telegram':'@'+who['username'] if who.get('username') else ''},ensure_ascii=False),ident,core.now()))
                 made=auth.consume_invite(text.partition(' ')[2].strip(),ident,(message.get('from',{}).get('username') or ''),specialist_id=person['id'] if person else None)
                 try:
                     c.execute('INSERT INTO telegram_account VALUES(?,?)',(made['id'],ident))
                 except sqlite3.IntegrityError:
                     auth.undo_invite(made['id'],made['digest'])
                     raise
+                people.start(c,ident)
                 # The password is shown once and never cached in the command table.
                 return {'text':'Приглашение принято.\nЛогин: '+made['username']+'\nВременный пароль: '+made['password']+'\nВойдите на сайт и сразу смените пароль. Пароль показан один раз.','_secret':True}
             except (ValueError,sqlite3.IntegrityError) as e:
@@ -91,10 +126,11 @@ def handle(message,connection=None):
             except PermissionError:return 'Напоминания доступны привязанному менеджеру.'
             except ValueError as e:return str(e)
         if text.split(' ')[0]=='/link':
-            import telegram_link
+            import telegram_link,chats
             try:
                 telegram_link.consume(text.partition(' ')[2].strip(),ident,c)
-                return {'text':'Telegram привязан к вашему кабинету. Кнопка «Предложения» покажет отклики.'}
+                chats.after_link(c,ident)
+                return {'text':'Telegram привязан к вашему кабинету. Если я уже в вашей группе, выберите там проект. Кнопка «Предложения» покажет отклики.'}
             except (ValueError, sqlite3.IntegrityError):
                 # Never echo the bearer code or database exception to the chat.
                 return {'text':'Привязка не выполнена. Получите новый код в своём кабинете; проверьте существующую привязку.'}
@@ -330,7 +366,32 @@ def callback(query,c):
         if not action.isdigit() or int(action)>=len(xs):return 'Неизвестный вариант.'
         text=xs[int(action)]
     return handle({'chat':msg['chat'],'from':sender,'text':text},c)
+def group_update(update):
+    """True for anything that happened in a group, including buttons under our cards there."""
+    query=update.get('callback_query')
+    source=(query or {}).get('message') if query else update.get('message') or update.get('edited_message') or update.get('my_chat_member')
+    return ((source or {}).get('chat') or {}).get('type') in ('group','supergroup')
+
+def process_group_update(update):
+    """Stored once per update id. Replies go through the outbox in worker.py; only the button answer returns here."""
+    import chats
+    with core.connect() as c:
+        chats.schema(c)
+        import gear
+        gear.schema(c)
+        c.execute('BEGIN IMMEDIATE');event='tg-update:'+str(update['update_id'])
+        cached=c.execute('SELECT result FROM command WHERE id=?',(event,)).fetchone()
+        if cached:return json.loads(cached[0])
+        reply=chats.handle_update(c,update)
+        c.execute('INSERT INTO command VALUES(?,?)',(event,json.dumps(reply,ensure_ascii=False)));c.commit()
+        return reply
+
 def process_update(update):
+    with core.connect() as c:
+        import chats
+        chats.schema(c)
+    if group_update(update):return process_group_update(update)
+    if not update.get('message') and not update.get('callback_query'):return None  # edits and membership changes in private chats
     with core.connect() as c:
         c.execute('BEGIN IMMEDIATE');event='tg-update:'+str(update['update_id'])
         cached=c.execute('SELECT result FROM command WHERE id=?',(event,)).fetchone()
@@ -341,7 +402,16 @@ def process_update(update):
             return again
         query=update.get('callback_query');msg=update.get('message',{});ident=(query or msg).get('from',{}).get('id')
         before=c.execute('SELECT step FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-        reply=callback(query,c) if query else handle(msg,c)
+        if query and str(query.get('data','')).startswith(('ag:','gl:')):
+            import chats
+            reply={'answer':chats._callback(c,query)}
+        elif query and str(query.get('data','')).startswith('aq:'):
+            import asks
+            reply={'answer':asks.press(c,query)}
+        elif query and str(query.get('data','')).startswith('pr:'):
+            import people
+            reply={'answer':people.press(c,query)}
+        else:reply=callback(query,c) if query else handle(msg,c)
         after=c.execute('SELECT * FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
         if after and (not before or before['step']!=after['step'] or msg.get('text','').split(' ')[0]=='/start'):
             p=json.loads(after['payload'])
@@ -355,24 +425,44 @@ def process_update(update):
             if order:core.route(order[0])
         return reply
 
+def answer_button(query,reply=None):
+    text=(reply or {}).get('answer') if isinstance(reply,dict) else None
+    try:call('answerCallbackQuery',{'callback_query_id':query['id'],**({'text':text[:190],'show_alert':len(text)>40} if text else {})})
+    except RuntimeError:pass  # an old press cannot be answered; it must not stop the queue
+
+def saved_offset(update):
+    offset=update['update_id']+1
+    with core.connect() as c:c.execute("INSERT INTO bot_meta VALUES('offset',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(str(offset),))
+    return offset
+
 def main():
-    core.init();lock=open(core.ROOT/'data'/'bot.lock','w')
+    core.init();core.DB.parent.mkdir(parents=True,exist_ok=True);lock=open(core.DB.parent/'bot.lock','w')
     try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError:print('STOP: another local poller holds lock');return 2
     info=call('getWebhookInfo')
     if info.get('url'):print('STOP: webhook configured; no changes made');return 2
-    me=call('getMe');print('Polling ready for @'+me['username']+'; inbound private registration only',flush=True)
+    me=call('getMe');print('Polling ready for @'+me['username']+'; private chats and project groups',flush=True)
     with core.connect() as c:
+        for key,value in (('username',me['username']),('reads_groups',str(int(bool(me.get('can_read_all_group_messages')))))):
+            c.execute('INSERT INTO bot_meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(key,value))
         r=c.execute("SELECT value FROM bot_meta WHERE key='offset'").fetchone();offset=int(r[0]) if r else 0
     while True:
         try:
-            updates=call('getUpdates',{'offset':offset,'timeout':20,'allowed_updates':['message','callback_query']})
+            updates=call('getUpdates',{'offset':offset,'timeout':20,'allowed_updates':['message','edited_message','callback_query','my_chat_member']})
             for u in updates:
                 # Store update and state atomically. Transport retries may repeat the cached reply, never advance the form twice.
+                if group_update(u):
+                    try:reply=process_update(u)
+                    except sqlite3.OperationalError:raise  # the database is busy: try this update again
+                    except Exception as e:print('Group update skipped: '+type(e).__name__,flush=True);reply=None
+                    if u.get('callback_query'):answer_button(u['callback_query'],reply)
+                    offset=saved_offset(u);continue
                 reply=process_update(u)
                 query=u.get('callback_query');msg=query.get('message',{}) if query else u.get('message',{})
                 ident=(query or u.get('message',{})).get('from',{}).get('id')
-                if query:call('answerCallbackQuery',{'callback_query_id':query['id']})
+                quiet=isinstance(reply,dict) and 'answer' in reply
+                if query:answer_button(query,reply if quiet else None)
+                if quiet:offset=saved_offset(u);continue
                 with core.connect() as c:ui=prompt(ident,c)
                 if reply and msg.get('chat',{}).get('type')=='private' and msg['chat'].get('id')==ident:
                     payload={'chat_id':msg['chat']['id'],**(reply if isinstance(reply,dict) else ui or {'text':reply})}
@@ -381,8 +471,7 @@ def main():
                         payload['message_id']=msg['message_id']
                         call('editMessageText',payload)
                     else:call('sendMessage',payload)
-                offset=u['update_id']+1
-                with core.connect() as c:c.execute("INSERT INTO bot_meta VALUES('offset',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(str(offset),))
+                offset=saved_offset(u)
         except KeyboardInterrupt:break
         except Exception:print('Polling transport failure; retrying without sensitive details',flush=True);time.sleep(5)
 if __name__=='__main__':sys.exit(main())

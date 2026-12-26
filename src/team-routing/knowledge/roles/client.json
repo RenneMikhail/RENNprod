@@ -1,0 +1,136 @@
+{
+ "id": "client",
+ "name": "Заказчик",
+ "short": "Заказчик",
+ "legacy": "",
+ "department": "general",
+ "from_scale": "small",
+ "who_else": "manager",
+ "words": [
+  "заказчик",
+  "клиент",
+  "инвестор",
+  "бренд",
+  "лейбл",
+  "client",
+  "commissioner",
+  "label"
+ ],
+ "does": "Ставит цель, платит, утверждает замысел, смету и готовый ролик",
+ "decides": [
+  "цель и аудитория",
+  "предел бюджета",
+  "тритмент или сценарий",
+  "смета",
+  "финальная версия"
+ ],
+ "questions": [
+  {
+   "id": "client.1",
+   "stage": "brief",
+   "text": "Что человек должен сделать или понять после просмотра?",
+   "fills": [
+    "goal",
+    "audience"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "client.2",
+   "stage": "brief",
+   "text": "Сколько роликов нужно, какой длины и где они выйдут?",
+   "fills": [
+    "deliverables",
+    "platforms"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "client.3",
+   "stage": "brief",
+   "text": "К какому числу нужен готовый ролик?",
+   "fills": [
+    "deadline"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "client.4",
+   "stage": "brief",
+   "text": "В какую сумму нужно уложиться?",
+   "fills": [
+    "budget_limit"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "client.5",
+   "stage": "brief",
+   "text": "Пришлите 2–3 ролика, которые нравятся. Что именно в них?",
+   "fills": [
+    "references"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "client.6",
+   "stage": "estimate",
+   "text": "Смета готова. Утверждаете?",
+   "fills": [
+    "estimate_total",
+    "payment_terms"
+   ],
+   "needs": [
+    "estimate_total"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "client.7",
+   "stage": "estimate",
+   "text": "Сколько кругов правок закладываем?",
+   "fills": [
+    "review_rounds"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "client.8",
+   "stage": "approve",
+   "text": "Версия готова. Принимаете или есть правки?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [],
+ "makes": [],
+ "gets": [
+  "estimate",
+  "delivery"
+ ],
+ "mistakes": [
+  {
+   "text": "Правки присылают несколько человек, и они противоречат друг другу",
+   "basis": "sb_ad"
+  },
+  {
+   "text": "Бюджет скрывают, и команда предлагает невыполнимое",
+   "basis": "sb_ad"
+  },
+  {
+   "text": "Главный руководитель впервые видит ролик, когда монтаж уже закрыт",
+   "basis": "vidpros"
+  }
+ ],
+ "sources": [
+  "sb_ad",
+  "vidpros"
+ ]
+}

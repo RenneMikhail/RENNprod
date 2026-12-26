@@ -1,0 +1,58 @@
+{
+ "id": "bts",
+ "name": "Фотограф и видеограф бэкстейджа",
+ "short": "Фотограф и видеограф бэкстейджа",
+ "legacy": "camera",
+ "department": "backstage",
+ "from_scale": "medium",
+ "who_else": "camera",
+ "words": [
+  "бэкстейдж",
+  "бекстейдж",
+  "=бэк",
+  "фотограф",
+  "backstage",
+  "=bts",
+  "behind the scenes",
+  "stills photographer"
+ ],
+ "does": "Снимает процесс и кадры для рекламы",
+ "decides": [],
+ "questions": [
+  {
+   "id": "bts.1",
+   "stage": "prep",
+   "text": "Сколько фото и роликов о съёмке нужно и когда?",
+   "fills": [
+    "deliverables"
+   ],
+   "needs": [],
+   "from_scale": "medium"
+  },
+  {
+   "id": "bts.2",
+   "stage": "confirm",
+   "text": "Кого и что снимать нельзя?",
+   "fills": [
+    "releases"
+   ],
+   "needs": [],
+   "from_scale": "medium"
+  }
+ ],
+ "estimate_lines": [
+  "Фотограф",
+  "обработка"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Спойлеры выложили до премьеры",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

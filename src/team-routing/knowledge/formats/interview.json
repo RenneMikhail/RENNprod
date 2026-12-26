@@ -1,0 +1,264 @@
+{
+ "id": "interview",
+ "name": "Интервью",
+ "legacy": "interview",
+ "crew": {
+  "min": 1,
+  "typical": 4,
+  "max": 10,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 2,
+  "typical": 4,
+  "high": 8,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Всё ради одного человека и его времени. Кадр ставят до его приезда.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Кто и зачем",
+   "joins": [
+    "client",
+    "producer",
+    "screenwriter"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "герой"
+    },
+    {
+     "who": "client",
+     "what": "тема"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "director"
+     ],
+     "what": "вопросы"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Герой не знает формата: живая встреча или созвон",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Место и кадр",
+   "joins": [
+    "dop",
+    "sound",
+    "location"
+   ],
+   "decisions": [
+    {
+     "who": "dop",
+     "what": "фон, свет, одна или две камеры"
+    },
+    {
+     "who": "producer",
+     "what": "время героя"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "location",
+     "to": [
+      "dop"
+     ],
+     "what": "фото и окна"
+    },
+    {
+     "from": "producer",
+     "to": [
+      "talent"
+     ],
+     "what": "одежда, адрес, время"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Окно меняет свет посреди разговора",
+     "basis": "vimeo_interview"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Сбор",
+   "joins": [
+    "makeup",
+    "talent"
+   ],
+   "decisions": [
+    {
+     "who": "manager",
+     "what": "дата, адрес, время каждого"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "manager",
+     "to": [
+      "talent"
+     ],
+     "what": "карточка с адресом и контактом"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Адрес и вход уточняют в день съёмки",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "camera",
+    "gaffer",
+    "host"
+   ],
+   "decisions": [
+    {
+     "who": "dop",
+     "what": "кадр утверждён до записи"
+    },
+    {
+     "who": "director",
+     "what": "разговор закончен"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "director"
+     ],
+     "what": "фото с монитора"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не сделали пробную запись",
+     "basis": "vimeo_interview"
+    },
+    {
+     "text": "Один микрофон без запаса",
+     "basis": "vimeo_interview"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Копии",
+   "joins": [
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "manager",
+     "what": "карты можно очистить"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "материал и тишина комнаты"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Копию отложили на потом",
+     "basis": "vimeo_interview"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж",
+   "joins": [
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "смысл не искажён"
+    },
+    {
+     "who": "client",
+     "what": "версия"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "editor"
+     ],
+     "what": "метки и структура"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Нет перебивок, чтобы закрыть склейки",
+     "basis": "vimeo_course"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Выпуск",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "выпуск"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "ролик и нарезки"
+    }
+   ],
+   "mistakes": []
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Пробная запись 10–15 секунд с прослушиванием в наушниках",
+   "basis": "vimeo_interview"
+  },
+  {
+   "text": "Записать тишину комнаты в той же расстановке",
+   "basis": "vimeo_interview"
+  },
+  {
+   "text": "Время установки света и кадра закладывать до приезда героя",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "vimeo_interview",
+  "diy_interview"
+ ]
+}

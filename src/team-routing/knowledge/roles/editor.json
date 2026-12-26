@@ -1,0 +1,115 @@
+{
+ "id": "editor",
+ "name": "Монтажёр",
+ "short": "Монтажёр",
+ "legacy": "editor",
+ "department": "post",
+ "from_scale": "small",
+ "who_else": "post_producer",
+ "words": [
+  "монтажер",
+  "режиссер монтажа",
+  "эдитор",
+  "video editor",
+  "editor",
+  "film editor",
+  "монтаж"
+ ],
+ "does": "Собирает историю из материала",
+ "decides": [
+  "порядок и ритм в черновой сборке",
+  "чего не хватает"
+ ],
+ "questions": [
+  {
+   "id": "editor.1",
+   "stage": "prep",
+   "text": "Ваш компьютер потянет этот режим или нужны прокси?",
+   "fills": [
+    "codec",
+    "resolution"
+   ],
+   "needs": [
+    "codec"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "editor.2",
+   "stage": "estimate",
+   "text": "Сколько дней нужно на сборку и правки?",
+   "fills": [
+    "edit_days"
+   ],
+   "needs": [
+    "footage_gb",
+    "final_minutes"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "editor.3",
+   "stage": "edit",
+   "text": "Есть пример ритма и стиля?",
+   "fills": [
+    "references"
+   ],
+   "needs": [
+    "goal"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "editor.4",
+   "stage": "edit",
+   "text": "В каких форматах сдаём?",
+   "fills": [
+    "export_spec"
+   ],
+   "needs": [
+    "platforms"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "editor.5",
+   "stage": "edit",
+   "text": "Чего не хватает из материалов: звук, графика, музыка?",
+   "fills": [],
+   "needs": [
+    "footage_status"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Монтаж",
+  "прокси",
+  "доп. версии",
+  "лишние круги правок"
+ ],
+ "makes": [],
+ "gets": [
+  "footage_plan",
+  "edit_brief"
+ ],
+ "mistakes": [
+  {
+   "text": "Файлы без подписей: время уходит на поиск",
+   "basis": "vidpros"
+  },
+  {
+   "text": "Цвет и звук начали до закрытия монтажа",
+   "basis": "vidpros"
+  },
+  {
+   "text": "Не посмотрели ролик на телефоне",
+   "basis": "liddell_reels"
+  }
+ ],
+ "sources": [
+  "vidpros",
+  "frameio_prep",
+  "liddell_reels"
+ ]
+}

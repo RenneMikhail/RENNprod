@@ -1,0 +1,238 @@
+{
+ "id": "youtube",
+ "name": "Ролик для YouTube",
+ "legacy": "",
+ "crew": {
+  "min": 1,
+  "typical": 3,
+  "max": 10,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 2,
+  "typical": 5,
+  "high": 15,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Тема, заголовок и обложка решают больше, чем камера, поэтому их придумывают до съёмки.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Тема, заголовок, обложка",
+   "joins": [
+    "host",
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "тема"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "publisher",
+     "to": [
+      "host"
+     ],
+     "what": "идеи и цифры прошлых роликов"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Обложка в последнюю очередь",
+     "basis": "ytzolo"
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "name": "План или сценарий",
+   "joins": [
+    "screenwriter"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "сценарий"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "host"
+     ],
+     "what": "план"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Говорят без структуры",
+     "basis": "playstack"
+    },
+    {
+     "text": "Сценарий переписан так, что его нельзя произнести",
+     "basis": "playstack"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Подготовка",
+   "joins": [
+    "camera"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "место, свет, звук"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "host",
+     "to": [
+      "camera"
+     ],
+     "what": "список кадров и предметов"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "sound"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "дубль"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "editor"
+     ],
+     "what": "материал и записи"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Обложку не сняли отдельно",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж",
+   "joins": [
+    "editor",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "первая сборка"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "host"
+     ],
+     "what": "версия"
+    },
+    {
+     "from": "designer",
+     "to": [
+      "publisher"
+     ],
+     "what": "обложка"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Автор утверждает каждую мелочь",
+     "basis": "ytzolo"
+    },
+    {
+     "text": "Монтаж начали до готового сценария",
+     "basis": "ytzolo"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Публикация",
+   "joins": [],
+   "decisions": [
+    {
+     "who": "publisher",
+     "what": "время выхода"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "файл, субтитры"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "review",
+   "name": "Итоги",
+   "joins": [],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "что повторяем"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "publisher",
+     "to": [
+      "host"
+     ],
+     "what": "удержание и клики"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Смотрят только на просмотры",
+     "basis": "ytzolo"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Автор утверждает в четырёх точках: тема, сценарий, первая сборка, упаковка",
+   "basis": "ytzolo"
+  },
+  {
+   "text": "На каждом этапе один ответственный, один срок, одно место для файла",
+   "basis": "ytzolo"
+  },
+  {
+   "text": "Первым обычно нанимают монтажёра",
+   "basis": "playstack"
+  }
+ ],
+ "sources": [
+  "ytzolo",
+  "playstack"
+ ]
+}

@@ -1,0 +1,402 @@
+{
+ "version": 1,
+ "checked": "2026-12-26",
+ "how": "Страницы прочитаны через автоматический пересказ, не вручную от начала до конца. Для важного решения откройте ссылку. Страницы самого Netflix не открылись: правила копий взяты у тех, кто их цитирует. Подпись inference у факта значит: вывод автора базы, источника нет.",
+ "sources": [
+  {
+   "id": "netflix_3copies",
+   "title": "tapeandmedia.com",
+   "url": "https://tapeandmedia.com/blog/lto-netflix-data-management"
+  },
+  {
+   "id": "post_super_dit",
+   "title": "post-super.com",
+   "url": "https://post-super.com/blog/managing-on-set-digital-imaging-and-data-key-roles-and-responsibilities"
+  },
+  {
+   "id": "frameio_dit",
+   "title": "blog.frame.io",
+   "url": "https://blog.frame.io/2021/03/04/meet-the-dit/"
+  },
+  {
+   "id": "unify_dit",
+   "title": "unifydrive.com",
+   "url": "https://unifydrive.com/blogs/features/on-set-data-management-for-small-crews-a-checksum-verified-dit-backup-workflow"
+  },
+  {
+   "id": "ss_ad1",
+   "title": "screenskills.com",
+   "url": "https://www.screenskills.com/media/7604/final-first-assistant-director-040423.pdf"
+  },
+  {
+   "id": "ss_gaffer",
+   "title": "screenskills.com",
+   "url": "https://screenskills.com/skills-checklists/scripted-film-and-tv/lighting/gaffer-skills"
+  },
+  {
+   "id": "ss_location",
+   "title": "screenskills.com",
+   "url": "https://www.screenskills.com/media/7597/final-jd-location-manager-030523.pdf"
+  },
+  {
+   "id": "ss_script",
+   "title": "screenskills.com",
+   "url": "https://www.screenskills.com/media/7610/final-jd-script-supervisor-110523.pdf"
+  },
+  {
+   "id": "slm",
+   "title": "theknowledgeonline.com",
+   "url": "https://theknowledgeonline.com/wp-content/uploads/2025/03/SLM-responsibilities-from-Jonah-Coombes-and-Jane-Soans-2.pdf"
+  },
+  {
+   "id": "sb_stages",
+   "title": "studiobinder.com",
+   "url": "https://studiobinder.com/blog/stages-of-film-production"
+  },
+  {
+   "id": "sb_prepro",
+   "title": "studiobinder.com",
+   "url": "https://studiobinder.com/blog/the-complete-pre-production-process"
+  },
+  {
+   "id": "sb_gaffer",
+   "title": "studiobinder.com",
+   "url": "https://www.studiobinder.com/blog/what-is-a-gaffer/"
+  },
+  {
+   "id": "unisender",
+   "title": "unisender.com",
+   "url": "https://www.unisender.com/ru/blog/chto-vhodit-v-prodakshen-video/"
+  },
+  {
+   "id": "workspace",
+   "title": "workspace.ru",
+   "url": "https://workspace.ru/blog/kto-za-chto-otvechaet-na-semkah-reklamnogo-rolika-razbiraemsya-v-rolyah-videoprodakshena/"
+  },
+  {
+   "id": "sostav",
+   "title": "sostav.ru",
+   "url": "https://www.sostav.ru/publication/kto-za-chto-otvechaet-na-semkakh-reklamnogo-rolika-79990.html"
+  },
+  {
+   "id": "vc_reklama",
+   "title": "vc.ru",
+   "url": "https://vc.ru/52854-kak-sozdayutsya-reklamnye-roliki-process-sozdaniya"
+  },
+  {
+   "id": "profstd_producer",
+   "title": "consultant.ru",
+   "url": "https://www.consultant.ru/document/cons_doc_LAW_170322/7d82573ac747f83366d26b1e0af1c16ed78d5679/"
+  },
+  {
+   "id": "pd_budget",
+   "title": "production-designer.co.uk",
+   "url": "https://production-designer.co.uk/art-department-budgeting"
+  },
+  {
+   "id": "filmustage_budget",
+   "title": "filmustage.com",
+   "url": "https://filmustage.com/blog/how-to-break-down-a-film-budget-by-department/"
+  },
+  {
+   "id": "vfx_bid",
+   "title": "cartoonbrew.com",
+   "url": "https://cartoonbrew.com/vfx/de-mystifying-vfx-bidding-and-budgeting-an-insiders-view-into-the-process-165946.html"
+  },
+  {
+   "id": "nfs_sound",
+   "title": "nofilmschool.com",
+   "url": "https://nofilmschool.com/10-questions-sound-people-have-set"
+  },
+  {
+   "id": "frameio_prep",
+   "title": "blog.frame.io",
+   "url": "https://blog.frame.io/2017/10/23/7-prep-mistakes-to-avoid/"
+  },
+  {
+   "id": "pixflow",
+   "title": "pixflow.net",
+   "url": "https://pixflow.net/blog/post-production-handover-checklist/"
+  },
+  {
+   "id": "wrapbook_mv",
+   "title": "wrapbook.com",
+   "url": "https://www.wrapbook.com/blog/making-a-music-video"
+  },
+  {
+   "id": "ent171_mv",
+   "title": "171entertainment.com",
+   "url": "https://171entertainment.com/guides/complete-guide-music-video-production/"
+  },
+  {
+   "id": "wrapbook_story",
+   "title": "wrapbook.com",
+   "url": "https://wrapbook.com/blog/what-does-a-story-producer-do-on-reality-tv"
+  },
+  {
+   "id": "staffmeup",
+   "title": "blog.staffmeup.com",
+   "url": "https://blog.staffmeup.com/?p=1107"
+  },
+  {
+   "id": "postmag",
+   "title": "postmagazine.com",
+   "url": "https://www.postmagazine.com/Publications/Post-Magazine/2014/February-1-2014/Posting-Reality-TV-Shows.aspx"
+  },
+  {
+   "id": "ncta",
+   "title": "ncta.com",
+   "url": "https://www.ncta.com/news/a-glimpse-into-how-unscripted-tv-is-made"
+  },
+  {
+   "id": "ibm_stream",
+   "title": "ibm.com",
+   "url": "https://www.ibm.com/support/pages/checklist-essentials-live-streaming-events"
+  },
+  {
+   "id": "sm_nosecond",
+   "title": "streamingmedia.com",
+   "url": "https://www.streamingmedia.com/Articles/Editorial/Featured-Articles/No-Second-Chances-Get-Live-Events-Right-the-First-Time-90545.aspx"
+  },
+  {
+   "id": "uscreen",
+   "title": "uscreen.tv",
+   "url": "https://www.uscreen.tv/blog/how-to-live-stream-event.md"
+  },
+  {
+   "id": "filmlifestyle",
+   "title": "filmlifestyle.com",
+   "url": "https://filmlifestyle.com/ultimate-wedding-videography-workflow/"
+  },
+  {
+   "id": "theknot",
+   "title": "theknot.com",
+   "url": "https://www.theknot.com/content/wedding-videography-contract"
+  },
+  {
+   "id": "candid",
+   "title": "candidstudios.net",
+   "url": "https://www.candidstudios.net/wedding-videography-checklist-essential-steps/"
+  },
+  {
+   "id": "sb_event",
+   "title": "studiobinder.com",
+   "url": "https://www.studiobinder.com/blog/event-videography/"
+  },
+  {
+   "id": "vm_event",
+   "title": "videomaker.com",
+   "url": "https://www.videomaker.com/article/15417-13-keys-to-successful-event-video"
+  },
+  {
+   "id": "obsbot_pod",
+   "title": "obsbot.com",
+   "url": "https://www.obsbot.com/blog/podcast/multi-camera-podcast-production-workflow"
+  },
+  {
+   "id": "podvideos",
+   "title": "podcastvideos.com",
+   "url": "https://www.podcastvideos.com/edit-multi-camera-podcast-footage-2025/"
+  },
+  {
+   "id": "cined_travel",
+   "title": "cined.com",
+   "url": "https://www.cined.com/dos-and-donts-when-preparing-for-a-travel-documentary/"
+  },
+  {
+   "id": "sb_intl",
+   "title": "studiobinder.com",
+   "url": "https://www.studiobinder.com/blog/international-production/"
+  },
+  {
+   "id": "liddell_reels",
+   "title": "studioliddell.com",
+   "url": "https://studioliddell.com/news/reels-in-motion-a-production-guide-for-brands-and-studios"
+  },
+  {
+   "id": "sme_batch",
+   "title": "socialmediaexaminer.com",
+   "url": "https://www.socialmediaexaminer.com/how-to-easily-batch-videos-for-reels-shorts-and-tiktok/"
+  },
+  {
+   "id": "sb_ad",
+   "title": "studiobinder.com",
+   "url": "https://www.studiobinder.com/blog/advertising-video-production/"
+  },
+  {
+   "id": "aicp",
+   "title": "aicp.com",
+   "url": "https://aicp.com/assets/editor/AICP_National_Live_Action_Guidelines_April2020_FINAL.pdf"
+  },
+  {
+   "id": "vidpros",
+   "title": "vidpros.com",
+   "url": "https://vidpros.com/video-production-process/"
+  },
+  {
+   "id": "ent171_doc",
+   "title": "171entertainment.com",
+   "url": "https://171entertainment.com/blog/documentary-production-process/"
+  },
+  {
+   "id": "obp_doc",
+   "title": "books.openbookpublishers.com",
+   "url": "https://books.openbookpublishers.com/10.11647/obp.0255/ch19.xhtml"
+  },
+  {
+   "id": "sb_micro",
+   "title": "studiobinder.com",
+   "url": "https://www.studiobinder.com/blog/how-to-film-short-drama-clips/"
+  },
+  {
+   "id": "thewrap",
+   "title": "thewrap.com",
+   "url": "https://www.thewrap.com/media-platforms/tv/behind-the-scenes-microdrama-set-visit/"
+  },
+  {
+   "id": "editshare_tv",
+   "title": "editshare.com",
+   "url": "https://editshare.com/making-memorable-television-part-3"
+  },
+  {
+   "id": "fd_tv",
+   "title": "finaldraft.com",
+   "url": "https://www.finaldraft.com/blog/how-is-a-tv-show-made"
+  },
+  {
+   "id": "wgae",
+   "title": "wgaeast.org",
+   "url": "https://www.wgaeast.org/wp-content/uploads/sites/4/2023/02/THE-IDIOTS-GUIDE-TO-COVERING-SET.pdf"
+  },
+  {
+   "id": "writtenby",
+   "title": "writtenby.com",
+   "url": "https://writtenby.com/career-craft/articles/2024/on-set-best-practices"
+  },
+  {
+   "id": "midlands",
+   "title": "filmhubmidlands.org",
+   "url": "https://filmhubmidlands.org/make/advice-on-budgeting-a-live-action-short-film/"
+  },
+  {
+   "id": "lwlies",
+   "title": "lwlies.com",
+   "url": "https://lwlies.com/articles/a-guide-to-making-your-first-short-film/"
+  },
+  {
+   "id": "bfi",
+   "title": "bfi.org.uk",
+   "url": "https://www.bfi.org.uk/get-funding-support/bfi-network/bfi-network-resources"
+  },
+  {
+   "id": "obsbot_concert",
+   "title": "obsbot.com",
+   "url": "https://www.obsbot.com/blog/video-production/concert-videography-small-crew"
+  },
+  {
+   "id": "doctube_concert",
+   "title": "documentarytube.com",
+   "url": "https://www.documentarytube.com/blog/how-to-plan-and-shoot-a-multicamera-concert-film-with-synchronized-audio/"
+  },
+  {
+   "id": "bmg_sport",
+   "title": "broadcastmgmt.com",
+   "url": "https://broadcastmgmt.com/live-production/live-sports-streaming-production/"
+  },
+  {
+   "id": "bmg_producer",
+   "title": "broadcastmgmt.com",
+   "url": "https://broadcastmgmt.com/sports-production/sports-producer/"
+  },
+  {
+   "id": "dribbble_product",
+   "title": "dribbble.com",
+   "url": "https://dribbble.com/resources/guides/product-video-production"
+  },
+  {
+   "id": "petapixel",
+   "title": "petapixel.com",
+   "url": "https://petapixel.com/2021/04/27/the-ultimate-guide-to-fashion-shoots-from-idea-to-magazine-submission"
+  },
+  {
+   "id": "vimeo_course",
+   "title": "vimeo.com",
+   "url": "https://vimeo.com/blog/post/designing-recording-instructional-course"
+  },
+  {
+   "id": "boords",
+   "title": "boords.com",
+   "url": "https://boords.com/blog/the-seven-steps-of-animation-production"
+  },
+  {
+   "id": "liddell_anim",
+   "title": "studioliddell.com",
+   "url": "https://studioliddell.com/news/the-animation-production-pipeline-a-complete-guide"
+  },
+  {
+   "id": "sb_corp",
+   "title": "studiobinder.com",
+   "url": "https://www.studiobinder.com/blog/corporate-video-production-process/"
+  },
+  {
+   "id": "venture",
+   "title": "venturevideos.com",
+   "url": "https://www.venturevideos.com/insight/corporate-video-production-process"
+  },
+  {
+   "id": "ytzolo",
+   "title": "ytzolo.com",
+   "url": "https://ytzolo.com/blog/how-to-run-a-youtube-channel-with-a-small-team/"
+  },
+  {
+   "id": "playstack",
+   "title": "playstack.kit.com",
+   "url": "https://playstack.kit.com/posts/the-youtube-team-playbook-scale-and-streamline"
+  },
+  {
+   "id": "sb_estate",
+   "title": "studiobinder.com",
+   "url": "https://www.studiobinder.com/blog/real-estate-video-production/"
+  },
+  {
+   "id": "vidpros_estate",
+   "title": "vidpros.com",
+   "url": "https://vidpros.com/real-estate-video-production/"
+  },
+  {
+   "id": "vimeo_interview",
+   "title": "vimeo.com",
+   "url": "https://vimeo.com/blog/post/how-to-film-an-interview"
+  },
+  {
+   "id": "diy_interview",
+   "title": "diyphotography.net",
+   "url": "https://www.diyphotography.net/interview-workflow-for-small-teams/"
+  },
+  {
+   "id": "sony_fx3",
+   "title": "helpguide.sony.net",
+   "url": "https://helpguide.sony.net/ilc/2035/v1/en/contents/TP1000267898.html"
+  },
+  {
+   "id": "prores",
+   "title": "apple.com",
+   "url": "https://www.apple.com/euro/final-cut-pro/f/generic/docs/Apple_ProRes_White_Paper.pdf"
+  },
+  {
+   "id": "arri35",
+   "title": "shade.inc",
+   "url": "https://shade.inc/storage/arri-alexa-35"
+  },
+  {
+   "id": "ratio",
+   "title": "en.wikipedia.org",
+   "url": "https://en.wikipedia.org/wiki/Shooting_ratio"
+  },
+  {
+   "id": "ratio_vashi",
+   "title": "vashivisuals.com",
+   "url": "https://vashivisuals.com/shooting-ratios-of-feature-films/"
+  }
+ ]
+}

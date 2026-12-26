@@ -1,0 +1,49 @@
+{
+ "id": "driver",
+ "name": "Водитель",
+ "short": "Водитель",
+ "legacy": "driver",
+ "department": "transport",
+ "from_scale": "medium",
+ "who_else": "logistics",
+ "words": [
+  "водитель",
+  "driver"
+ ],
+ "does": "Везёт людей и технику",
+ "decides": [
+  "маршрут"
+ ],
+ "questions": [
+  {
+   "id": "driver.1",
+   "stage": "confirm",
+   "text": "Подтвердите машину, точку подачи и время.",
+   "fills": [
+    "vehicles"
+   ],
+   "needs": [
+    "address",
+    "call_time"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Водитель",
+  "топливо",
+  "стоянка"
+ ],
+ "makes": [],
+ "gets": [
+  "gear_transport",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Адрес без точки на карте и номера въезда",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

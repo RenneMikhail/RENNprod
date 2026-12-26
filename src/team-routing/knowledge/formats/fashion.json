@@ -1,0 +1,237 @@
+{
+ "id": "fashion",
+ "name": "Мода и товар",
+ "legacy": "",
+ "crew": {
+  "min": 3,
+  "typical": 8,
+  "max": 25,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 5,
+  "typical": 15,
+  "high": 40,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Главный герой вещь: её цвет и посадка должны совпасть с настоящими.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Что показываем",
+   "joins": [
+    "client",
+    "manager"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "один вопрос о товаре на ролик"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "director"
+     ],
+     "what": "товары, факты, площадки"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Ролик без одной ясной задачи",
+     "basis": "dribbble_product"
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "name": "Мудборд и список кадров",
+   "joins": [
+    "director",
+    "stylist"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "стиль"
+    },
+    {
+     "who": "director",
+     "what": "кадры"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "stylist",
+      "dop"
+     ],
+     "what": "мудборд"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "prep",
+   "name": "Команда и образы",
+   "joins": [
+    "dop",
+    "makeup",
+    "casting",
+    "location",
+    "art"
+   ],
+   "decisions": [
+    {
+     "who": "stylist",
+     "what": "образы"
+    },
+    {
+     "who": "casting",
+     "what": "модель и права"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "stylist"
+     ],
+     "what": "образцы и размеры"
+    },
+    {
+     "from": "casting",
+     "to": [
+      "client"
+     ],
+     "what": "модель и условия"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Студию взяли впритык: источник советует от 3–4 часов",
+     "basis": "petapixel"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "camera",
+    "gaffer",
+    "costume",
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "вещь показана верно"
+    },
+    {
+     "who": "stylist",
+     "what": "посадка"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "stylist",
+     "to": [
+      "dop"
+     ],
+     "what": "следующий образ готов"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Площадку готовят под один образ, модель под другой",
+     "basis": "petapixel"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Сначала один образец",
+   "joins": [
+    "editor",
+    "colorist"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "образец до всей серии"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "образец"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Утвердили всю серию, не увидев одного ролика",
+     "basis": "dribbble_product"
+    },
+    {
+     "text": "Цвет отличается от товара",
+     "basis": "dribbble_product"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Версии по товарам",
+   "joins": [
+    "publisher",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "принял"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "таблица: товар, версия, площадка"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Старый файл приняли за утверждённый",
+     "basis": "dribbble_product"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Считать отдельно: исходники, мастер-версии и файлы для площадок",
+   "basis": "dribbble_product"
+  },
+  {
+   "text": "Права на модель, музыку и голос отдельной строкой",
+   "basis": "dribbble_product"
+  },
+  {
+   "text": "Проверить ролик в самом магазине",
+   "basis": "dribbble_product"
+  }
+ ],
+ "sources": [
+  "dribbble_product",
+  "petapixel"
+ ]
+}

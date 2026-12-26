@@ -1,0 +1,84 @@
+{
+ "id": "admin",
+ "name": "Администратор площадки",
+ "short": "Администратор площадки",
+ "legacy": "manager",
+ "department": "production",
+ "from_scale": "medium",
+ "who_else": "manager",
+ "words": [
+  "администратор",
+  "помощник администратора",
+  "хелпер",
+  "runner",
+  "production assistant",
+  "=pa",
+  "=админ",
+  "production administrator"
+ ],
+ "does": "Быт на площадке: вода, еда, тепло, туалет, пропуска, встреча людей",
+ "decides": [
+  "меню и быт в пределах сметы"
+ ],
+ "questions": [
+  {
+   "id": "admin.1",
+   "stage": "confirm",
+   "text": "Сколько человек едят и у кого особые требования?",
+   "fills": [
+    "meals"
+   ],
+   "needs": [
+    "crew_count"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "admin.2",
+   "stage": "confirm",
+   "text": "Кто встречает людей и технику и кто выдаёт пропуска?",
+   "fills": [
+    "location_contact"
+   ],
+   "needs": [
+    "address"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "admin.3",
+   "stage": "day",
+   "text": "Рентал приехал? Кто принял технику и подписал список?",
+   "fills": [],
+   "needs": [
+    "rental"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Питание",
+  "вода",
+  "расходники",
+  "мелкий транспорт"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet",
+  "gear_transport"
+ ],
+ "mistakes": [
+  {
+   "text": "Никого нет на площадке, когда привозят технику",
+   "basis": "inference"
+  },
+  {
+   "text": "Обед не заложен в расписание, и смена встаёт",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "sostav",
+  "workspace"
+ ]
+}

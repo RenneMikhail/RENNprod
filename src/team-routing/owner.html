@@ -80,7 +80,7 @@ label{display:block;font-size:13px;color:var(--muted)}
   </form>
   <div id="invite-result" class="card" hidden>
     <h3>Код приглашения (показан один раз)</h3>
-    <p class="muted">Отправьте человеку. Код работает 7 дней и один раз. Человек открывает @RENNPROD_bot и пишет: <b>/invite КОД</b></p>
+    <p class="muted">Отправьте человеку. Код работает 7 дней и один раз. Человек открывает ссылку и нажимает «Начать». Если ссылки нет, он пишет боту: <b>/invite КОД</b></p>
     <p id="invite-code" style="font-size:18px;word-break:break-all"></p>
   </div>
 </section>
@@ -204,7 +204,7 @@ $('#invite-form').addEventListener('submit',e=>{e.preventDefault();guard(async()
   const f=new FormData(e.target);const role=String(f.get('role'));
   const permissions=role==='manager'?['finances:read','contacts:read'].filter(k=>f.get(k)):[];
   const r=await call('/api/owner/invite',{role,permissions});
-  $('#invite-code').textContent=r.code;$('#invite-result').hidden=false;
+  $('#invite-code').textContent=r.url||r.code;$('#invite-result').hidden=false;
   status('Приглашение создано.');e.target.reset();
 });});
 

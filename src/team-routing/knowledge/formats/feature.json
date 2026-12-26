@@ -1,0 +1,453 @@
+{
+ "id": "feature",
+ "name": "Полнометражный фильм",
+ "legacy": "",
+ "crew": {
+  "min": 25,
+  "typical": 60,
+  "max": 150,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 6,
+  "typical": 20,
+  "high": 60,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Длинная цепочка с отдельной группой на каждый цех. Деньги и расписание закрываются до съёмок, потому что каждый лишний день стоит как маленький фильм.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Разработка",
+   "joins": [
+    "producer",
+    "screenwriter",
+    "director"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "берём ли историю в работу"
+    },
+    {
+     "who": "director",
+     "what": "замысел"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "producer",
+      "director"
+     ],
+     "what": "сценарий"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Пишут под бюджет, которого нет",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Финансирование и первая смета",
+   "joins": [
+    "line_producer",
+    "client"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "даём деньги"
+    },
+    {
+     "who": "producer",
+     "what": "предел бюджета"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "line_producer",
+     "to": [
+      "producer"
+     ],
+     "what": "разбор сценария, смета и число дней"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Смету считают по страницам, а не по объектам",
+     "basis": "pd_budget"
+    },
+    {
+     "text": "Нет запаса на непредвиденное",
+     "basis": "midlands"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Подготовка",
+   "joins": [
+    "dop",
+    "art",
+    "casting",
+    "location",
+    "ad1",
+    "costume",
+    "makeup",
+    "sound",
+    "gaffer",
+    "vfx_supervisor",
+    "props",
+    "script_supervisor"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "актёры, объекты, раскадровка"
+    },
+    {
+     "who": "producer",
+     "what": "руководители цехов"
+    },
+    {
+     "who": "dop",
+     "what": "камера и режим записи"
+    },
+    {
+     "who": "art",
+     "what": "строить или искать"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "dop",
+      "art",
+      "ad1"
+     ],
+     "what": "раскадровка и список кадров"
+    },
+    {
+     "from": "location",
+     "to": [
+      "gaffer",
+      "art",
+      "sound"
+     ],
+     "what": "фото, план, мощность, шум"
+    },
+    {
+     "from": "ad1",
+     "to": [
+      "line_producer"
+     ],
+     "what": "КПП"
+    },
+    {
+     "from": "vfx_supervisor",
+     "to": [
+      "producer"
+     ],
+     "what": "список и смета графики"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Разрешения на площадки ждут неделями",
+     "basis": "sb_prepro"
+    },
+    {
+     "text": "Графику оценивают без раскадровки",
+     "basis": "vfx_bid"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Технический осмотр и закрытие плана",
+   "joins": [
+    "grip",
+    "logistics",
+    "dit",
+    "post_producer",
+    "stylist"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "смета и КПП закрыты"
+    },
+    {
+     "who": "gaffer",
+     "what": "питание"
+    },
+    {
+     "who": "post_producer",
+     "what": "кодек и путь материала"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dop",
+     "to": [
+      "gaffer",
+      "ac1"
+     ],
+     "what": "список техники"
+    },
+    {
+     "from": "ad1",
+     "to": [
+      "logistics",
+      "admin"
+     ],
+     "what": "сколько людей и машин"
+    },
+    {
+     "from": "dit",
+     "to": [
+      "producer"
+     ],
+     "what": "диски и карты"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Путь материала не проверили тестом",
+     "basis": "frameio_dit"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмочный период",
+   "joins": [
+    "camera",
+    "ac1",
+    "ac2",
+    "lighting",
+    "admin",
+    "driver",
+    "bts"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "дубль снят"
+    },
+    {
+     "who": "ad1",
+     "what": "порядок и время"
+    },
+    {
+     "who": "producer",
+     "what": "переработка"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "ad1",
+     "to": [
+      "manager"
+     ],
+     "what": "вызывной лист на завтра"
+    },
+    {
+     "from": "script_supervisor",
+     "to": [
+      "editor"
+     ],
+     "what": "отчёт о дублях"
+    },
+    {
+     "from": "sound",
+     "to": [
+      "dit"
+     ],
+     "what": "звук и отчёт"
+    },
+    {
+     "from": "camera",
+     "to": [
+      "dit"
+     ],
+     "what": "карты"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Переработка накапливается, план не пересчитывают",
+     "basis": "filmustage_budget"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Материал в монтаж каждый день",
+   "joins": [
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "post_producer",
+     "what": "материал принят"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor",
+      "post_producer"
+     ],
+     "what": "проверенные копии и список сцен"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Карту отпускают до сверки копий",
+     "basis": "unify_dit"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж до закрытия картинки",
+   "joins": [
+    "cg",
+    "sfx",
+    "composer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "режиссёрская версия"
+    },
+    {
+     "who": "producer",
+     "what": "финальная версия"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "vfx_supervisor",
+      "sound_post",
+      "colorist"
+     ],
+     "what": "закрытый монтаж и списки"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Правки после закрытия монтажа",
+     "basis": "sb_ad"
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "name": "Графика, цвет, звук",
+   "joins": [
+    "colorist",
+    "sound_post"
+   ],
+   "decisions": [
+    {
+     "who": "dop",
+     "what": "цвет"
+    },
+    {
+     "who": "director",
+     "what": "звук и графика"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "colorist",
+     "to": [
+      "post_producer"
+     ],
+     "what": "картинка"
+    },
+    {
+     "from": "sound_post",
+     "to": [
+      "post_producer"
+     ],
+     "what": "сведённый звук"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Масштаб и эффекты не перенеслись в цвет",
+     "basis": "frameio_prep"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Мастер, прокат, архив",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "площадки и фестивали"
+    },
+    {
+     "who": "client",
+     "what": "выпуск"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "post_producer",
+     "to": [
+      "publisher"
+     ],
+     "what": "мастер, субтитры, трейлер, права"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Нет документов на музыку и архив",
+     "basis": "midlands"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Каждый руководитель цеха сам набирает людей и отвечает за их смету",
+   "basis": "sb_stages"
+  },
+  {
+   "text": "Netflix ждёт не меньше трёх копий исходников и звука, на двух видах носителей, одна в другом месте",
+   "basis": "netflix_3copies"
+  },
+  {
+   "text": "Объекты снимают по месту, а не по порядку сценария",
+   "basis": "sb_micro"
+  }
+ ],
+ "sources": [
+  "sb_stages",
+  "sb_prepro",
+  "pd_budget",
+  "midlands",
+  "vfx_bid",
+  "netflix_3copies",
+  "frameio_prep",
+  "profstd_producer"
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "id": "sound_post",
+ "name": "Звукорежиссёр постпродакшна",
+ "short": "Звукорежиссёр постпродакшна",
+ "legacy": "sound",
+ "department": "post",
+ "from_scale": "medium",
+ "who_else": "editor",
+ "words": [
+  "саунд-дизайнер",
+  "звукорежиссер сведения",
+  "sound designer",
+  "re-recording mixer",
+  "mixing engineer",
+  "audio engineer"
+ ],
+ "does": "Чистит речь, добавляет звуки, сводит",
+ "decides": [
+  "баланс речи и музыки"
+ ],
+ "questions": [
+  {
+   "id": "sound_post.1",
+   "stage": "edit",
+   "text": "Музыка утверждена и права есть?",
+   "fills": [
+    "music"
+   ],
+   "needs": [
+    "music"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "sound_post.2",
+   "stage": "edit",
+   "text": "Нужны версии без речи или на другом языке?",
+   "fills": [
+    "languages"
+   ],
+   "needs": [
+    "languages"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "sound_post.3",
+   "stage": "approve",
+   "text": "Какая громкость нужна площадке?",
+   "fills": [
+    "export_spec"
+   ],
+   "needs": [
+    "platforms"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Чистка",
+  "саунд-дизайн",
+  "сведение",
+  "озвучка"
+ ],
+ "makes": [],
+ "gets": [
+  "edit_brief"
+ ],
+ "mistakes": [
+  {
+   "text": "Музыку сменили после сведения",
+   "basis": "inference"
+  },
+  {
+   "text": "Сведение начали до закрытия монтажа",
+   "basis": "vidpros"
+  }
+ ],
+ "sources": [
+  "vidpros"
+ ]
+}

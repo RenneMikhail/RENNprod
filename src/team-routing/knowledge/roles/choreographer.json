@@ -1,0 +1,58 @@
+{
+ "id": "choreographer",
+ "name": "Хореограф, постановщик движения",
+ "short": "Хореограф",
+ "legacy": "",
+ "department": "direction",
+ "from_scale": "medium",
+ "who_else": "director",
+ "words": [
+  "хореограф",
+  "постановщик танца",
+  "choreographer",
+  "movement director"
+ ],
+ "does": "Ставит движение, проводит репетиции",
+ "decides": [
+  "рисунок движения",
+  "сколько нужно репетиций"
+ ],
+ "questions": [
+  {
+   "id": "choreographer.1",
+   "stage": "prep",
+   "text": "Сколько танцоров и сколько репетиций до съёмки?",
+   "fills": [
+    "cast_list"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "choreographer.2",
+   "stage": "prep",
+   "text": "Какая площадь и какой пол нужны для номера?",
+   "fills": [
+    "location"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Хореограф",
+  "танцоры",
+  "репетиционный зал"
+ ],
+ "makes": [],
+ "gets": [
+  "schedule_doc"
+ ],
+ "mistakes": [
+  {
+   "text": "Кадр ставят, не увидев номер на репетиции",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

@@ -1,0 +1,82 @@
+{
+ "id": "generative",
+ "name": "Специалист по нейросетям",
+ "short": "Специалист по нейросетям",
+ "legacy": "generative",
+ "department": "vfx",
+ "from_scale": "small",
+ "who_else": "cg",
+ "words": [
+  "=ai",
+  "нейро",
+  "нейросети",
+  "=ии",
+  "генератив",
+  "ai artist",
+  "ai generalist",
+  "prompt",
+  "нейрохудожник",
+  "промпт"
+ ],
+ "does": "Делает генеративные кадры и превиз",
+ "decides": [
+  "каким инструментом",
+  "годен ли результат"
+ ],
+ "questions": [
+  {
+   "id": "generative.1",
+   "stage": "prep",
+   "text": "Какие кадры генерируем и что должно остаться настоящим?",
+   "fills": [
+    "vfx_shots"
+   ],
+   "needs": [
+    "storyboard"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "generative.2",
+   "stage": "prep",
+   "text": "Есть согласие людей, чьи лица или голос меняем?",
+   "fills": [
+    "releases"
+   ],
+   "needs": [
+    "cast_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "generative.3",
+   "stage": "approve",
+   "text": "Заказчик согласен на нейросетевые кадры?",
+   "fills": [
+    "rights"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Генерация",
+  "вычисления",
+  "доработка"
+ ],
+ "makes": [],
+ "gets": [
+  "vfx_first"
+ ],
+ "mistakes": [
+  {
+   "text": "Герой меняется от кадра к кадру",
+   "basis": "inference"
+  },
+  {
+   "text": "Права и согласия проверили после генерации",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

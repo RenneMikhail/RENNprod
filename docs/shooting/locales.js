@@ -1,6 +1,10 @@
 "use strict";
 window.RP_LOCALES = {
   "ru": {
+    "work_title": "Как это выглядит для вас",
+    "work_note": "Два примера с выдуманными данными.",
+    "work_offer": "Предложение: цена, даты, раскадровка",
+    "work_review": "Правки прямо к видео, на английском",
     "copy0": "RENN Prod — съёмка, Reels, реклама, клипы и художественные проекты. Команда под задачу в России и СНГ.",
     "copy1": "Съёмка — RENN Prod",
     "copy2": "К направлениям",
@@ -226,6 +230,10 @@ window.RP_LOCALES = {
     "ai_item2": "AI-постпродакшн"
   },
   "en": {
+    "work_title": "What you will see",
+    "work_note": "Two examples with invented data.",
+    "work_offer": "Your offer: price, dates, storyboard (in Russian)",
+    "work_review": "Comments right on the video",
     "copy0": "RENN Prod — filming, Reels, ads, music videos and artistic projects. Project-based crews in Russia and the CIS.",
     "copy1": "Filming — RENN Prod",
     "copy2": "Skip to services",

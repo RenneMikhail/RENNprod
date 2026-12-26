@@ -1,0 +1,104 @@
+{
+ "id": "vfx_supervisor",
+ "name": "Супервайзер графики",
+ "short": "Супервайзер графики",
+ "legacy": "cg",
+ "department": "vfx",
+ "from_scale": "medium",
+ "who_else": "cg",
+ "words": [
+  "супервайзер графики",
+  "vfx супервайзер",
+  "cg супервайзер",
+  "vfx supervisor",
+  "cg supervisor",
+  "vfx producer"
+ ],
+ "does": "Разбирает кадры с графикой, считает их и следит за съёмкой для графики",
+ "decides": [
+  "как снять кадр, чтобы графика получилась",
+  "сложность кадра"
+ ],
+ "questions": [
+  {
+   "id": "vfx_supervisor.1",
+   "stage": "prep",
+   "text": "Проверьте список кадров. Где просто, где сложно?",
+   "fills": [
+    "vfx_shots"
+   ],
+   "needs": [
+    "storyboard"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "vfx_supervisor.2",
+   "stage": "estimate",
+   "text": "Поставьте дни и цены по кадрам.",
+   "fills": [
+    "vfx_budget"
+   ],
+   "needs": [
+    "vfx_shots"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "vfx_supervisor.3",
+   "stage": "prep",
+   "text": "Что нужно на площадке: хромакей, метки, шар, чистый план?",
+   "fills": [
+    "gear_list"
+   ],
+   "needs": [
+    "vfx_shots"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "vfx_supervisor.4",
+   "stage": "prep",
+   "text": "Режим записи подходит для хромакея и трекинга?",
+   "fills": [
+    "codec"
+   ],
+   "needs": [
+    "codec",
+    "vfx_shots"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Супервайзер",
+  "кадры по сложности",
+  "хромакей",
+  "данные с площадки"
+ ],
+ "makes": [
+  "vfx_first"
+ ],
+ "gets": [
+  "vfx_first",
+  "footage_plan"
+ ],
+ "mistakes": [
+  {
+   "text": "Оценивают без раскадровки, и цифры расходятся в разы",
+   "basis": "vfx_bid"
+  },
+  {
+   "text": "Не сняли чистый план и не записали объектив",
+   "basis": "pixflow"
+  },
+  {
+   "text": "Берут самого дешёвого исполнителя, который не понял задачу",
+   "basis": "vfx_bid"
+  }
+ ],
+ "sources": [
+  "vfx_bid",
+  "pixflow"
+ ]
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RENN Prod · Клиенты</title>
+<style>
+:root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;--wait:#f2c14e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{color:var(--accent)}
+header a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+header a[aria-current]{border-color:var(--accent)}
+main{padding:14px 16px 80px;max-width:720px;margin:auto}
+h1{font-size:22px;margin:8px 0}
+h2{font-size:15px;margin:22px 0 6px;color:var(--muted);font-weight:600}
+.event{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+.event.wait{border-color:var(--wait)}
+.row{display:flex;gap:12px;align-items:baseline}
+.time{flex:0 0 52px;font-variant-numeric:tabular-nums;font-weight:700}
+.name{flex:1;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.state{font-size:14px;color:var(--ok)}
+.wait .state{color:var(--wait)}
+.body{margin-left:64px}
+.ask{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+button,.button{font:inherit;cursor:pointer;min-height:44px;padding:8px 14px;margin:8px 8px 0 0;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px}
+button.primary{background:var(--accent);color:#17170f;font-weight:700}
+button:disabled{opacity:.5}
+a{color:var(--accent)}
+a.button{display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none}
+#status{min-height:24px;color:var(--accent);position:sticky;top:0;background:var(--bg);z-index:2}
+.msg{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg b{font-size:14px}
+@media(max-width:420px){.body{margin-left:0}}
+label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
+input,select,textarea{font:inherit;box-sizing:border-box;width:100%;min-height:44px;padding:8px;background:#101214;color:var(--text);border:1px solid #6e685a;border-radius:6px}
+textarea{min-height:110px}
+input[type=checkbox]{accent-color:var(--accent);width:24px;min-height:24px;height:24px;flex:none;margin:0}
+.line{display:grid;grid-template-columns:24px 1fr 64px 96px;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.line .muted{grid-column:2/-1}
+.off{opacity:.5}
+.total{font-weight:700;margin:14px 0 0}
+.warn{color:var(--wait)}
+pre{white-space:pre-wrap;font:inherit;margin:8px 0;overflow-wrap:anywhere}
+.check{display:flex;gap:10px;align-items:center}
+.pill{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 8px;margin-right:6px}
+.pill.mine{border-color:var(--accent);color:var(--accent)}
+.pill.late{border-color:var(--danger);color:var(--danger)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.card{display:block;width:100%;text-align:left;color:var(--text);border-color:var(--line);margin:8px 0;padding:12px 14px;background:var(--surface);overflow-wrap:anywhere}
+.card:hover,.card:focus-visible{border-color:var(--accent)}
+.quote{background:var(--surface);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent)}
+video{width:100%;max-height:70vh;background:#000;border-radius:8px}
+.big{font-size:22px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid img{width:100%;border-radius:6px;display:block}
+.tc{min-height:36px;padding:2px 10px;margin:0 8px 0 0;font-variant-numeric:tabular-nums}
+/* Same look as the public site: monospace, eye mark, soft cards. */
+body{background:radial-gradient(ellipse at 95% 0,#342b1d,transparent 50%) no-repeat 0 0/100% 700px,#101214;font:15px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{padding:12px 16px;gap:4px 18px}
+header b{display:flex;align-items:center;gap:9px;flex:1 0 100%;min-height:44px;color:var(--text);font:800 22px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace}
+header i{font-style:normal;font-weight:500;color:var(--accent)}
+.eye{display:inline-flex;width:42px;color:var(--accent)}.eye svg{width:100%;height:28px}
+header a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;border:0;color:var(--muted)}
+header a[aria-current]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.15;letter-spacing:-1px;margin:14px 0}
+.event{border-radius:12px;background:linear-gradient(140deg,#25292c,#181b1d);padding:16px}
+button,.button{border-radius:8px}
+input,select,textarea{border-radius:8px;font-size:16px}
+#status{background:transparent}#status:not(:empty){background:#101214}
+</style>
+</head>
+<body>
+<header><b><span class="eye"><svg viewBox="0 0 100 60" aria-hidden="true" focusable="false"><path d="M4 30Q50 -16 96 30Q50 76 4 30Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="30" r="13" fill="currentColor"/></svg></span><span>RENN <i>Prod</i></span></b><a href="/edits">Монтаж</a><a href="/clients" aria-current="page">Клиенты</a><a href="/calendar">Календарь</a><a href="/kit">Партнёры</a><a href="/projects">Проекты</a><a href="/account">Аккаунт</a></header>
+<main>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="view"></div>
+</main>
+<script>
+const SESSION='__SESSION__',view=document.querySelector('#view'),status=document.querySelector('#status');
+async function api(path,body={}){
+ const r=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':SESSION},body:JSON.stringify(body)});
+ const j=await r.json();if(r.status===401)location.assign('/login');if(!r.ok)throw Error(j.error||'Не получилось');return j;
+}
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function button(text,act,cls){const b=el('button',text,cls);b.type='button';b.onclick=async()=>{b.disabled=true;status.textContent='';try{await act()}catch(e){status.textContent=e.message}finally{b.disabled=false}};return b}
+function link(text,href,cls){const a=el('a',text,cls);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+const tc=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const direct=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
+const SIGN={USD:'$',EUR:'€',RUB:'₽',GBP:'£'},cash=(n,c)=>n==null?'—':n.toLocaleString('ru-RU')+' '+(SIGN[c]||c);
+
+function field(box,name,label,value,opt={}){
+ const l=el('label',label),i=el(opt.area?'textarea':opt.options?'select':'input');
+ if(opt.options)for(const [v,t] of opt.options){const o=el('option',t);o.value=v;i.append(o)}else if(!opt.area)i.type=opt.type||'text';
+ if(opt.type==='number'){i.min=0;i.step=opt.step||1;i.inputMode='decimal'}
+ i.name=name;i.value=value??'';l.append(i);box.append(l);return i;
+}
+const number=v=>v===''?null:Number(v);
+async function copy(text,done){try{await navigator.clipboard.writeText(text);status.textContent=done}catch(e){prompt_(text)}}
+function prompt_(text){const t=el('textarea');t.value=text;t.readOnly=true;status.replaceChildren(el('div','Скопируйте текст:'),t);t.select()}
+const CUR=['USD','EUR','RUB','GBP'].map(x=>[x,x]),LANG=[['en','английский'],['ru','русский'],['es','испанский']];
+
+const LABEL=[['author','Работа этого специалиста'],['renn','Работа RENN Prod'],['reference','Ориентир по уровню, не наша работа']];
+const HELLO={en:u=>`Hi! Your page with the estimate, dates and examples: ${u}`,es:u=>`¡Hola! Su página con el presupuesto, las fechas y los ejemplos: ${u}`,ru:u=>`Здравствуйте! Ваша страница с расчётом, датами и примерами: ${u}`};
+async function list(){
+ history.replaceState(null,'','/clients');const d=await api('/api/clients/list');view.replaceChildren(el('h1','Клиенты'),button('Новое предложение',()=>form({}),'primary'));
+ if(!d.deals.length)view.append(el('p','Заявок пока нет. Они появятся, когда клиент заполнит форму на сайте.'));
+ for(const x of d.deals){const b=button('',()=>open_(x.id),'card');b.append(el('div',x.title+(x.region?', '+x.region:''),'name'));const s=el('div');s.append(el('span',x.status_name,'pill'+(['new','yes'].includes(x.status)?' mine':'')));if(x.waiting)s.append(el('span','Ждёт ответа','pill mine'));if(x.viewed&&x.status==='sent')s.append(el('span','открывал страницу','muted'));b.append(s,el('div',[x.contact,x.manager?'ведёт '+x.manager:'менеджера нет',x.created_at.split('-').reverse().slice(0,2).join('.')].filter(Boolean).join(' · '),'muted'));view.append(b)}
+}
+async function open_(id){
+ const d=await api('/api/clients/get',{id});history.replaceState(null,'','/clients?id='+id);view.replaceChildren(button('← Все клиенты',list),el('h1',d.title));
+ view.append(el('span',d.status_name,'pill'+(['new','yes'].includes(d.status)?' mine':'')));if(d.manager)view.append(el('span','Ведёт '+d.manager.name,'muted'));
+ const r=Object.entries(d.request).filter(([k,v])=>v&&typeof v!=='object'&&!['id','kind','locale','consent','source','test','request_id'].includes(k));
+ if(r.length){const NAMES={name:'Имя',contact:'Контакт',email:'Почта',phone:'Телефон',service:'Услуга',city:'Город',date:'Дата',budget:'Бюджет',description:'Задача',message:'Задача',brief:'Задача',idea:'Задача',company:'Компания'};const q=el('div',null,'quote');q.append(el('b','Заявка с сайта'));for(const [k,v] of r)q.append(el('div',(NAMES[k]||k)+': '+v));view.append(q)}
+ if(!d.manager_id){view.append(button('Взять заявку',async()=>{await api('/api/clients/take',{id});await open_(id);status.textContent='Клиент видит вас как своего менеджера'},'primary'));return}
+ if(d.mine&&d.manager&&!d.manager.telegram)view.append(el('p','Укажите свой Telegram в разделе «Аккаунт», тогда клиент сможет написать вам напрямую.','warn'));
+ const url=location.origin+'/offer#'+d.token;
+ view.append(button('Скопировать сообщение клиенту',()=>copy(HELLO[d.lang](url),'Сообщение скопировано'),d.status==='sent'?'primary':''),link('Посмотреть глазами клиента',url,'button'));
+ view.append(el('h2','Переписка'));for(const m of d.messages){const q=el('div',null,'msg');q.append(el('b',m.side==='client'?'Клиент':'Вы'),el('div',m.text));view.append(q)}
+ const t=field(view,'t','Ответ клиенту','',{area:1});t.style.minHeight='60px';view.append(button('Ответить',async()=>{await api('/api/clients/reply',{id,text:t.value});await open_(id)}));
+ form(d,true);
+ const more=el('details');more.append(el('summary','Статус, заказ на монтаж, новая ссылка'));const st=field(more,'st','Статус',d.status,{options:Object.entries(d.statuses)});
+ more.append(button('Поменять статус',async()=>{await api('/api/clients/status',{id,status:st.value});await open_(id)}),button('Завести заказ на монтаж',async()=>{const x=await api('/api/clients/edit',{id});location.assign('/edits?id='+x.id)}),button('Новая ссылка',async()=>{await api('/api/clients/link',{id});await open_(id);status.textContent='Старая ссылка больше не работает. Отправьте новую.'}));view.append(more);
+}
+function rows(box,title,items,make,empty){
+ const w=el('div');box.append(el('h2',title),w);const add=v=>{const r=el('div',null,'ask');make(r,v);r.append(button('Убрать',()=>r.remove()));w.append(r)};items.forEach(add);box.append(button('Добавить',()=>add(empty)));
+ return ()=>[...w.children].map(r=>Object.fromEntries([...r.querySelectorAll('[name]')].map(i=>[i.name,i.value])));
+}
+function form(d,inside){
+ if(!inside)view.replaceChildren(button('← Все клиенты',list),el('h1','Новое предложение'));else view.append(el('h2','Предложение'));
+ const f=el('form');field(f,'title','Название',d.title).required=true;field(f,'summary','Что сделаем',d.summary,{area:1});let r=el('div',null,'two');f.append(r);
+ field(r,'price_from','Цена от',d.price_from,{type:'number'});field(r,'price_to','Цена до',d.price_to,{type:'number'});field(r,'currency','Валюта',d.currency||'RUB',{options:CUR});field(r,'lang','Язык страницы',d.lang||'ru',{options:LANG});
+ field(r,'dates','Даты',d.dates);field(r,'region','Город',d.region);
+ const frames=rows(f,'Раскадровка',d.storyboard||[],(b,v)=>{field(b,'text','Что в кадре',v.text);field(b,'url','Ссылка на картинку, если есть',v.url,{type:'url'})},{});
+ const samples=rows(f,'Примеры работ',d.samples||[],(b,v)=>{field(b,'title','Название',v.title);field(b,'url','Ссылка',v.url,{type:'url'});field(b,'label','Чья это работа',v.label||'author',{options:LABEL})},{});
+ field(f,'note','Заметка для себя, клиент её не видит',d.note,{area:1}).style.minHeight='60px';
+ const save=async()=>{const v={};for(const i of f.querySelectorAll(':scope > label [name], :scope > .two [name]'))v[i.name]=i.value;v.price_from=number(v.price_from);v.price_to=number(v.price_to);v.storyboard=frames();v.samples=samples();if(d.id)v.id=d.id;return (await api('/api/clients/save',v)).id};
+ f.append(button('Сохранить черновик',async()=>{const id=await save();await open_(id);status.textContent='Черновик сохранён, клиент его не видит'}),button(d.version?'Обновить страницу клиента':'Показать клиенту',async()=>{const id=await save();await api('/api/clients/send',{id});await open_(id);status.textContent='Клиент видит предложение по своей ссылке'},'primary'));f.onsubmit=e=>e.preventDefault();view.append(f);
+}
+const start=new URLSearchParams(location.search).get('id');(start?open_(start):list()).catch(e=>status.textContent=e.message);
+</script>
+</body>
+</html>
