@@ -1,0 +1,430 @@
+{
+ "version": 1,
+ "rule": "Поток одной камеры, Мбит/с. Режима нет в таблице: спросить оператора, сколько Мбит/с показывает камера, и не угадывать. Для Blackmagic RAW и RED цифры не найдены. 23,98 записано как 24, 29,97 как 30, 59,94 как 60.",
+ "modes": [
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S-I",
+   "resolution": "4K",
+   "fps": 24,
+   "mbps": 240,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S-I",
+   "resolution": "4K",
+   "fps": 25,
+   "mbps": 250,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S-I",
+   "resolution": "4K",
+   "fps": 30,
+   "mbps": 300,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S-I",
+   "resolution": "4K",
+   "fps": 50,
+   "mbps": 500,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S-I",
+   "resolution": "4K",
+   "fps": 60,
+   "mbps": 600,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 24,
+   "mbps": 100,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 25,
+   "mbps": 140,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 30,
+   "mbps": 140,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 50,
+   "mbps": 200,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 60,
+   "mbps": 200,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 100,
+   "mbps": 280,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC S 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 120,
+   "mbps": 280,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC HS 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 24,
+   "mbps": 100,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC HS 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 50,
+   "mbps": 200,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC HS 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 60,
+   "mbps": 200,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC HS 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 100,
+   "mbps": 280,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "Sony FX3",
+   "codec": "XAVC HS 4:2:2 10bit",
+   "resolution": "4K",
+   "fps": 120,
+   "mbps": 280,
+   "source": "sony_fx3"
+  },
+  {
+   "model": "",
+   "codec": "ProRes Proxy",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 145,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes Proxy",
+   "resolution": "UHD",
+   "fps": 25,
+   "mbps": 151,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes Proxy",
+   "resolution": "UHD",
+   "fps": 50,
+   "mbps": 303,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes LT",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 328,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes LT",
+   "resolution": "UHD",
+   "fps": 25,
+   "mbps": 342,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes LT",
+   "resolution": "UHD",
+   "fps": 50,
+   "mbps": 684,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 471,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422",
+   "resolution": "UHD",
+   "fps": 25,
+   "mbps": 492,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422",
+   "resolution": "UHD",
+   "fps": 50,
+   "mbps": 983,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422 HQ",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 707,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422 HQ",
+   "resolution": "UHD",
+   "fps": 25,
+   "mbps": 737,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422 HQ",
+   "resolution": "UHD",
+   "fps": 50,
+   "mbps": 1475,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 4444",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 1061,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 4444",
+   "resolution": "UHD",
+   "fps": 25,
+   "mbps": 1106,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 4444",
+   "resolution": "UHD",
+   "fps": 50,
+   "mbps": 2212,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 4444 XQ",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 1591,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 4444 XQ",
+   "resolution": "UHD",
+   "fps": 25,
+   "mbps": 1659,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 4444 XQ",
+   "resolution": "UHD",
+   "fps": 50,
+   "mbps": 3318,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes Proxy",
+   "resolution": "HD",
+   "fps": 25,
+   "mbps": 38,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes LT",
+   "resolution": "HD",
+   "fps": 25,
+   "mbps": 85,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422",
+   "resolution": "HD",
+   "fps": 25,
+   "mbps": 122,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422 HQ",
+   "resolution": "HD",
+   "fps": 25,
+   "mbps": 184,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 4444",
+   "resolution": "HD",
+   "fps": 25,
+   "mbps": 275,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 422 HQ",
+   "resolution": "DCI 4K",
+   "fps": 25,
+   "mbps": 786,
+   "source": "prores"
+  },
+  {
+   "model": "",
+   "codec": "ProRes 4444",
+   "resolution": "DCI 4K",
+   "fps": 25,
+   "mbps": 1180,
+   "source": "prores"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ARRIRAW",
+   "resolution": "4.6K OG",
+   "fps": 24,
+   "mbps": 4454,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ARRIRAW",
+   "resolution": "4.6K 16:9",
+   "fps": 24,
+   "mbps": 3651,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ARRIRAW",
+   "resolution": "4K 16:9",
+   "fps": 24,
+   "mbps": 2888,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ARRIRAW",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 2540,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ProRes 4444 XQ",
+   "resolution": "4.6K OG",
+   "fps": 24,
+   "mbps": 3149,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ProRes 4444 XQ",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 1803,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ProRes 4444",
+   "resolution": "4K 16:9",
+   "fps": 24,
+   "mbps": 1374,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ProRes 4444",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 1211,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ProRes 422 HQ",
+   "resolution": "4.6K OG",
+   "fps": 24,
+   "mbps": 1415,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ProRes 422 HQ",
+   "resolution": "4K 16:9",
+   "fps": 24,
+   "mbps": 926,
+   "source": "arri35"
+  },
+  {
+   "model": "ARRI ALEXA 35",
+   "codec": "ProRes 422 HQ",
+   "resolution": "UHD",
+   "fps": 24,
+   "mbps": 817,
+   "source": "arri35"
+  }
+ ]
+}
