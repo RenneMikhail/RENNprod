@@ -71,6 +71,15 @@
    "needs": [],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "script_supervisor.6",
+   "stage": "prep",
+   "text": "Сцену доснимают в другой день? Куда смотрит герой: вправо или влево от камеры?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -108,7 +117,9 @@
   "sb_micro",
   "ss_script",
   "yt_scicluna",
-  "yt_bridgerton"
+  "yt_bridgerton",
+  "sokolov_basic",
+  "sokolov_montage2"
  ],
  "experts": [
   {
@@ -128,6 +139,18 @@
    "known": "канал Shondaland",
    "text": "Для парных крупных планов записывать объектив, расстояние и фильтр, чтобы второй совпал с первым",
    "basis": "yt_bridgerton"
+  }
+ ],
+ "rules": [
+  {
+   "text": "Рисуйте последний момент одного кадра и первый момент следующего: плохой стык виден до съёмки",
+   "basis": "sokolov_basic",
+   "page": 17
+  },
+  {
+   "text": "На хлопушке: название, эпизод, сцена, кадр, дубль, есть ли синхронный звук, дата. По ней кадр найдёт и новый человек",
+   "basis": "sokolov_montage2",
+   "page": 7
   }
  ]
 }

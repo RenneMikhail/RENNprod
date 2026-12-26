@@ -270,13 +270,19 @@
   {
    "text": "Операторам идёт картинка с LUT, на пульт чистый сигнал",
    "basis": "dugdale"
+  },
+  {
+   "text": "Выбрать одно направление: взгляд сцены всегда по одну сторону камеры, взгляд зала по другую",
+   "basis": "sokolov_basic",
+   "page": 28
   }
  ],
  "sources": [
   "dugdale",
   "obsbot_concert",
   "doctube_concert",
-  "yt_hamilton_award"
+  "yt_hamilton_award",
+  "sokolov_basic"
  ],
  "experts": [
   {

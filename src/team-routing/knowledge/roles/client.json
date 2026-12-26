@@ -114,6 +114,15 @@
    "needs": [],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "client.9",
+   "stage": "brief",
+   "text": "Кому адресован ролик и почему он важен именно этим людям?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [],
@@ -144,7 +153,9 @@
   "lbb_directors",
   "meyers",
   "sb_ad",
-  "vidpros"
+  "vidpros",
+  "borisov",
+  "sokolov_montage2"
  ],
  "experts": [
   {
@@ -158,6 +169,13 @@
    "known": "клипы Missy Elliott, Katy Perry",
    "text": "Спонсор клипа согласовал своё появление только с шестого-седьмого варианта",
    "basis": "meyers"
+  }
+ ],
+ "rules": [
+  {
+   "text": "Смотрите изображение с репликами и черновым текстом до чистовой записи: смысл ясен, а исправить ещё можно",
+   "basis": "sokolov_montage2",
+   "page": 17
   }
  ]
 }

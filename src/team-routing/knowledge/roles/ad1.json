@@ -168,6 +168,11 @@
   {
    "text": "Заменили актёра в последнюю ночь и не прошли с ним схему движения",
    "basis": "yt_smolyar"
+  },
+  {
+   "text": "Сцену начали при солнце, а закончили в пасмурный день: кадры не склеятся по свету",
+   "basis": "sokolov_basic",
+   "page": 42
   }
  ],
  "sources": [
@@ -181,7 +186,8 @@
   "sostav",
   "workspace",
   "yt_smolyar",
-  "yt_roberts"
+  "yt_roberts",
+  "sokolov_basic"
  ],
  "experts": [
   {

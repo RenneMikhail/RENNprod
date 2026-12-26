@@ -105,6 +105,15 @@
    "needs": [],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "location.8",
+   "stage": "prep",
+   "text": "По каждому месту: где лучше снимать, в какое время и какие есть риски?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -147,7 +156,8 @@
   "higgins",
   "ss_location",
   "slm",
-  "candid"
+  "candid",
+  "borisov"
  ],
  "experts": [
   {
