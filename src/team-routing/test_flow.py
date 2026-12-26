@@ -6,6 +6,13 @@ import ai, flow, knowledge
 
 
 class FileTests(unittest.TestCase):
+    def test_every_shoot_day_covers_weather_and_lost_material(self):
+        for f in (p.stem for p in (knowledge.ROOT / 'formats').glob('*.json')):
+            stages = [s['id'] for s in flow._stages(f)]
+            if 'day' not in stages:continue
+            ways = {e['id'] for b in flow.of_stage(f, 'day') for e in b['exceptions']};self.assertLessEqual({'call.4', 'call.5'}, ways, f)
+            self.assertEqual(sum(b['id'] in ('copies', 'copies_day') for s in stages for b in flow.of_stage(f, s)), 1, f)  # the copies are asked about exactly once
+
     def test_branches_agree_with_the_rest(self):
         fields = {f['id'] for f in knowledge.load('fields')['fields']};roles = set(knowledge.names('roles'));formats = knowledge.names('formats')
         stages = {s['id'] for f in formats for s in flow._stages(f)};ids = [b['id'] for b in flow.branches()]
@@ -58,7 +65,7 @@ class ExceptionTests(unittest.TestCase):
 
     def test_only_written_ways(self):
         out = self.ask('call.1', 'застрял в пробке');self.assertEqual((out['who'], out['to']), ('director', 'handover'))
-        self.assertEqual(set(self.schema['properties']['way']['enum']), {'call.1', 'call.2', 'call.3', 'none'})
+        self.assertEqual(set(self.schema['properties']['way']['enum']), {'call.1', 'call.2', 'call.3', 'call.4', 'call.5', 'none'})
         self.assertIsNone(self.ask('none', ''));self.assertIsNone(self.ask('call.9', 'застрял'))
 
     def test_words_that_nobody_said(self):self.assertIsNone(self.ask('call.2', 'камера сломалась'));self.assertIsNone(self.ask('call.1', ' '))
@@ -100,7 +107,7 @@ class ObsidianTests(unittest.TestCase):
             c['nodes'] = [x for x in c['nodes'] if x['id'] != 'exception:call.1'] + [{'id': 'a1', 'type': 'text', 'text': 'Исключение: пошёл дождь\nТо: снимаем под навесом\nРешает: гафер', 'x': 0, 'y': 0, 'width': 200, 'height': 100}]
             c['edges'] = [e for e in c['edges'] if 'exception:call.1' not in (e['fromNode'], e['toNode'])] + [{'id': 'z', 'fromNode': 'if:call', 'toNode': 'a1'}]
         self.edit(change);self.run_('apply', self.podcast);e = self.branch('call')['exceptions']
-        self.assertEqual([x['id'] for x in e], ['call.2', 'call.3', 'call.4']);self.assertEqual(e[-1], {'id': 'call.4', 'text': 'снимаем под навесом', 'if': 'пошёл дождь', 'who': 'gaffer', 'to': 'next'})
+        self.assertEqual([x['id'] for x in e], ['call.2', 'call.3', 'call.4', 'call.5', 'call.6']);self.assertEqual(e[-1], {'id': 'call.6', 'text': 'снимаем под навесом', 'if': 'пошёл дождь', 'who': 'gaffer', 'to': 'next'})
         self.assertIn('Правок нет', self.run_('check', self.podcast))
 
     def test_doubt_writes_nothing(self):
