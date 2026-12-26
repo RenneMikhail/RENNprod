@@ -25,6 +25,7 @@ SYSTEM = '''Ты секретарь съёмочной группы. Читае�
 Что не выписывать:
 - Вопросы и предложения без ответа: «может, в среду?», «когда удобно?», «надо бы созвониться». Для них agreed = false.
 - Рассказы о прошлом, шутки, цены, технику, пожелания без даты.
+- Когда приедет или освободится один человек: «я подъеду в 15», «буду к двум», «опоздаю». Это не перенос съёмки.
 - То, что уже есть в списке известных событий и не изменилось.
 
 Поля:
@@ -73,6 +74,12 @@ def _week_ahead(words, text):
     day = next((stem for stem, _ in dates_ru.WEEKDAYS if stem in dates_ru._norm(words)), None)
     if not day or re.search(r'недел|следующ', words.lower()):return words
     return 'через неделю ' + words if re.search(rf'через неделю,? (?:во? )?{day}|{day}\w*,? через неделю', dates_ru._norm(text)) else words
+
+def _arrival(text):
+    """«Я подъеду в 15» tells when a person comes. It moves the event only when the message also says so."""
+    t = _plain(text)
+    if re.search(r'\b(?:перен[оеё]с|сдви[гн]|начн|начин|снимаем|встречаемся|не в )', t):return False
+    return bool(re.search(r'\b(?:подъе[дх]|приед|доед|подойд|прид[уе]|прибуд|подтян|опозда|задерж)\w*|\bбуд(?:у|ем)\b(?! \w+ть)', t))
 
 def _echo(words, event, sent):
     """The model copied the date of the known event or of the message itself: nobody has moved anything."""
@@ -162,14 +169,20 @@ def read(job):
         if not start and action == 'create':  # the model glued «без четверти два» to the date
             lost = re.search(r'\bбез \w+(?: минут)? \w+(?: утра| дня| вечера| ночи)?', source['text'].lower())
             if lost:start = dates_ru.resolve_time(lost[0])[0]
+        if _arrival(source['text']):
+            near = event or next((e for e in job['events'] if not day or e['day'] == day.isoformat()), None)
+            if near or not day:
+                if near and start and near['start_time'] and start > near['start_time'] and (not day or day.isoformat() == near['day']) and not any(o['do'] == 'arrive' and o['source'] == base['source'] for o in out):
+                    out.append({'do': 'arrive', 'values': {'title': near['title'], 'start_time': start}, **base, 'event_id': near['id']})
+                continue
         values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _place(item.get('place'), talk + ' ' + (event['place'] if event else '')),
                   'format': item.get('format') if item.get('format') in chats.FORMATS else ''}
         base['unclear'] = time_words if time_words and not start else ''
         if action == 'update':
             if day and day < sent.date():continue
             if not day and asked and (day_words or not _echo(asked, event, sent)):  # moved, but the date is unclear or misquoted: never lose it silently
-                out.append({'do': 'ask', 'values': {'title': event['title']}, 'words': day_words, **base})
-                if not any(values.values()):continue
+                if not any(values.values()):out.append({'do': 'ask', 'values': {'title': event['title']}, 'words': day_words, **base});continue
+                base['no_day'] = True  # one message, not two: the card itself says that the date is not clear
             out.append({'do': 'update', 'values': values, **base});continue
         if day and day < sent.date():continue
         kind = item.get('kind') if item.get('kind') in chats.KINDS else 'other'
@@ -179,7 +192,8 @@ def read(job):
             if asked:out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
             continue
         out.append({'do': 'create', 'values': values, **base})
-    return out
+    carded = {o['source'][0] for o in out if o['do'] != 'ask'}
+    return [o for o in out if o['do'] != 'ask' or o['source'][0] not in carded]  # never a question and a card about the same message
 
 
 def _clean(value, limit):return ' '.join(str(value or '').split()).strip(' .,«»"')[:limit]
@@ -198,10 +212,15 @@ def save(c, job, changes):
     c.execute('BEGIN IMMEDIATE')
     try:
         for ch in changes:
-            v, args = ch['values'], {'quote': ch['quote'] + (f" (время не понял: «{ch['unclear']}», уточните)" if ch.get('unclear') else ''), 'source': ch['source'], 'model': model}
+            v, args = ch['values'], {'quote': ch['quote'] + (f" (время не понял: «{ch['unclear']}», уточните)" if ch.get('unclear') else '') + (' (новое число не понял, дату не менял)' if ch.get('no_day') else ''), 'source': ch['source'], 'model': model}
             if ch['do'] == 'ask':
                 m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
                 chats.queue(c, chat['chat_id'], 'text', text=f"Похоже, вы договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «28 декабря в 12».",
+                            reply_parameters={'message_id': m['tg_message_id'], 'allow_sending_without_reply': True})
+                made += 1;continue
+            if ch['do'] == 'arrive':
+                event = chats._event(c, ch['event_id']);touched.add(event['id']);m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
+                chats.queue(c, chat['chat_id'], 'text', text=f"Понял так: это время приезда, {v['start_time']}. {event['title']} остаётся в {event['start_time']}, время не меняю. Если переносите для всех, напишите: «переносим на {v['start_time']}».",
                             reply_parameters={'message_id': m['tg_message_id'], 'allow_sending_without_reply': True})
                 made += 1;continue
             if ch['do'] == 'create':

@@ -1,6 +1,6 @@
 import json, unittest
 from unittest.mock import patch
-import ai, core, deals, edits, intake_delivery, public_links, worker
+import ai, chats, core, deals, edits, intake_delivery, public_links, worker
 from test_chats import Base as ChatBase
 
 MONEY = {'client_price': 3000, 'client_currency': 'USD', 'editor_cost': 80000, 'editor_currency': 'RUB'}
@@ -148,6 +148,22 @@ class OutageTests(EditBase):
                 card = self.rows("SELECT card_message_id FROM proposal WHERE status='pending'")[0]['card_message_id'];self.say(text, reply=card);self.analyze({'action': 'update', 'ref': 'E1', 'day_words': words, 'time_words': extra})
                 self.assertEqual((event()['day'], event()['start_time']), ('2099-12-28', want))
         self.assertFalse(any('Какое это число' in r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')))
+
+    def test_an_arrival_does_not_move_the_shoot(self):
+        p = self.agreed();self.press('ag:y:' + p['id'], 2);texts = lambda:[r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')]
+        pending = lambda:self.rows("SELECT * FROM proposal WHERE status='pending'")
+        for text, words in (('Давайте я подъеду в 15', 'в 15'), ('Опоздаю, буду в 13:30', 'в 13:30')):
+            with self.subTest(text):
+                before = len(texts());self.say(text);self.analyze({'action': 'update', 'ref': 'E1', 'time_words': words}, {'time_words': words, 'day_words': 'сегодня'})
+                self.assertEqual(pending(), []);self.assertEqual(len(texts()), before + 1);self.assertIn('это время приезда', texts()[-1])
+        before = len(texts());self.say('Я приеду в 11');self.analyze({'action': 'update', 'ref': 'E1', 'time_words': 'в 11'});self.assertEqual((pending(), len(texts())), ([], before))
+        self.say('Я приеду в 15, давайте перенесём съёмку');self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'сегодня', 'time_words': 'в 15'})
+        self.assertEqual(json.loads(pending()[0]['payload'])['start_time'], '15:00');self.assertFalse(any('Какое это число' in t for t in texts()))
+        with core.connect() as c:self.assertIn('Предлагает: U50. Решает менеджер.', chats.card(c, c.execute("SELECT * FROM proposal WHERE status='pending'").fetchone())[0])
+
+    def test_roles_are_shown_in_the_group(self):
+        self.bind();self.say('Привет');self.say('Привет', user=3);self.say('/roles', user=2);text = self.rows('SELECT payload FROM chat_outbox ORDER BY id DESC LIMIT 1')[0]['payload']
+        for line in ('U50: роль не назначена', 'U3: продюсер', 'U2: менеджер проекта'):self.assertIn(line, text)
 
     def test_a_format_alone_makes_no_card(self):
         self.agreed();before = len(self.rows('SELECT 1 FROM proposal'));self.say('На подкаст беру две петлички');self.analyze({'action': 'update', 'ref': 'E1', 'format': 'podcast'})

@@ -107,7 +107,7 @@ def bind(c, actor, chat, order_id):
     tz = chat_row(c, chat['id'])['tz']
     text = (f'Группа ведётся в проекте «{title}».\n\nТеперь я сохраняю сообщения этой группы и перевожу голосовые в текст. Их видят на сайте владелец и менеджер проекта, а продюсер, если менеджер это включил. '
             'Когда вы договоритесь о съёмке или встрече, я сразу поставлю её в календарь и попрошу подтвердить. Если ошибусь, ответьте на карточку голосом или текстом, как правильно.\n\n'
-            f'Время считаю по поясу {tz}. Сменить: /tz Europe/Madrid. Ближайшие события: /events. Если я что-то пропустил, ответьте на то сообщение командой /add. Перестать вести группу: /unbind.')
+            f'Время считаю по поясу {tz}. Сменить: /tz Europe/Madrid. Ближайшие события: /events. Кто в какой роли: /roles. Если я что-то пропустил, ответьте на то сообщение командой /add. Перестать вести группу: /unbind.')
     seen = c.execute("SELECT value FROM bot_meta WHERE key='reads_groups'").fetchone()
     _waiting_groups(c);here = c.execute('SELECT admin FROM tg_group_seen WHERE chat_id=?', (chat['id'],)).fetchone()
     if seen and seen['value'] == '0' and not (here and here['admin']):  # an administrator sees everything
@@ -176,7 +176,7 @@ def _command(c, message, user, text):
     name, _, target = head.partition('@')
     me = c.execute("SELECT value FROM bot_meta WHERE key='username'").fetchone()
     if target and me and target.lower() != me['value'].lower():return True  # for another bot
-    if name not in ('/bind', '/unbind', '/events', '/tz', '/add'):return False
+    if name not in ('/bind', '/unbind', '/events', '/tz', '/add', '/roles'):return False
     say = lambda t:queue(c, chat['id'], 'text', text=t)
     actor, bound = _principal(c, user['id']), chat_row(c, chat['id'])
     if name == '/bind':
@@ -185,6 +185,7 @@ def _command(c, message, user, text):
         return True
     if not bound:say('Группа ещё не подключена к проекту. Команда /bind.');return True
     if name == '/add':return _add(c, bound, message, rest.strip())
+    if name == '/roles':say(roles_text(c, bound, user));return True
     if name == '/events':
         rows = c.execute("SELECT * FROM calendar_event WHERE order_id=? AND status!='cancelled' AND day>=? ORDER BY day,start_time LIMIT 10", (bound['order_id'], _today(bound['tz']))).fetchall()
         say('\n\n'.join(('✅ ' if r['status'] == 'confirmed' else '❔ предварительно · ') + describe(r) for r in rows) or 'Ближайших событий нет.')
@@ -198,6 +199,25 @@ def _command(c, message, user, text):
         if ok:c.execute('UPDATE tg_chat SET tz=? WHERE chat_id=?', (rest.strip(), chat['id']));say('Часовой пояс группы: ' + rest.strip())
         else:say('Не знаю такой пояс. Примеры: /tz Europe/Moscow, /tz Europe/Madrid, /tz America/Los_Angeles')
     return True
+
+def roles_text(c, bound, asking=None):
+    """Who is who for the bot. Telegram does not list members to a bot, so these are the people who wrote here."""
+    people = {r['author_tg']: r['author_name'] for r in c.execute('SELECT author_tg,author_name FROM tg_message WHERE chat_id=? ORDER BY id', (bound['chat_id'],)) if r['author_tg']}
+    if asking:people.setdefault(asking['id'], _name(asking))
+    decides = 'подтверждает и меняет события'
+    lines = []
+    for ident, name in people.items():
+        actor = _principal(c, ident);level = projects.access_level(c, actor, bound['order_id'])
+        role = {'owner': 'владелец, ' + decides, 'manager': 'менеджер проекта, ' + decides, 'producer': 'продюсер, ' + decides}.get(level)
+        if not role:role = 'роль не назначена, может писать и предлагать' if not actor else 'исполнитель, пишет и предлагает, решает менеджер' if actor['role'] == 'employee' else 'менеджер другого проекта, здесь не решает'
+        lines.append(f'• {name}: {role}')
+    return 'Кто есть кто в этой группе:\n\n' + '\n'.join(lines) + '\n\nВ списке те, кто здесь уже писал.'
+
+def _proposer(c, p):
+    """A line for the card when the words came from somebody who may not decide."""
+    ids = json.loads(p['source'] or '[]')
+    m = c.execute('SELECT author_tg,author_name FROM tg_message WHERE id=?', (ids[0],)).fetchone() if ids else None
+    return f"\n\nПредлагает: {m['author_name']}. Решает менеджер." if m and not can_confirm(c, m['author_tg'], p['order_id']) else ''
 
 def _add(c, bound, message, words):
     """The manual way when the model missed something: «/add съёмка завтра в 12», or /add in reply to a message."""
@@ -388,8 +408,8 @@ def card(c, p):
     if p['intent'] == 'create':
         title = 'Исправил в календаре. Теперь верно?' if p['supersedes_id'] else 'Добавил в календарь, пока предварительно. Подтвердите:'
         return title + '\n\n' + describe(shown) + quote + hint, buttons('✅ Подтвердить', '✖️ Убрать')
-    if p['intent'] == 'update':return 'Меняем подтверждённое событие?\n\nБыло: ' + when(e) + (f", {e['place']}" if e['place'] else '') + '\n\nСтанет:\n' + describe(shown) + quote + hint, buttons('✅ Изменить', 'Оставить как было')
-    return 'Отменяем событие?\n\n' + describe(e) + quote, buttons('✖️ Отменить событие', 'Оставить')
+    if p['intent'] == 'update':return 'Меняем подтверждённое событие?\n\nБыло: ' + when(e) + (f", {e['place']}" if e['place'] else '') + '\n\nСтанет:\n' + describe(shown) + quote + _proposer(c, p) + hint, buttons('✅ Изменить', 'Оставить как было')
+    return 'Отменяем событие?\n\n' + describe(e) + quote + _proposer(c, p), buttons('✖️ Отменить событие', 'Оставить')
 
 
 # ---------- the website ----------
