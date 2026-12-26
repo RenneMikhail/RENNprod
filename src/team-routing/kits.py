@@ -8,7 +8,8 @@ import json, re
 from datetime import date, timedelta
 import chats, core, projects
 
-CATEGORIES = {'camera': 'Камеры', 'lens': 'Объективы', 'media': 'Карты памяти', 'power': 'Питание', 'grip': 'Штативы и механика', 'light': 'Свет', 'electric': 'Генератор и кабель', 'audio': 'Звук', 'video': 'Видеоконтроль', 'art': 'Художка', 'transport': 'Транспорт', 'crew': 'Команда', 'other': 'Другое'}
+CATEGORIES = {'camera': 'Камеры', 'lens': 'Объективы', 'media': 'Карты памяти', 'power': 'Питание', 'grip': 'Штативы и механика', 'light': 'Свет', 'electric': 'Электрика и кабель', 'generator': 'Генераторы', 'audio': 'Звук', 'video': 'Видеоконтроль', 'stream': 'Трансляция', 'drone': 'Дроны', 'art': 'Реквизит и декорации', 'style': 'Костюм и грим', 'sfx': 'Дым и спецэффекты',
+              'consumable': 'Расходники', 'transport': 'Транспорт', 'crew': 'Команда', 'other': 'Другое'}
 PARTNER_KINDS = {'rental': 'Рентал', 'studio': 'Студия', 'crew': 'Съёмочная команда', 'location': 'Локация', 'editor': 'Монтаж', 'other': 'Другое'}
 CURRENCIES = ('RUB', 'EUR', 'USD')
 STALE = timedelta(days=90)

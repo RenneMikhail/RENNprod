@@ -5,29 +5,15 @@ Names and numbers are read by code and stay as they were written. The model only
 import io, json, re, shutil, subprocess, zipfile
 from xml.etree import ElementTree
 from xml.sax.saxutils import escape
-import ai, chats, core, kits
+import ai, chats, core, kits, knowledge
 
 MAX_FILE = 20 * 1024 * 1024
 MAX_ITEMS = 250
-# Beginnings of words. The longest match wins, so «карта памяти» is not a map and «стойка микрофонная» is found by «микрофон».
-WORDS = {
-    'camera': 'камер|фотоаппарат|fx3|fx6|fx9|fx30|a7s|alexa|amira|komodo|v-raptor|raptor|venice|burano|c70|c80|c300|c400|c500|blackmagic|bmpcc|pyxis|ursa|gopro|дрон|квадрокоптер|mavic|inspire|ronin 4d|бокс для камеры',
-    'lens': 'объектив|оптик|линз|анаморф|anamorph|cooke|zeiss|angenieux|laowa|sigma|dzofilm|светофильтр|фильтр|полярик|nd-фильтр|матбокс|матебокс|mattebox|follow focus|фоллоу|24-70|70-200|16-35|24-105',
-    'media': 'карта памяти|карты памяти|карт памяти|флешк|cfexpress|cfast|sd-карт|ssd|hdd|жестк|жёстк|накопител|картридер|кардридер|raid|диск',
-    'power': 'аккумулятор|акб|акум|батаре|батарейк|v-mount|v-lock|v-маунт|gold mount|np-f|np-fz|bp-u|зарядн|зарядк|charger|battery',
-    'grip': 'штатив|трипод|tripod|стойк|c-stand|c stand|систенд|си-стенд|стенд|тележк|рельс|dolly|долли|слайдер|slider|кран|jib|ronin|стедикам|steadicam|гимбал|easyrig|изириг|монопод|голова|струбцин|зажим|клэмп|clamp|magic arm|мешок|мешки|sandbag|апбокс|apple box|бутерброд|хайхэт|hi-hat|вакуумн|присоск|хомут|автопол',
-    'light': 'свет|осветит|прибор|aputure|amaran|nanlux|nanlite|astera|skypanel|арри скай|hmi|френел|fresnel|kino flo|кинофло|dedolight|дедолайт|софтбокс|softbox|октобокс|октабокс|light dome|lantern|лантерн|шторк|соты|рассеивател|флаг|рама|рамы|butterfly|баттерфляй|фрост|frost|отражател|пенопласт|блэкаут|негатив|гель|фольг|дым-машин|дыммашин|генератор дыма|хейзер|hazer|led|тубус|трубк|панел|лампа|лампы|прожектор|leko|леко|spotlight',
-    'electric': 'генератор|электростанц|кабел|удлинител|катушк|distro|дистро|щит|щиток|разветвител|тройник|пилот|силов|cee|32а|63а|125а|диммер|dimmer|dmx|переходник 220',
-    'audio': 'звук|микрофон|петлич|радиосистем|рекордер|recorder|sennheiser|rode|deity|dji mic|пушк|удочк|бум|boom|ветрозащит|zoom h|zoom f|f8n|mixpre|sound devices|микшер|наушник|lavalier|wireless go',
-    'video': 'монитор|monitor|плейбек|playback|видеосендер|видеосендр|teradek|hollyland|atomos|smallhd|телесуфлер|телесуфлёр|суфлер|суфлёр|конвертер|sdi|hdmi|видеомикшер|atem|стример',
-    'art': 'реквизит|костюм|декорац|мебел|грим|визаж|бутафор|цветы|посуд|ткан',
-    'transport': 'газел|фургон|грузов|минивэн|минивен|микроавтобус|автобус|машина|автомобил|спринтер|sprinter|камерваген|лихтваген|трансфер|вэн|такси|парковк',
-    'crew': 'оператор|гафер|gaffer|осветитель|осветители|фокус-пуллер|фокуспуллер|механик|звукорежисс|водител|ассистент|дит|dit|хлопушк|администратор|гример|гримёр|визажист|стилист|режиссер|режиссёр|монтажер|монтажёр|помощник|грузчик'}
-STEMS = sorted(((w, k) for k, v in WORDS.items() for w in v.split('|')), key=lambda x:-len(x[0]))
+SAME = {'support': 'grip'}  # tripods are «Штативы и механика» in the estimates made before
 UNIT = r'(?:шт(?:ук[аи]?)?|ед|компл(?:ект\w*)?|к-?т|пар[аы]?|pcs?|set|units?)\b\.?'
 SKIP = re.compile(r'^(?:итог|всего|сумм|total|subtotal|ндс|скидк|к оплате|залог|предоплат|наименован|назван|кол-?во|количеств|цена|стоимост|№|страниц|page|дата|телефон|тел\b|e-?mail|адрес|инн|договор|смет|смен)', re.I)
 DOCS = {'producer': {'name': 'Продюсеру: вся техника', 'only': None, 'prices': True, 'add': ''},
-        'gaffer': {'name': 'Гаферу: свет и питание', 'only': ('light', 'electric', 'grip'), 'prices': False, 'add': 'Чего-то не хватает? Пришлите в группу списком, например: «Кабель 32А: 4 шт». Менеджер добавит к съёмке.'},
+        'gaffer': {'name': 'Гаферу: свет и питание', 'only': ('light', 'electric', 'generator'), 'prices': False, 'add': 'Чего-то не хватает? Пришлите в группу списком, например: «Кабель 32А: 4 шт». Менеджер добавит к съёмке.'},
         'logistics': {'name': 'Логисту: что везём', 'only': None, 'prices': False, 'add': 'Машины и рейсы впишите сами или пришлите списком: «Газель: 2 шт».'}}
 
 
@@ -42,8 +28,9 @@ def schema(c):
 # ---------- reading ----------
 
 def department(name):
-    low = ' ' + re.sub(r'\s+', ' ', name.lower())
-    return next((k for w, k in STEMS if re.search(r'(?<![a-zа-яё0-9])' + re.escape(w), low)), None)
+    """The section of the estimate for a thing, by the words of knowledge/gear_words.json. None: nobody knows this word."""
+    found = knowledge.gear(name)
+    return SAME.get(found['category'], found['category']) if found else None
 
 def _int(s):
     s = re.sub(r'[\s\u00a0]|(?:руб|₽|р|\$|€)\.?$', '', s.strip(), flags=re.I)
@@ -65,12 +52,12 @@ def _columns(line):
 def line(text):
     """One line of a list: {'name', 'qty', 'known', 'price'} or None. known: the number was written, not supposed."""
     text = re.sub(r'^\s*(?:[-•*–—▪●◦✓✅]+|\d{1,3}[.)])\s+', '', text.replace('\u00a0', ' ').rstrip())
-    if not text.strip() or SKIP.match(text.strip()) or re.search(r'https?://|@\w|\+?\d[\d ()-]{9,}', text):return None
+    if not text.strip() or SKIP.match(text.strip()) or re.search(r'https?://|@\w|\+?\d(?:[ ()-]{0,2}\d){9,}', text):return None
     row = _columns(text)
     if row:name, qty, price = row
     else:
         price, name, qty = None, text.strip(), None
-        for pattern in (rf'[\s,:–—-]*\(?\b(\d{{1,3}})\s*{UNIT}\)?\s*$', r'\s*[xх×*]\s*(\d{1,3})\s*$', r'(?:\s[-–—]|:)\s*(\d{1,3})\s*$', rf'^\s*(\d{{1,3}})\s*(?:[xх×]|{UNIT})\s+', rf'\b(\d{{1,3}})\s*{UNIT}'):
+        for pattern in (rf'[\s,:–—-]*\(?\b(\d{{1,3}})\s*{UNIT}\)?\s*$', r'(?:\s|(?<=[^\d\s]))[xх×*]\s*(\d{1,3})\s*$', r'(?:\s[-–—]|:)\s*(\d{1,3})\s*$', rf'^\s*(\d{{1,3}})\s*(?:[xх×]|{UNIT})\s+', rf'\b(\d{{1,3}})\s*{UNIT}'):
             m = re.search(pattern, name, re.I)
             if m:qty = int(m[1]);name = (name[:m.start()] + ' ' + name[m.end():]).strip();break
     name = ' '.join(name.split()).strip(' .,;:–—-•')

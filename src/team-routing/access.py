@@ -275,11 +275,11 @@ class AccessMixin:
     except (ValueError,KeyError,TypeError,AttributeError) as e:return self.send({'error':str(e) or 'Запрос отклонён'},400)
    if route.startswith('/api/kit/'):
     if user['role'] not in ('owner','manager'):return self.send({'error':'Нет доступа'},403)
-    import kits
+    import gear,kits
     try:
      p=self.body();g=p.get
      with core.connect() as c:
-      kits.schema(c)
+      gear.schema(c)
       handlers={
        '/api/kit/get':lambda:kits.estimate(c,user,g('event'),g('format'),g('city')),
        '/api/kit/save':lambda:kits.save_estimate(c,user,g('event'),g('format'),g('city'),g('items'),g('template') is True,g('discount')),
