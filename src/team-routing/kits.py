@@ -107,7 +107,7 @@ def after_discount(items, percent):
 
 def _city(c, e):
     city = (c.execute('SELECT city FROM orders WHERE id=?', (e['order_id'],)).fetchone() or {'city': ''})['city'] or ''
-    return '' if city == 'Уточняется' else city
+    return '' if city == chats.NO_CITY else city
 
 def estimate(c, actor, event_id, kind=None, city=None):
     """The saved estimate, or a fresh one from the template when none is saved or another format or city is chosen."""
@@ -135,6 +135,7 @@ def save_estimate(c, actor, event_id, kind, city, items, as_template=False, disc
               (event_id, kind, city, json.dumps(items, ensure_ascii=False), core.now(), actor['id'], discount))
     c.execute("INSERT INTO kit_setting VALUES('discount',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", (str(discount),))
     c.execute("UPDATE calendar_event SET format=? WHERE id=?", (kind, event_id))
+    if city:c.execute('UPDATE orders SET city=? WHERE city=? AND id=(SELECT order_id FROM calendar_event WHERE id=?)', (city, chats.NO_CITY, event_id))
     if as_template:
         kept = [{'category': i['category'], 'name': i['name'], 'qty_default': i['qty'], 'optional': not i['on'], 'note': i['note'],
                  **({'price': {'min': i['price'], 'max': i['price_max'], 'currency': i['currency'], 'city': city, 'source': i['source'], 'checked_at': i['checked_at']}} if i['price'] is not None and city else {})} for i in items]

@@ -138,6 +138,16 @@ class AgreementTests(Base):
         self.assertEqual((method, card['message_id']), ('editMessageText', self.rows('SELECT card_message_id FROM proposal')[0]['card_message_id']))
         self.assertIn('calendar.google.com', card['reply_markup']['inline_keyboard'][0][0]['url'])
 
+    def test_city_is_asked_after_the_first_confirmed_shoot(self):
+        p = self.agreed();core_city = lambda:self.rows('SELECT city FROM orders WHERE id=?', self.oid)[0]['city']
+        asked = lambda:[r for r in self.rows('SELECT payload FROM chat_outbox') if 'В каком городе' in r['payload']]
+        with core.connect() as c:c.execute('UPDATE orders SET city=? WHERE id=?', (chats.NO_CITY, self.oid))
+        self.press('ag:y:' + p['id'], 2);self.assertEqual(len(asked()), 1)
+        button = 'ag:c:' + self.oid + ':0';self.assertIn(button, asked()[0]['payload']);self.assertLessEqual(len(button.encode()), 64)
+        self.assertIn('владелец или менеджер', self.press(button, 3));self.assertIn('привяжите', self.press(button, 50));self.assertEqual(core_city(), chats.NO_CITY)
+        self.assertEqual(self.press('ag:c:' + self.oid + ':99', 2), 'Кнопка недоступна.')
+        self.assertEqual(self.press(button, 2), 'Записал: Москва');self.assertEqual(core_city(), 'Москва')
+
     def test_button_removes(self):
         p = self.agreed();self.assertEqual(self.press('ag:n:' + p['id'], 2), 'Убрано из календаря')
         self.assertEqual(self.rows('SELECT status FROM calendar_event')[0]['status'], 'cancelled')

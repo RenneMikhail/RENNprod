@@ -114,9 +114,20 @@ def bind(c, actor, chat, order_id):
         text += '\n\n⚠️ Если я не администратор группы, Telegram не показывает мне обычные сообщения. Сделайте меня администратором группы или выключите режим приватности в @BotFather (/setprivacy → Disable) и добавьте меня заново.'
     return text
 
+NO_CITY = 'Уточняется'
+CITIES = ('Москва', 'Санкт-Петербург', 'Барселона', 'Мадрид', 'Нью-Йорк', 'Лос-Анджелес')
+
+def _ask_city(c, chat_id, order_id):
+    """Prices and rentals belong to a city, so a project made from a group is asked about it after its first confirmed shoot."""
+    row = c.execute('SELECT city FROM orders WHERE id=?', (order_id,)).fetchone()
+    if not row or row['city'] != NO_CITY:return
+    keys = [{'text': name, 'callback_data': f'ag:c:{order_id}:{i}'} for i, name in enumerate(CITIES)]
+    queue(c, chat_id, 'text', text='В каком городе съёмка? По городу я подберу цены и ренталы. Другой город можно вписать на странице сметы.',
+          reply_markup={'inline_keyboard': [keys[i:i + 2] for i in range(0, len(keys), 2)]})
+
 def _new_project(c, actor, chat):
     start = datetime.now(timezone.utc)
-    made = projects.create(c, actor, {'title': str(chat.get('title') or 'Новый проект')[:160], 'kind': 'shoot', 'city': 'Уточняется', 'timezone': 'UTC',
+    made = projects.create(c, actor, {'title': str(chat.get('title') or 'Новый проект')[:160], 'kind': 'shoot', 'city': NO_CITY, 'timezone': 'UTC',
                                       'start': start.strftime('%Y-%m-%dT%H:%M'), 'end': (start + timedelta(days=90)).strftime('%Y-%m-%dT%H:%M')})
     return made['order_id']
 
@@ -303,7 +314,10 @@ def decide(c, actor, proposal_id, yes, name=''):
     if not done.rowcount:raise ValueError('Событие уже поправили, смотрите новую карточку' if p['status'] == 'corrected' else 'По этой карточке уже есть решение')
     queue(c, p['chat_id'], 'edit', proposal_id)
     e = _event(c, p['event_id'])
-    if p['intent'] == 'create':_apply(c, e['id'], {}, 'confirmed' if yes else 'cancelled');return 'Подтверждено' if yes else 'Убрано из календаря'
+    if p['intent'] == 'create':
+        _apply(c, e['id'], {}, 'confirmed' if yes else 'cancelled')
+        if yes and e['kind'] == 'shoot':_ask_city(c, p['chat_id'], p['order_id'])
+        return 'Подтверждено' if yes else 'Убрано из календаря'
     if p['intent'] == 'update':
         if yes:_apply(c, e['id'], json.loads(p['payload']))
         return 'Изменено' if yes else 'Оставили как было'
@@ -324,6 +338,14 @@ def _callback(c, query):
             text = bind(c, actor, chat, parts[2] if parts[1] == 'b' else _new_project(c, actor, chat))
             queue(c, chat['id'], 'replace', str(message.get('message_id')), text=text)
             return 'Готово'
+        if parts[1] == 'c' and len(parts) == 4 and parts[3].isdigit() and int(parts[3]) < len(CITIES):
+            bound = chat_row(c, chat.get('id'))
+            if not bound or bound['order_id'] != parts[2]:return 'Эта группа ведётся в другом проекте.'
+            if projects.access_level(c, actor, parts[2]) not in ('owner', 'manager'):return 'Город выбирает владелец или менеджер проекта.'
+            city = CITIES[int(parts[3])]
+            c.execute('UPDATE orders SET city=? WHERE id=?', (city, parts[2]))
+            queue(c, chat['id'], 'replace', str(message.get('message_id')), text=f'Город проекта: {city}. Цены в смете считаю по нему.')
+            return 'Записал: ' + city
         if parts[1] in ('y', 'n') and len(parts) == 3:
             row = c.execute('SELECT chat_id FROM proposal WHERE id=?', (parts[2],)).fetchone()
             if not row or row['chat_id'] != chat.get('id'):return 'Карточка из другой группы.'
