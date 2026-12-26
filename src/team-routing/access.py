@@ -65,7 +65,8 @@ class AccessMixin:
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    body=(core.ROOT/'projects.html').read_text().replace('__SESSION__',self.session_value()).encode('utf-8')
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
-  if route in ('/calendar','/kit'):
+  if route in ('/offer','/review'):return self.send((core.ROOT/(route[1:]+'.html')).read_text().replace('__SESSION__',self.session_value()),200,'text/html')
+  if route in ('/calendar','/kit','/edits','/clients'):
    if not p or p['role'] not in ('owner','manager'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    return self.send((core.ROOT/(route[1:]+'.html')).read_text().replace('__SESSION__',self.session_value()),200,'text/html')
@@ -154,6 +155,27 @@ class AccessMixin:
     if not actor or p['role']!='owner' and q.get('actor',[actor])[0]!=actor:return self.send({'error':'Чужой профиль'},403)
     self.path='/api/workspace?'+urlencode({'order':q.get('order',[''])[0],'actor':actor})
   return self._local_get()
+ def public_post(self,route,user):
+  """Pages opened by a personal link. The token is the only key and opens one offer or one order."""
+  import deals,edits
+  try:
+   p=self.body();g=p.get;t=g('token')
+   with core.connect() as c:
+    deals.schema(c);edits.schema(c)
+    handlers={
+     '/api/public/offer/get':lambda:deals.public(c,t,bool(user)),
+     '/api/public/offer/message':lambda:deals.client_message(c,t,g('text')),
+     '/api/public/offer/yes':lambda:deals.client_yes(c,t,g('version')),
+     '/api/public/edit/get':lambda:edits.public(c,t),
+     '/api/public/edit/answer':lambda:edits.client_answer(c,t,g('version'),g('approve') is True,g('items') or []),
+     '/api/public/edit/upload':lambda:edits.editor_upload(c,t,g('url'),g('note') or ''),
+     '/api/public/edit/start':lambda:edits.editor_start(c,t),
+     '/api/public/edit/done':lambda:edits.editor_done(c,t,g('comment'),g('done'))}
+    if route not in handlers:return self.send({'error':'Not found'},404)
+    c.execute('BEGIN IMMEDIATE');result=handlers[route]();c.execute('COMMIT')
+   return self.send(result)
+  except PermissionError as e:return self.send({'error':str(e)},403)
+  except (ValueError,KeyError,TypeError,AttributeError) as e:return self.send({'error':str(e)},400)
  def do_POST(self):
   if not self.host_ok() or not self.origin_ok():return self.send({'error':'Origin rejected'},403)
   route=urlparse(self.path).path
@@ -164,6 +186,7 @@ class AccessMixin:
     token,user=auth.login(p['username'],p['password']);return self.response_cookie(user,'rp_session='+token+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800')
    if not self.authorized():return self.send({'error':'Local session required'},403)
    user=self.get_user()
+   if route.startswith('/api/public/'):return self.public_post(route,user)
    if route in ['/api/register','/api/intake']:return self._local_post()
    if not user:return self.send({'error':'Войдите в систему'},401)
    if user.get('must_change') and route not in ('/api/account/password','/api/logout'):return self.send({'error':'Сначала смените временный пароль','must_change':True},403)
@@ -220,6 +243,36 @@ class AccessMixin:
      return self.send(result)
     except PermissionError as e:return self.send({'error':str(e)},403)
     except (ValueError,KeyError,TypeError) as e:return self.send({'error':str(e) or 'Запрос отклонён'},400)
+   if route.startswith(('/api/edits/','/api/clients/')):
+    if user['role'] not in ('owner','manager'):return self.send({'error':'Нет доступа'},403)
+    import deals,edits
+    try:
+     p=self.body();g=p.get
+     with core.connect() as c:
+      deals.schema(c);edits.schema(c)
+      handlers={
+       '/api/edits/list':lambda:edits.listing(c,user),
+       '/api/edits/get':lambda:edits.get(c,user,g('id')),
+       '/api/edits/save':lambda:edits.save(c,user,p),
+       '/api/edits/status':lambda:edits.set_status(c,user,g('id'),g('status')),
+       '/api/edits/link':lambda:edits.new_link(c,user,g('id'),g('side')),
+       '/api/edits/version':lambda:edits.add_version(c,user,g('id'),g('url'),g('note') or ''),
+       '/api/edits/send':lambda:edits.send_version(c,user,g('version')),
+       '/api/edits/pass':lambda:edits.pass_on(c,user,g('version'),g('items') or [],g('extra') or ''),
+       '/api/clients/list':lambda:deals.listing(c,user),
+       '/api/clients/get':lambda:deals.get(c,user,g('id')),
+       '/api/clients/take':lambda:deals.take(c,user,g('id')),
+       '/api/clients/save':lambda:deals.save(c,user,p),
+       '/api/clients/send':lambda:deals.send(c,user,g('id')),
+       '/api/clients/status':lambda:deals.set_status(c,user,g('id'),g('status')),
+       '/api/clients/reply':lambda:deals.reply(c,user,g('id'),g('text')),
+       '/api/clients/link':lambda:deals.new_link(c,user,g('id')),
+       '/api/clients/edit':lambda:deals.to_edit(c,user,g('id'))}
+      if route not in handlers:return self.send({'error':'Not found'},404)
+      c.execute('BEGIN IMMEDIATE');result=handlers[route]();c.execute('COMMIT')
+     return self.send(result)
+    except PermissionError as e:return self.send({'error':str(e)},403)
+    except (ValueError,KeyError,TypeError,AttributeError) as e:return self.send({'error':str(e) or 'Запрос отклонён'},400)
    if route.startswith('/api/kit/'):
     if user['role'] not in ('owner','manager'):return self.send({'error':'Нет доступа'},403)
     import kits

@@ -4,10 +4,11 @@ One company is one data folder. The graphics card is shared, so all companies on
 import fcntl, json, os, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, bot, chats, config, core, gcal, kits
+import agreements, ai, bot, chats, config, core, edits, gcal, kits
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
+OUTAGE_AFTER = 600  # seconds without the model before a group hears about it
 REMIND_AFTER = timedelta(hours=12)
 
 
@@ -46,6 +47,8 @@ def transcribe_next():
         with Turn():
             began = time.time();text = ai.transcribe(raw, os.path.basename(info['file_path']));_used('stt', time.time() - began)
     except ai.Unavailable:raise
+    except OSError as e:
+        if getattr(e, 'code', None) is None:raise  # no network: the voice waits, this is not a failed try
     except Exception:pass
     with core.connect() as c:
         if text is not None:
@@ -77,6 +80,20 @@ def analyze_next():
                 finally:_used('llm', time.time() - began)
         except ai.BadAnswer:changes = []  # asked twice already; no guesses
     with core.connect() as c:agreements.save(c, job, changes)
+    return True
+
+
+def translate_next():
+    """A client's remark into Russian for the manager. The original always stays next to it."""
+    with core.connect() as c:
+        edits.schema(c)
+        row = None if _limit(c, 'llm') else edits.next_foreign(c)
+    if not row:return False
+    text = None
+    try:
+        with Turn():began = time.time();text = edits.translate(row['text']);_used('llm', time.time() - began)
+    except ai.BadAnswer:pass
+    with core.connect() as c:c.execute('UPDATE edit_comment SET text_ru=?,tries=tries+1 WHERE id=?', (text or None, row['id']))
     return True
 
 
@@ -125,14 +142,31 @@ def flush():
     return sent
 
 
+def outage(down):
+    """The model machine is off: the site, the calendar and the buttons go on, and each waiting group is told once."""
+    with core.connect() as c:
+        c.execute('CREATE TABLE IF NOT EXISTS ai_outage(since TEXT NOT NULL,told TEXT NOT NULL DEFAULT \'[]\')')
+        row = c.execute('SELECT * FROM ai_outage').fetchone()
+        if not down:
+            if row:c.execute('DELETE FROM ai_outage')
+            return
+        if not row:c.execute('INSERT INTO ai_outage(since) VALUES(?)', (core.now(),));return
+        if row['since'] > _ago(OUTAGE_AFTER):return
+        told = json.loads(row['told'])
+        fresh = [r['chat_id'] for r in c.execute("SELECT DISTINCT m.chat_id FROM tg_message m JOIN tg_chat t ON t.chat_id=m.chat_id AND t.active=1 WHERE m.analyzed=0 OR m.stt='queued'") if r['chat_id'] not in told]
+        for chat_id in fresh:chats.queue(c, chat_id, 'text', text='Разбор сообщений временно не работает. Я всё сохраняю и разберу, когда он вернётся. Календарь и кнопки работают.')
+        if fresh:c.execute('UPDATE ai_outage SET told=?', (json.dumps(told + fresh),))
+
+
 def step():
     """One round. Each part fails on its own."""
     busy = False;off = []
-    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('telegram', flush), ('google', gcal.flush)):
+    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
         try:
             result = part()
-            if name in ('stt', 'llm'):busy = busy or result
+            if name in ('stt', 'llm', 'translate'):busy = busy or result
         except Exception as e:off.append(name + ':' + type(e).__name__)
+    outage(any(x.endswith(':Unavailable') for x in off))
     return busy, off
 
 def main():

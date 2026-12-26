@@ -17,7 +17,7 @@ NUMBERS = {'час': 1, 'один': 1, 'одного': 1, 'одну': 1, 'одн
 HALF = {'перв': 0, 'втор': 1, 'треть': 2, 'четверт': 3, 'пят': 4, 'шест': 5, 'седьм': 6, 'восьм': 7, 'девят': 8, 'десят': 9, 'одиннадцат': 10, 'двенадцат': 11}
 KNOWN = ('понедельник', 'понедельника', 'понедельнику', 'вторник', 'вторника', 'вторнику', 'четверг', 'четверга', 'четвергу', 'пятница', 'пятницу', 'пятницы', 'пятнице',
          'суббота', 'субботу', 'субботы', 'субботе', 'воскресенье', 'воскресенья', 'воскресенью', 'сегодня', 'завтра', 'послезавтра',
-         'полдень', 'четверти', 'неделю', 'недели')
+         'послепослезавтра', 'полдень', 'четверти', 'неделю', 'недели')
 
 
 def _norm(text):
@@ -29,6 +29,11 @@ def _spell(word):
     """«панидельник» -> «понедельник»: only long words that are nearly a weekday or a relative day."""
     if len(word) < 6 or not word.isalpha() or word in KNOWN or word.startswith(tuple(ORDINALS)):return word
     return next(iter(difflib.get_close_matches(word, KNOWN, 1, 0.8)), word)
+
+
+def _chosen(t):
+    """«не в пятницу, а в субботу» -> «в субботу»: the rejected half must not be read."""
+    return re.sub(r'\bне (?:[^,]|,(?! ?а ))*?,? а ', ' ', t)
 
 
 def _number(word):
@@ -59,7 +64,7 @@ def _ordinal_day(text):
 
 def resolve_date(expr, sent, current=None):
     """expr: words from the chat, sent: local datetime of the message, current: the event's date for «на день позже»."""
-    t = _norm(expr)
+    t = _chosen(_norm(expr))
     if not t:return None
     base = sent.date() if isinstance(sent, datetime) else sent
     m = re.search(r'\bна (?:(\w+) )?(день|дня|дней|недел\w+) (позже|раньше|вперед|назад)|\b(позже|раньше) на (?:(\w+) )?(день|дня|дней|недел\w+)', t)
@@ -83,6 +88,9 @@ def resolve_date(expr, sent, current=None):
     if month and day:
         y = re.search(r'\b(20\d\d)\b', t)
         return _make(int(y[1]), month, day) if y else _nearest(base, month, day)
+    if re.search(r'\bпрошл', t):return None
+    days = {n for stem, n in WEEKDAYS if re.search(r'\b' + stem, t)} | {n for word, n in SHORT_DAYS.items() if re.search(r'\b' + word + r'\b', t)}
+    if len(days) > 1:return None  # «в пятницу или субботу», «с понедельника на вторник»: people must say which
     weekday = next((n for stem, n in WEEKDAYS if re.search(r'\b' + stem, t)), None)
     if weekday is None:weekday = next((n for word, n in SHORT_DAYS.items() if re.search(r'\b' + word + r'\b', t)), None)
     if weekday is not None and day and not month and re.search(r'\d', t):  # «в понедельник 28-го»
@@ -132,10 +140,10 @@ def _shift(current, minutes):
 
 def resolve_time(expr, current=None):
     """(start, end): 'HH:MM' or None each. «с 10 до 18», «в 12», «к пяти вечера», «в половине шестого», «на час позже»."""
-    t = _norm(expr)
+    t = _chosen(_norm(expr))
     t = re.sub(r'\b\d{1,2}(?:-?(?:го|е|ого))? (?:' + '|'.join(MONTHS) + r')\w*', ' ', t)  # «28 декабря в 12»: the date is not the hour
     t = re.sub(r'\b(\d{1,2})-(00|15|30|45)\b', r'\1:\2', t)
-    if not t.strip():return None, None
+    if not t.strip() or re.search(r'\b(?:тысяч|тыс|руб|доллар|евро|человек|камер)|[$€₽]', t):return None, None
     m = re.search(r'\bна (?:(\w+) )?(час\w*|минут\w*) (позже|раньше)|\b(позже|раньше) на (?:(\w+) )?(час\w*|минут\w*)|\bна (полчаса) (позже|раньше)', t)
     if m:
         if m[7]:return _shift(current, -30 if m[8] == 'раньше' else 30), None
@@ -147,13 +155,19 @@ def resolve_time(expr, current=None):
     if m:
         a, b = _number(m[1]) or 1, _number(m[3]) or 1
         split = m.start(3)
-        end = _clock(b, int(m[4] or 0), t[split:])
         head = t[:split]
         start = _clock(a, int(m[2] or 0), head)
+        late = start and int(start[:2]) >= 18 and b <= 6 and not re.search(r'вечер|дня', t[split:])
+        end = _clock(b, int(m[4] or 0), 'ночи' if late else t[split:])
         if start and end and end <= start:
             later = _clock(b + 12, int(m[4] or 0), '') if b < 12 else None
-            end = later if later and later > start else None
+            end = later if later and later > start else end if int(start[:2]) >= 18 and int(end[:2]) <= 8 else None  # «с 22 до 2» ends after midnight
         return start, end
+    if re.search(r'\bполноч|\bполуноч', t):return '00:00', None
+    m = re.search(r'\bчетверть ([а-я]+?)(?:ого|его)\b', t)
+    if m and m[1] in HALF:return _clock(HALF[m[1]] or 12, 15, t), None
+    m = re.search(r'\b(' + words + r') (пятнадцать|тридцать|сорок пять)\b', t)
+    if m and NUMBERS[m[1]] <= 12:return _clock(NUMBERS[m[1]], {'пятнадцать': 15, 'тридцать': 30, 'сорок пять': 45}[m[2]], t), None
     if 'полдень' in t or 'полудн' in t:return '12:00', None
     m = re.search(r'\b(?:в половин\w+|пол) ?([а-я]+?)(?:ого|его)\b', t)
     if m and m[1] in HALF:return _clock(HALF[m[1]] or 12, 30, t), None

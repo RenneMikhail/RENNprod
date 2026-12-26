@@ -17,12 +17,14 @@ class BadAnswer(RuntimeError):
 def _check_host(url):
     host = urlparse(url).hostname or ''
     allowed = {h.strip() for h in config.get('RENN_AI_ALLOW_HOSTS').split(',') if h.strip()}
-    if host == 'localhost' or host in allowed:return
+    if host == 'localhost':return
+    if host in allowed and url.startswith('https://'):return
     try:
         address = ipaddress.ip_address(host)
+        if host in allowed and address in ipaddress.ip_network('100.64.0.0/10'):return  # Tailscale: the tunnel itself is encrypted
         if address.is_loopback or address.is_private:return
     except ValueError:pass
-    raise Unavailable('Адрес модели не локальный. Разрешите его в RENN_AI_ALLOW_HOSTS, если это ваш сервер.')
+    raise Unavailable('Адрес модели не локальный. Если это ваш сервер, разрешите его в RENN_AI_ALLOW_HOSTS и подключайтесь по https или через Tailscale.')
 
 
 def model():return config.get('RENN_LLM_MODEL', 'qwen3.5:9b')

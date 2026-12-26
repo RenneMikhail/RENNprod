@@ -328,6 +328,7 @@ def utc_span(e):
     if not e['start_time']:return day, day + timedelta(days=1)
     zone = ZoneInfo(e['tz']);at = lambda t:datetime.combine(day, datetime.strptime(t, '%H:%M').time(), zone).astimezone(timezone.utc)
     start = at(e['start_time'])
+    if e['end_time'] and e['end_time'] <= e['start_time']:return start, at(e['end_time']) + timedelta(days=1)  # «с 22 до 2»
     return start, at(e['end_time']) if e['end_time'] else start + timedelta(hours=4 if e['kind'] == 'shoot' else 1)
 
 def card(c, p):

@@ -40,6 +40,15 @@ class ShootHTTPTests(unittest.TestCase):
   self.assertEqual(self.request('/api/calendar/decide',{'id':e['waiting']['id'],'yes':True},cookie=mgr)[0],200)
   self.assertEqual(self.request('/api/calendar/decide',{'id':e['waiting']['id'],'yes':True},cookie=mgr)[0],400)
   self.assertEqual(json.loads(self.request('/api/calendar/list',{},cookie=mgr)[1])['events'][0]['status'],'confirmed')
+ def test_client_and_edit_routes(self):
+  mgr=self.login('manager');op=self.login('op');post=lambda path,body,**k:self.request(path,body,**k)
+  for page in ('/edits','/clients'):self.assertEqual(self.request(page,cookie=mgr)[0],200);self.assertEqual(self.request(page,cookie=op)[0],303)
+  for page in ('/offer','/review'):self.assertEqual(self.request(page)[0],200)
+  self.assertEqual(post('/api/edits/list',{})[0],401);self.assertEqual(post('/api/edits/list',{},cookie=op)[0],403);self.assertEqual(post('/api/clients/list',{},cookie=op)[0],403)
+  r=json.loads(post('/api/intake',{'kind':'client','source':'shooting-landing','service':'reels','locale':'ru','idea':'x','contact':'y','city':'z'})[1]);token=r['page'].split('#')[1]
+  self.assertEqual(json.loads(post('/api/public/offer/get',{'token':token})[1])['state'],'preparing')
+  self.assertEqual(post('/api/public/offer/get',{'token':token},csrf=False)[0],403);self.assertEqual(post('/api/public/offer/get',{'token':'a'*32})[0],403);self.assertEqual(post('/api/public/offer/message',{'token':token,'text':''})[0],400);self.assertEqual(post('/api/public/nope',{'token':token})[0],404)
+  o=json.loads(post('/api/edits/save',{'title':'t'},cookie=mgr)[1]);d=json.loads(post('/api/edits/get',o,cookie=mgr)[1]);self.assertEqual(json.loads(post('/api/public/edit/get',{'token':d['client_token']})[1])['side'],'client')
  def test_kit_routes(self):
   op=self.login('op');mgr=self.login('manager')
   self.assertEqual(self.request('/kit',cookie=mgr)[0],200);self.assertEqual(self.request('/api/kit/partners',{},cookie=op)[0],403)

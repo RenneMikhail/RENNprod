@@ -55,6 +55,16 @@ def _said(words, text):
     return bool(want) and all(w in have or w in SMALL for w in want) and not set(want) <= SMALL
 
 
+def _place(value, text):
+    """The place must come from the talk. Endings differ («на Китай-городе»), so each long word is compared by its beginning."""
+    value = _clean(value, 160);have = _plain(text).split()
+    def heard(w):
+        stem = w[:max(3, len(w) - 2)] if len(w) > 3 else w
+        return any(x == w or len(w) > 3 and x.startswith(stem) for x in have)
+    words = [w for w in _plain(value).split() if w not in SMALL]
+    return value if words and all(heard(w) for w in words) else ''
+
+
 def take(c, chat):
     """Everything one call needs, read from the database: new messages, context, known events."""
     new = c.execute('SELECT * FROM tg_message WHERE chat_id=? AND analyzed=0 ORDER BY id LIMIT ?', (chat['chat_id'], BATCH)).fetchall()
@@ -127,10 +137,14 @@ def read(job):
         sent = datetime.fromisoformat(source['sent_at']).astimezone(zone)
         day = dates_ru.resolve_date(day_words, sent, date.fromisoformat(event['day']) if event else None)
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
-        values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _clean(item.get('place'), 160),
+        values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _place(item.get('place'), talk + ' ' + (event['place'] if event else '')),
                   'format': item.get('format') if item.get('format') in chats.FORMATS else ''}
+        base['unclear'] = time_words if time_words and not start else ''
         if action == 'update':
             if day and day < sent.date():continue
+            if day_words and not day:
+                out.append({'do': 'ask', 'values': {'title': event['title']}, 'words': day_words, **base});values['day'] = ''
+                if not any(values.values()):continue
             out.append({'do': 'update', 'values': values, **base});continue
         if day and day < sent.date():continue
         kind = item.get('kind') if item.get('kind') in chats.KINDS else 'other'
@@ -158,7 +172,7 @@ def save(c, job, changes):
     c.execute('BEGIN IMMEDIATE')
     try:
         for ch in changes:
-            v, args = ch['values'], {'quote': ch['quote'], 'source': ch['source'], 'model': model}
+            v, args = ch['values'], {'quote': ch['quote'] + (f" (время не понял: «{ch['unclear']}», уточните)" if ch.get('unclear') else ''), 'source': ch['source'], 'model': model}
             if ch['do'] == 'ask':
                 m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
                 chats.queue(c, chat['chat_id'], 'text', text=f"Похоже, вы договорились: {v['title']}, «{ch['words']}». Какое это число? Напишите, например: «28 декабря в 12».",

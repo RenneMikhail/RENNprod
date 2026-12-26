@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RENN Prod · Монтаж</title>
+<style>
+:root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;--wait:#f2c14e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{color:var(--accent)}
+header a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+header a[aria-current]{border-color:var(--accent)}
+main{padding:14px 16px 80px;max-width:720px;margin:auto}
+h1{font-size:22px;margin:8px 0}
+h2{font-size:15px;margin:22px 0 6px;color:var(--muted);font-weight:600}
+.event{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+.event.wait{border-color:var(--wait)}
+.row{display:flex;gap:12px;align-items:baseline}
+.time{flex:0 0 52px;font-variant-numeric:tabular-nums;font-weight:700}
+.name{flex:1;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.state{font-size:14px;color:var(--ok)}
+.wait .state{color:var(--wait)}
+.body{margin-left:64px}
+.ask{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+button,.button{font:inherit;cursor:pointer;min-height:44px;padding:8px 14px;margin:8px 8px 0 0;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px}
+button.primary{background:var(--accent);color:#17170f;font-weight:700}
+button:disabled{opacity:.5}
+a{color:var(--accent)}
+a.button{display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none}
+#status{min-height:24px;color:var(--accent);position:sticky;top:0;background:var(--bg);z-index:2}
+.msg{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg b{font-size:14px}
+@media(max-width:420px){.body{margin-left:0}}
+label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
+input,select,textarea{font:inherit;box-sizing:border-box;width:100%;min-height:44px;padding:8px;background:#101214;color:var(--text);border:1px solid #6e685a;border-radius:6px}
+textarea{min-height:110px}
+input[type=checkbox]{accent-color:var(--accent);width:24px;min-height:24px;height:24px;flex:none;margin:0}
+.line{display:grid;grid-template-columns:24px 1fr 64px 96px;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.line .muted{grid-column:2/-1}
+.off{opacity:.5}
+.total{font-weight:700;margin:14px 0 0}
+.warn{color:var(--wait)}
+pre{white-space:pre-wrap;font:inherit;margin:8px 0;overflow-wrap:anywhere}
+.check{display:flex;gap:10px;align-items:center}
+.pill{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 8px;margin-right:6px}
+.pill.mine{border-color:var(--accent);color:var(--accent)}
+.pill.late{border-color:var(--danger);color:var(--danger)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.card{display:block;width:100%;text-align:left;color:var(--text);border-color:var(--line);margin:8px 0;padding:12px 14px;background:var(--surface);overflow-wrap:anywhere}
+.card:hover,.card:focus-visible{border-color:var(--accent)}
+.quote{background:var(--surface);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent)}
+video{width:100%;max-height:70vh;background:#000;border-radius:8px}
+.big{font-size:22px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid img{width:100%;border-radius:6px;display:block}
+.tc{min-height:36px;padding:2px 10px;margin:0 8px 0 0;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><b>RENN Prod</b><a href="/edits" aria-current="page">Монтаж</a><a href="/clients">Клиенты</a><a href="/calendar">Календарь</a><a href="/kit">Партнёры</a><a href="/projects">Проекты</a><a href="/account">Аккаунт</a></header>
+<main>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="view"></div>
+</main>
+<script>
+const SESSION='__SESSION__',view=document.querySelector('#view'),status=document.querySelector('#status');
+async function api(path,body={}){
+ const r=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':SESSION},body:JSON.stringify(body)});
+ const j=await r.json();if(r.status===401)location.assign('/login');if(!r.ok)throw Error(j.error||'Не получилось');return j;
+}
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function button(text,act,cls){const b=el('button',text,cls);b.type='button';b.onclick=async()=>{b.disabled=true;status.textContent='';try{await act()}catch(e){status.textContent=e.message}finally{b.disabled=false}};return b}
+function link(text,href,cls){const a=el('a',text,cls);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+const tc=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const direct=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
+const SIGN={USD:'$',EUR:'€',RUB:'₽',GBP:'£'},cash=(n,c)=>n==null?'—':n.toLocaleString('ru-RU')+' '+(SIGN[c]||c);
+
+function field(box,name,label,value,opt={}){
+ const l=el('label',label),i=el(opt.area?'textarea':opt.options?'select':'input');
+ if(opt.options)for(const [v,t] of opt.options){const o=el('option',t);o.value=v;i.append(o)}else if(!opt.area)i.type=opt.type||'text';
+ if(opt.type==='number'){i.min=0;i.step=opt.step||1;i.inputMode='decimal'}
+ i.name=name;i.value=value??'';l.append(i);box.append(l);return i;
+}
+const number=v=>v===''?null:Number(v);
+async function copy(text,done){try{await navigator.clipboard.writeText(text);status.textContent=done}catch(e){prompt_(text)}}
+function prompt_(text){const t=el('textarea');t.value=text;t.readOnly=true;status.replaceChildren(el('div','Скопируйте текст:'),t);t.select()}
+const CUR=['USD','EUR','RUB','GBP'].map(x=>[x,x]),LANG=[['en','английский'],['ru','русский'],['es','испанский']];
+
+const HELLO={
+ en:(t,u)=>`Hi! Here is the page for “${t}”. You can watch each version there and leave comments right on the video, no sign-up needed: ${u}`,
+ es:(t,u)=>`¡Hola! Esta es la página de «${t}». Ahí puede ver cada versión y dejar comentarios en el vídeo, sin registrarse: ${u}`,
+ ru:(t,u)=>`Здравствуйте! Это страница «${t}». Там можно смотреть версии и оставлять правки прямо по видео, без регистрации: ${u}`};
+const page=token=>location.origin+'/review#'+token;
+async function list(){
+ history.replaceState(null,'','/edits');const d=await api('/api/edits/list');view.replaceChildren(el('h1','Монтаж'));
+ view.append(button('Новый заказ',()=>form({}),'primary'));
+ const sums=Object.entries(d.margin).map(([c,n])=>cash(n,c)).join(' + ');
+ if(d.orders.length)view.append(el('p','Маржа по заказам: '+(sums||'пока не посчитана')+(d.margin_unknown?`. Без цены или курса: ${d.margin_unknown}`:''),'muted'));
+ else view.append(el('p','Заказов пока нет. Создайте первый или возьмите заявку в разделе «Клиенты».'));
+ let part;
+ for(const o of d.orders){
+  const p=o.turn==='manager'?'Ваш ход':o.turn?'Ждём клиента или монтажёра':'Закрытые и на паузе';
+  if(p!==part){part=p;view.append(el('h2',p))}
+  const b=button('',()=>open_(o.id),'card');b.append(el('div',o.title,'name'));
+  const s=el('div');s.append(el('span',o.status_name,'pill'+(o.turn==='manager'?' mine':'')));if(o.late)s.append(el('span','Срок прошёл','pill late'));if(o.version)s.append(el('span','версия '+o.version,'muted'));b.append(s);
+  b.append(el('div',[o.client_name||'клиент не указан',o.editor_name?'монтажёр '+o.editor_name:'монтажёра нет',o.deadline_client&&'сдать '+o.deadline_client.split('-').reverse().slice(0,2).join('.')].filter(Boolean).join(' · '),'muted'));
+  b.append(el('div','Маржа '+cash(o.margin,o.client_currency),'muted'));view.append(b);
+ }
+}
+function form(o){
+ view.replaceChildren(el('h1',o.id?'Условия заказа':'Новый заказ'));const f=el('form'),g=()=>{const d=el('div',null,'two');f.append(d);return d};
+ field(f,'title','Название',o.title).required=true;let r=g();
+ field(r,'client_name','Клиент',o.client_name);field(r,'client_contact','Контакт клиента',o.client_contact);
+ field(r,'client_lang','Язык клиента',o.client_lang||'en',{options:LANG});field(r,'format','Формат',o.format);
+ field(f,'brief','Задача для монтажёра. Без имени клиента и цен',o.brief,{area:1});
+ field(f,'source_url','Ссылка на исходники',o.source_url,{type:'url'});field(f,'reference_url','Ссылка на пример',o.reference_url,{type:'url'});r=g();
+ field(r,'client_price','Цена клиенту',o.client_price,{type:'number'});field(r,'client_currency','Валюта',o.client_currency||'USD',{options:CUR});
+ field(r,'editor_cost','Монтажёру',o.editor_cost,{type:'number'});field(r,'editor_currency','Валюта',o.editor_currency||'RUB',{options:CUR});
+ field(r,'fees','Комиссии и налог, в валюте клиента',o.fees,{type:'number'});field(r,'rate','Курс: сколько валюты монтажёра за 1 валюту клиента',o.rate,{type:'number',step:'any'});
+ field(r,'editor_name','Монтажёр',o.editor_name);field(r,'editor_contact','Контакт монтажёра',o.editor_contact);
+ field(r,'deadline_editor','Срок монтажёру',o.deadline_editor,{type:'date'});field(r,'deadline_client','Срок клиенту',o.deadline_client,{type:'date'});
+ field(r,'rounds','Кругов правок в цене',o.rounds??2,{type:'number'});
+ const b=el('button','Сохранить','primary');f.append(b,button('Назад',()=>o.id?open_(o.id):list()));
+ f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));for(const k of ['client_price','editor_cost','fees','rate','rounds'])v[k]=number(v[k]);if(v.rounds==null)v.rounds=2;if(o.id)v.id=o.id;b.disabled=true;try{const x=await api('/api/edits/save',v);await open_(x.id);status.textContent='Сохранено'}catch(err){status.textContent=err.message}finally{b.disabled=false}};
+ view.append(f);
+}
+async function open_(id){
+ const o=await api('/api/edits/get',{id});history.replaceState(null,'','/edits?id='+id);view.replaceChildren(button('← Все заказы',list),el('h1',o.title));
+ const s=el('div');s.append(el('span',o.status_name,'pill'+(o.turn==='manager'?' mine':'')));view.append(s);
+ view.append(el('p',`Клиенту ${cash(o.client_price,o.client_currency)}, монтажёру ${cash(o.editor_cost,o.editor_currency)}. Маржа ${cash(o.margin,o.client_currency)}`+(o.margin==null&&o.client_price!=null&&o.editor_cost!=null?', укажите курс':'')+(o.rate?` по курсу ${o.rate} от ${o.rate_date}`:''),'muted'));
+ if(o.rounds_used>o.rounds)view.append(el('p',`Кругов правок уже ${o.rounds_used}, в цену входит ${o.rounds}. Договоритесь о доплате.`,'warn'));
+ const latest=o.versions[0];
+ if(latest)versionBox(o,latest,true);
+ const add=el('details');add.append(el('summary','Добавить версию ссылкой'));const u=field(add,'u','Ссылка на видео','',{type:'url'});add.append(button('Добавить',async()=>{await api('/api/edits/version',{id,url:u.value});await open_(id)}));view.append(add);
+ view.append(el('h2','Ссылки'));
+ view.append(button('Скопировать сообщение клиенту',()=>copy(HELLO[o.client_lang](o.title,page(o.client_token)),'Сообщение клиенту скопировано')),button('Скопировать сообщение монтажёру',()=>copy(`Привет! Заказ «${o.title}»: задача, исходники, правки и загрузка версий здесь: ${page(o.editor_token)}`,'Сообщение монтажёру скопировано')));
+ const more=el('details');more.append(el('summary','Статус, условия, замена ссылок'));
+ const st=field(more,'st','Статус',o.status,{options:Object.entries(o.statuses)});more.append(button('Поменять статус',async()=>{await api('/api/edits/status',{id,status:st.value});await open_(id)}),button('Изменить условия',()=>form(o)));
+ for(const [side,t] of [['client','клиента'],['editor','монтажёра']])more.append(button('Новая ссылка для '+t,async()=>{await api('/api/edits/link',{id,side});await open_(id);status.textContent='Старая ссылка больше не работает. Отправьте новую.'}));
+ view.append(more);
+ if(o.versions.length>1){view.append(el('h2','Прошлые версии'));for(const v of o.versions.slice(1))versionBox(o,v,false)}
+}
+function versionBox(o,v,active){
+ const box=el('div',null,'event');box.append(el('div','Версия '+v.n+(v.verdict==='approved'?', принята':v.verdict?', есть правки':v.sent_at?', у клиента':''),'name'));
+ if(active&&direct(v.url)){const m=el('video');m.src=v.url;m.controls=true;m.preload='metadata';m.playsInline=true;box.append(m)}
+ box.append(link('Открыть видео',v.url));if(v.note)box.append(el('div','Монтажёр: '+v.note,'quote'));
+ const rows=[];
+ for(const c of v.comments){
+  const q=el('div',null,'ask');q.append(el('div',(c.ms!=null?tc(c.ms)+' · ':'')+(c.side==='client'?'клиент':'вы')+(c.passed?(c.done?' · сделано':' · у монтажёра'):''),'muted'));
+  q.append(el('div',c.text));if(c.text_ru)q.append(el('div','Перевод модели: '+c.text_ru,'muted'));
+  if(active&&c.side==='client'&&!c.passed){const l=el('label',null,'check'),k=el('input');k.type='checkbox';k.checked=true;l.append(k,document.createTextNode('Передать монтажёру'));const t=el('textarea');t.style.minHeight='60px';t.value=c.text_ru||c.text;t.setAttribute('aria-label','Текст правки для монтажёра');q.append(l,t);rows.push({c,k,t})}
+  else if(c.passed&&c.for_editor!==c.text)q.append(el('div','Монтажёру: '+c.for_editor));
+  box.append(q);
+ }
+ if(active&&!['approved','paid','closed','cancelled'].includes(o.status)){
+  if(!v.sent_at)box.append(button('Показать клиенту',async()=>{await api('/api/edits/send',{version:v.id});await open_(o.id);status.textContent='Клиент видит версию '+v.n+' по своей ссылке'},'primary'));
+  const extra=field(box,'extra','Правка от вас','',{area:1});extra.style.minHeight='60px';
+  box.append(button('Передать правки монтажёру',async()=>{await api('/api/edits/pass',{version:v.id,items:rows.filter(r=>r.k.checked).map(r=>({id:r.c.id,text:r.t.value})),extra:extra.value});await open_(o.id);status.textContent='Правки переданы монтажёру'},rows.length?'primary':''));
+ }
+ view.append(box);
+}
+const start=new URLSearchParams(location.search).get('id');(start?open_(start):list()).catch(e=>status.textContent=e.message);
+</script>
+</body>
+</html>

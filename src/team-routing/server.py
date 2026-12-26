@@ -113,6 +113,8 @@ class Handler(AccessMixin,BaseHTTPRequestHandler):
                         c.execute("UPDATE notification SET channel=?,status='queued' WHERE id=?",(p['channel'],p['id']))
                     elif action=='/api/intake':
                         intake_id=intake_delivery.save(c,p)
+                        import deals
+                        deals.schema(c);page=deals.for_intake(c,intake_id)
                     else:
                         view=core.workspace_view(p['order'],p['actor'])
                         if not p['body'].strip():raise ValueError('Пустое сообщение')
@@ -120,7 +122,7 @@ class Handler(AccessMixin,BaseHTTPRequestHandler):
                         if not p.get('no_finance'):raise ValueError('Подтвердите отсутствие финансовых данных')
                         c.execute('INSERT INTO message VALUES(?,?,?,?,?)',(core.uid(),view['id'],p['actor'],p['body'][:2000],core.now()))
                 result={'status':'saved'}
-                if action=='/api/intake':result['id']=intake_id
+                if action=='/api/intake':result.update(id=intake_id,**({'page':'/offer#'+page} if page else {}))
             else:return self.send({'error':'Not found'},404)
             self.send(result)
         except (ValueError,KeyError,TypeError,core.sqlite3.IntegrityError) as e:self.send({'error':str(e)},400)

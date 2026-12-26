@@ -87,7 +87,7 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   if (submitting || !form.reportValidity()) return;
   const token = document.querySelector('meta[name="rp-local-session"]')?.content;
-  if (location.origin !== "http://127.0.0.1:8766" || !location.pathname.startsWith("/shooting") || !token || token === "__SESSION__") {
+  if (!location.pathname.startsWith("/shooting") || !token || token === "__SESSION__") {
     showStatus("offline");
     const draft = new URLSearchParams({service:service.value,idea:document.querySelector("#idea").value,lang:locale});
     const link = document.createElement("a");
@@ -119,6 +119,13 @@ form.addEventListener("submit", async event => {
       return;
     }
     showStatus("saved", result.id);
+    if (/^\/offer#[\w-]{20,80}$/.test(result.page || "")) {
+      const link = document.createElement("a");
+      link.href = result.page;
+      link.textContent = locale === "en" ? " Open your page: the manager, the estimate and the dates will be there →" : " Открыть вашу страницу: там будут менеджер, расчёт и даты →";
+      link.style.textDecoration = "underline";
+      status.append(link);
+    }
     // Do not erase a newer draft edited while this request was in flight.
     if (requestId === submittedRequestId) {
       draftStore?.clear();
@@ -135,7 +142,7 @@ form.addEventListener("submit", async event => {
 applyLocale("ru");
 
 // Recover a form opened from a standalone preview, without sending the draft in HTTP URLs.
-if (location.origin === "http://127.0.0.1:8766" && location.hash.startsWith("#brief=")) {
+if (location.pathname.startsWith("/shooting") && location.hash.startsWith("#brief=")) {
   try {
     const draft = new URLSearchParams(decodeURIComponent(location.hash.slice(7)));
     applyLocale(draft.get("lang") || "ru");

@@ -1,8 +1,26 @@
 import unittest
 from datetime import date, datetime
+import dates_ru
 from dates_ru import resolve_date, resolve_time
 
 SAT = datetime(2026, 12, 26, 15)
+
+
+class ChoiceTests(unittest.TestCase):
+    SENT = datetime(2026, 12, 23, 12)  # Wednesday
+
+    def test_either_or_and_past_are_asked(self):
+        for words in ('в пятницу или субботу', 'с понедельника на вторник', 'в прошлую пятницу'):
+            with self.subTest(words):self.assertIsNone(dates_ru.resolve_date(words, self.SENT))
+
+    def test_the_rejected_half_is_not_read(self):
+        self.assertEqual(dates_ru.resolve_date('не в пятницу, а в субботу', self.SENT).isoformat(), '2026-12-26')
+        self.assertEqual(dates_ru.resolve_time('не в 12, а в 14'), ('14:00', None))
+        self.assertEqual(dates_ru.resolve_date('послепослезавтра', self.SENT).isoformat(), '2026-12-26')
+
+    def test_spoken_times(self):
+        for words, expected in (('десять тридцать', ('10:30', None)), ('четверть третьего', ('14:15', None)), ('в полночь', ('00:00', None)), ('с 22 до 2', ('22:00', '02:00')), ('в 15 тысяч', (None, None)), ('с 11 до 3', ('11:00', '15:00'))):
+            with self.subTest(words):self.assertEqual(dates_ru.resolve_time(words), expected)
 
 
 class DateTests(unittest.TestCase):

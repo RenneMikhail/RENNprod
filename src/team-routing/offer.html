@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>RENN Prod</title>
+<style>
+:root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;--wait:#f2c14e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{color:var(--accent)}
+header a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+header a[aria-current]{border-color:var(--accent)}
+main{padding:14px 16px 80px;max-width:720px;margin:auto}
+h1{font-size:22px;margin:8px 0}
+h2{font-size:15px;margin:22px 0 6px;color:var(--muted);font-weight:600}
+.event{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+.event.wait{border-color:var(--wait)}
+.row{display:flex;gap:12px;align-items:baseline}
+.time{flex:0 0 52px;font-variant-numeric:tabular-nums;font-weight:700}
+.name{flex:1;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.state{font-size:14px;color:var(--ok)}
+.wait .state{color:var(--wait)}
+.body{margin-left:64px}
+.ask{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+button,.button{font:inherit;cursor:pointer;min-height:44px;padding:8px 14px;margin:8px 8px 0 0;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px}
+button.primary{background:var(--accent);color:#17170f;font-weight:700}
+button:disabled{opacity:.5}
+a{color:var(--accent)}
+a.button{display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none}
+#status{min-height:24px;color:var(--accent);position:sticky;top:0;background:var(--bg);z-index:2}
+.msg{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg b{font-size:14px}
+@media(max-width:420px){.body{margin-left:0}}
+label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
+input,select,textarea{font:inherit;box-sizing:border-box;width:100%;min-height:44px;padding:8px;background:#101214;color:var(--text);border:1px solid #6e685a;border-radius:6px}
+textarea{min-height:110px}
+input[type=checkbox]{accent-color:var(--accent);width:24px;min-height:24px;height:24px;flex:none;margin:0}
+.line{display:grid;grid-template-columns:24px 1fr 64px 96px;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.line .muted{grid-column:2/-1}
+.off{opacity:.5}
+.total{font-weight:700;margin:14px 0 0}
+.warn{color:var(--wait)}
+pre{white-space:pre-wrap;font:inherit;margin:8px 0;overflow-wrap:anywhere}
+.check{display:flex;gap:10px;align-items:center}
+.pill{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 8px;margin-right:6px}
+.pill.mine{border-color:var(--accent);color:var(--accent)}
+.pill.late{border-color:var(--danger);color:var(--danger)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.card{display:block;width:100%;text-align:left;color:var(--text);border-color:var(--line);margin:8px 0;padding:12px 14px;background:var(--surface);overflow-wrap:anywhere}
+.card:hover,.card:focus-visible{border-color:var(--accent)}
+.quote{background:var(--surface);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent)}
+video{width:100%;max-height:70vh;background:#000;border-radius:8px}
+.big{font-size:22px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid img{width:100%;border-radius:6px;display:block}
+.tc{min-height:36px;padding:2px 10px;margin:0 8px 0 0;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><b>RENN Prod</b></header>
+<main>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="view"></div>
+</main>
+<script>
+const WORDS={
+ ru:{gone:'Ссылка больше не действует. Попросите менеджера прислать новую.',fail:'Не получилось, попробуйте ещё раз',manager:'Ваш менеджер',tg:'Написать в Telegram',none:'Менеджер скоро возьмёт заявку. Его имя появится здесь.',preparing:'Мы получили вашу заявку. Менеджер готовит расчёт и предложит даты.',price:'Примерная стоимость',from:'от',dates:'Даты',city:'Город',what:'Что сделаем',board:'Раскадровка',samples:'Примеры',author:'Работа специалиста, который будет делать ваш проект',renn:'Работа RENN Prod',reference:'Ориентир по уровню. Это не наша работа',approx:'Это предварительный расчёт. Точную сумму менеджер подтвердит до начала работы.',yes:'Подходит, обсудим детали',agreed:'Спасибо! Менеджер свяжется с вами и согласует детали.',closed:'Эта заявка закрыта. Если снова понадобится съёмка или монтаж, напишите нам здесь.',chat:'Вопросы',you:'Вы',ask:'Ваш вопрос или пожелание',send:'Отправить',sent:'Отправлено'},
+ en:{gone:'This link no longer works. Please ask your manager for a new one.',fail:'Something went wrong, please try again',manager:'Your manager',tg:'Message on Telegram',none:'A manager will pick up your request soon. Their name will appear here.',preparing:'We have your request. Your manager is preparing an estimate and dates.',price:'Estimated cost',from:'from',dates:'Dates',city:'City',what:'What we will do',board:'Storyboard',samples:'Examples',author:'Work by the specialist who will do your project',renn:'Work by RENN Prod',reference:'A reference for the level of quality. This is not our work',approx:'This is an estimate. Your manager will confirm the exact price before work starts.',yes:'Looks good, let’s talk',agreed:'Thank you! Your manager will contact you to agree on the details.',closed:'This request is closed. If you need us again, write to us here.',chat:'Questions',you:'You',ask:'Your question or request',send:'Send',sent:'Sent'},
+ es:{gone:'Este enlace ya no funciona. Pida uno nuevo a su gestor.',fail:'Algo ha fallado, inténtelo de nuevo',manager:'Su gestor',tg:'Escribir por Telegram',none:'Un gestor atenderá pronto su solicitud. Su nombre aparecerá aquí.',preparing:'Hemos recibido su solicitud. Su gestor está preparando el presupuesto y las fechas.',price:'Coste aproximado',from:'desde',dates:'Fechas',city:'Ciudad',what:'Qué haremos',board:'Guion gráfico',samples:'Ejemplos',author:'Trabajo del especialista que hará su proyecto',renn:'Trabajo de RENN Prod',reference:'Referencia del nivel de calidad. No es un trabajo nuestro',approx:'Es un presupuesto orientativo. Su gestor confirmará el precio exacto antes de empezar.',yes:'Me encaja, hablemos',agreed:'¡Gracias! Su gestor le contactará para concretar los detalles.',closed:'Esta solicitud está cerrada. Si nos necesita de nuevo, escríbanos aquí.',chat:'Preguntas',you:'Usted',ask:'Su pregunta o petición',send:'Enviar',sent:'Enviado'}};
+let T=WORDS[(navigator.language||'en').slice(0,2)]||WORDS.en;
+
+const SESSION='__SESSION__',view=document.querySelector('#view'),status=document.querySelector('#status');
+async function api(path,body={}){
+ const r=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Local-Session':SESSION},body:JSON.stringify(body)});
+ const j=await r.json();if(r.status===403)throw Error(T.gone);if(!r.ok)throw Error(j.error||T.fail);return j;
+}
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function button(text,act,cls){const b=el('button',text,cls);b.type='button';b.onclick=async()=>{b.disabled=true;status.textContent='';try{await act()}catch(e){status.textContent=e.message}finally{b.disabled=false}};return b}
+function link(text,href,cls){const a=el('a',text,cls);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+const tc=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const direct=u=>/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
+const SIGN={USD:'$',EUR:'€',RUB:'₽',GBP:'£'},cash=(n,c)=>n==null?'—':n.toLocaleString('ru-RU')+' '+(SIGN[c]||c);
+
+const token=location.hash.slice(1);
+async function load(){
+ const d=await api('/api/public/offer/get',{token});T=WORDS[d.lang];document.documentElement.lang=d.lang;document.title=d.title+' · RENN Prod';view.replaceChildren(el('h1',d.title));
+ const m=el('div',null,'event');m.append(el('div',T.manager,'muted'));if(d.manager){m.append(el('div',d.manager.name,'big'));if(d.manager.telegram)m.append(link(T.tg,d.manager.telegram,'button'))}else m.append(el('div',T.none));view.append(m);
+ if(d.state!=='offer')view.append(el('p',T[d.state]));
+ const o=d.offer;if(o){
+  const a=o.price_from.toLocaleString(d.lang)+(o.price_to!=null&&o.price_to!==o.price_from?' – '+o.price_to.toLocaleString(d.lang):'');
+  view.append(el('h2',T.price),el('div',(o.price_to==null?T.from+' ':'')+a+' '+(SIGN[o.currency]||o.currency),'big'),el('p',T.approx,'muted'),el('h2',T.dates),el('div',o.dates));if(o.region)view.append(el('h2',T.city),el('div',o.region));view.append(el('h2',T.what),el('div',o.summary,'quote'));
+  if(o.storyboard.length){view.append(el('h2',T.board));const g=el('div',null,'grid');o.storyboard.forEach((f,i)=>{const c=el('div');if(f.url){const p=el('img');p.src=f.url;p.alt='';p.loading='lazy';p.referrerPolicy='no-referrer';c.append(p)}c.append(el('div',(i+1)+'. '+f.text));g.append(c)});view.append(g)}
+  if(o.samples.length){view.append(el('h2',T.samples));for(const s of o.samples){const c=el('div',null,'msg');c.append(link(s.title,s.url),el('div',T[s.label],'muted'));view.append(c)}}
+  if(d.state==='offer')view.append(button(T.yes,async()=>{await api('/api/public/offer/yes',{token,version:d.version});await load()},'primary'));
+ }
+ view.append(el('h2',T.chat));for(const x of d.messages){const q=el('div',null,'msg');q.append(el('b',x.side==='client'?T.you:(d.manager?.name||'RENN Prod')),el('div',x.text));view.append(q)}
+ const l=el('label',T.ask),t=el('textarea');t.maxLength=3000;l.append(t);view.append(l,button(T.send,async()=>{if(!t.value.trim())return;await api('/api/public/offer/message',{token,text:t.value});await load();status.textContent=T.sent}));
+}
+addEventListener('hashchange',()=>location.reload());load().catch(e=>status.textContent=e.message);
+</script>
+</body>
+</html>
