@@ -50,8 +50,9 @@ SMALL = {'в', 'во', 'на', 'к', 'ко', 'с', 'со', 'до', 'по', 'и'}
 def _plain(text):return re.sub(r'[^a-zа-я0-9]+', ' ', str(text).lower().replace('ё', 'е')).strip()
 
 def _said(words, text):
-    """The quoted words must really be in the conversation; only a preposition may differ."""
-    want, have = _plain(words).split(), set(_plain(text).split())
+    """The quoted words must really be in the conversation; only a preposition or the ending of a number («30-е» and «30-го») may differ."""
+    def split(x):return _plain(re.sub(r'(\d)-?(?:ого|его|ому|ему|го|му|ое|ее|ые|е|й|я|м|х)\b', r'\1', str(x).lower().replace('ё', 'е'))).split()
+    want, have = split(words), set(split(text))
     return bool(want) and all(w in have or w in SMALL for w in want) and not set(want) <= SMALL
 
 
@@ -142,8 +143,8 @@ def read(job):
         base['unclear'] = time_words if time_words and not start else ''
         if action == 'update':
             if day and day < sent.date():continue
-            if day_words and not day:
-                out.append({'do': 'ask', 'values': {'title': event['title']}, 'words': day_words, **base});values['day'] = ''
+            if not day and str(item.get('day_words') or '').strip():  # moved, but the date is unclear or misquoted: never lose it silently
+                out.append({'do': 'ask', 'values': {'title': event['title']}, 'words': day_words, **base})
                 if not any(values.values()):continue
             out.append({'do': 'update', 'values': values, **base});continue
         if day and day < sent.date():continue
@@ -175,7 +176,7 @@ def save(c, job, changes):
             v, args = ch['values'], {'quote': ch['quote'] + (f" (время не понял: «{ch['unclear']}», уточните)" if ch.get('unclear') else ''), 'source': ch['source'], 'model': model}
             if ch['do'] == 'ask':
                 m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
-                chats.queue(c, chat['chat_id'], 'text', text=f"Похоже, вы договорились: {v['title']}, «{ch['words']}». Какое это число? Напишите, например: «28 декабря в 12».",
+                chats.queue(c, chat['chat_id'], 'text', text=f"Похоже, вы договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «28 декабря в 12».",
                             reply_parameters={'message_id': m['tg_message_id'], 'allow_sending_without_reply': True})
                 made += 1;continue
             if ch['do'] == 'create':
@@ -188,6 +189,8 @@ def save(c, job, changes):
             event = chats._event(c, ch['event_id'])
             if not event or event['status'] == 'cancelled' or event['order_id'] != chat['order_id']:continue
             touched.add(event['id'])
+            if ch['do'] == 'update' and not event['format'] and v.get('format') and not any(v[k] for k in v if k != 'format'):  # a detail for the gear list, not worth a card
+                c.execute('UPDATE calendar_event SET format=? WHERE id=?', (v['format'], event['id']));continue
             made += bool(chats.cancel_event(c, chat['chat_id'], event['id'], **args) if ch['do'] == 'cancel' else chats.change_event(c, chat['chat_id'], event['id'], v, **args))
         for message_id, event_id in job['cards'].items():
             if not made and event_id not in touched:

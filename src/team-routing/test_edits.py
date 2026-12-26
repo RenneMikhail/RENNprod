@@ -126,5 +126,15 @@ class OutageTests(EditBase):
         self.say('перенесли на следующей неделе');self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'на следующей неделе'})
         self.assertTrue(any('Какое это число' in r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')))
 
+    def test_number_endings_and_misquoted_dates(self):
+        self.agreed();self.say('Перенесли на 30-е, время то же');self.analyze({'action': 'update', 'ref': 'E1', 'day_words': '30-го'})
+        self.assertEqual(self.rows('SELECT day FROM calendar_event')[0]['day'], '2099-12-30')
+        self.say('Съёмку переносим');self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'в четверг'});self.assertIn('Какое это число', self.rows('SELECT payload FROM chat_outbox ORDER BY id DESC LIMIT 1')[0]['payload'])
+        self.assertEqual(self.rows('SELECT day FROM calendar_event')[0]['day'], '2099-12-30')
+
+    def test_a_format_alone_makes_no_card(self):
+        self.agreed();before = len(self.rows('SELECT 1 FROM proposal'));self.say('На подкаст беру две петлички');self.analyze({'action': 'update', 'ref': 'E1', 'format': 'podcast'})
+        self.assertEqual(len(self.rows('SELECT 1 FROM proposal')), before);self.assertEqual(self.rows('SELECT format FROM calendar_event')[0]['format'], 'podcast')
+
 
 if __name__ == '__main__':unittest.main()
