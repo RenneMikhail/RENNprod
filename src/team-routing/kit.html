@@ -92,8 +92,8 @@ async function estimate(change){
    const row=el('div',null,'line'+(i.on?'':' off')),on=el('input'),qty=el('input'),price=el('input');
    on.type='checkbox';on.checked=i.on;on.setAttribute('aria-label','Берём: '+i.name);on.onchange=()=>{i.on=on.checked;row.classList.toggle('off',!i.on);count()};
    qty.type='number';qty.min=0;qty.value=i.qty;qty.setAttribute('aria-label','Количество: '+i.name);qty.oninput=()=>{i.qty=Math.max(0,parseInt(qty.value)||0);count()};
-   price.inputMode='numeric';price.placeholder='уточн.';price.value=i.price??'';price.setAttribute('aria-label','Цена за смену: '+i.name);
-   const note=el('div',null,'muted');const about=()=>{note.textContent=[i.note,i.price==null?'':[i.price_max>i.price?range(i.price,i.price_max,i.currency)+' за смену':'',i.source,i.stale?'цена старая, проверьте':''].filter(Boolean).join(', ')].filter(Boolean).join(' · ')};
+   price.inputMode='numeric';price.placeholder='уточн.';price.value=i.price??'';price.setAttribute('aria-label','Цена: '+i.name);
+   const note=el('div',null,'muted');const about=()=>{note.textContent=[i.note,i.price==null?'':[i.price_max>i.price?range(i.price,i.price_max,i.currency):'',i.source,i.stale?'цена старая, проверьте':''].filter(Boolean).join(', ')].filter(Boolean).join(' · ')};
    price.onchange=()=>{const v=price.value.replace(/\s/g,'');if(v&&!/^\d+$/.test(v)){status.textContent='Цена: целое число или пусто';price.value=i.price??'';return}
     Object.assign(i,{price:v?+v:null,price_max:v?+v:null,currency:v?(i.currency||money.value):'',source:v?'введено вручную':'',checked_at:v?new Date().toISOString().slice(0,10):'',stale:false});about();count()};
    about();row.append(on,el('span',i.name),qty,price,note);list.append(row);
