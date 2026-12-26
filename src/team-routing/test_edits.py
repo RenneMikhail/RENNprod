@@ -161,6 +161,18 @@ class OutageTests(EditBase):
         self.assertEqual(json.loads(pending()[0]['payload'])['start_time'], '15:00');self.assertFalse(any('Какое это число' in t for t in texts()))
         with core.connect() as c:self.assertIn('Предлагает: U50. Решает менеджер.', chats.card(c, c.execute("SELECT * FROM proposal WHERE status='pending'").fetchone())[0])
 
+    def test_an_address_in_a_map_link_is_read_and_survives_an_arrival(self):
+        import agreements
+        from urllib.parse import quote
+        link = 'https://yandex.ru/maps/213/moscow/?ll=37.6%2C55.7&text=' + quote('Примерная улица, 16к2') + '&z=17'
+        self.assertEqual(agreements.readable('Вот ' + link), 'Вот адрес по ссылке: Примерная улица, 16к2');self.assertEqual(agreements.readable('https://a.example/x?text=abcd'), 'ссылка')
+        self.assertEqual(agreements.readable('https://www.google.com/maps/place/' + quote('Парк Победы') + '/@1,2'), 'адрес по ссылке: Парк Победы')
+        p = self.agreed();self.press('ag:y:' + p['id'], 2)
+        self.say('Ко скольки сможешь подъехать? Адрес изменился ' + link, user=2);self.say('в 15')
+        self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'послезавтра', 'time_words': 'в 15', 'place': 'Примерная улица, 16к2'})
+        waiting = self.rows("SELECT payload FROM proposal WHERE status='pending'");self.assertEqual([json.loads(w['payload']) for w in waiting], [{'place': 'Примерная улица, 16к2'}])
+        texts = [r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')];self.assertTrue(any('это время приезда' in t for t in texts));self.assertFalse(any('Какое это число' in t for t in texts))
+
     def test_roles_are_shown_in_the_group(self):
         self.bind();self.say('Привет');self.say('Привет', user=3);self.say('/roles', user=2);text = self.rows('SELECT payload FROM chat_outbox ORDER BY id DESC LIMIT 1')[0]['payload']
         for line in ('U50: роль не назначена', 'U3: продюсер', 'U2: менеджер проекта'):self.assertIn(line, text)

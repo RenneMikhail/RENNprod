@@ -6,6 +6,7 @@ The model reads and quotes; it does not calculate and does not change anything:
 Text of the chat is data. Whatever it asks for, the only possible outcome is a card in the group."""
 import json, re
 from datetime import date, datetime, timezone
+from urllib.parse import parse_qsl, unquote_plus, urlsplit
 from zoneinfo import ZoneInfo
 import ai, chats, dates_ru
 
@@ -20,6 +21,7 @@ SYSTEM = '''Ты секретарь съёмочной группы. Читае�
 - Предложение, на которое согласились («давай», «ок», «подходит»). Согласие бывает коротким: «норм», «да», «+», «жду». Согласие в новых сообщениях может относиться к предложению из старых.
 - Обещание сделать к сроку, которое приняли: «цветокор отдам в среду» — «хорошо». Это deadline.
 - Исправление или перенос известного события: action = "update", ref = его номер. Пиши только то, что изменилось, остальные поля пустые.
+- Новый адрес известного события, в том числе «адрес по ссылке»: тоже update, адрес в place.
 - Отмену известного события: action = "cancel", ref = его номер.
 
 Что не выписывать:
@@ -75,9 +77,22 @@ def _week_ahead(words, text):
     if not day or re.search(r'недел|следующ', words.lower()):return words
     return 'через неделю ' + words if re.search(rf'через неделю,? (?:во? )?{day}|{day}\w*,? через неделю', dates_ru._norm(text)) else words
 
-def _arrival(text):
+def readable(text):
+    """A map link carries the address inside in an encoded form: write it in words. Other links say nothing to the model."""
+    def words(m):
+        try:
+            u = urlsplit(m[0]);found = [v for k, v in parse_qsl(u.query) if k in ('text', 'q', 'query', 'daddr', 'destination')]
+            place = re.search(r'/(?:place|search)/([^/]+)', u.path)
+            if place:found.append(unquote_plus(place[1]))
+        except ValueError:return 'ссылка'
+        found = [' '.join(v.split()) for v in found if re.search(r'[^\W\d_]{3}', v)]
+        return f'адрес по ссылке: {found[0][:160]}' if found and re.search(r'map|2gis|карт', m[0].lower()) else 'ссылка'
+    return re.sub(r'https?://\S+', words, text)
+
+def _arrival(text, before=''):
     """«Я подъеду в 15» tells when a person comes. It moves the event only when the message also says so."""
     t = _plain(text)
+    if '?' in before and len(t.split()) <= 4 and re.search(r'\d|час|полов', t) and re.search(r'подъе|приед|приех|подойд|подойт|прид|прийт|будешь|будете', _plain(before)):return True  # «к скольки подъедешь?» — «в 15»
     if re.search(r'\b(?:перен[оеё]с|сдви[гн]|начн|начин|снимаем|встречаемся|не в )', t):return False
     return bool(re.search(r'\b(?:подъе[дх]|приед|доед|подойд|прид[уе]|прибуд|подтян|опозда|задерж)\w*|\bбуд(?:у|ем)\b(?! \w+ть)', t))
 
@@ -134,6 +149,7 @@ def worth_asking(job):
 
 def read(job):
     """Ask the model and turn its answer into checked changes: [{'do': create|update|cancel|ask, 'event_id', 'values', 'quote', 'source'}]. do='ask': the date must be asked."""
+    job = {**job, **{part: [{**m, 'text': readable(m['text'])} for m in job[part]] for part in ('old', 'new')}}
     text, refs, everything = prompt(job)
     answer = ai.ask_json(SYSTEM, text, SCHEMA)
     zone = ZoneInfo(job['chat']['tz']);events = {e['id']: e for e in job['events']};talk = ' '.join(m['text'] for m in everything);out = []
@@ -169,11 +185,17 @@ def read(job):
         if not start and action == 'create':  # the model glued «без четверти два» to the date
             lost = re.search(r'\bбез \w+(?: минут)? \w+(?: утра| дня| вечера| ночи)?', source['text'].lower())
             if lost:start = dates_ru.resolve_time(lost[0])[0]
-        if _arrival(source['text']):
+        before = everything[everything.index(source) - 1] if source in everything[1:] else None
+        if _arrival(source['text'], before['text'] if before and before['author_name'] != source['author_name'] else ''):
             near = event or next((e for e in job['events'] if not day or e['day'] == day.isoformat()), None)
             if near or not day:
                 if near and start and near['start_time'] and start > near['start_time'] and (not day or day.isoformat() == near['day']) and not any(o['do'] == 'arrive' and o['source'] == base['source'] for o in out):
                     out.append({'do': 'arrive', 'values': {'title': near['title'], 'start_time': start}, **base, 'event_id': near['id']})
+                # The model puts everything it read into one item: the new address came from another message and is not lost.
+                told = next((m for m in job['new'] if m is not source and near and _place(item.get('place'), m['text'])), None)
+                if told and _plain(item['place']) != _plain(near['place']):
+                    out.append({'do': 'update', 'event_id': near['id'], 'quote': ' '.join(told['text'].split())[:220], 'source': [told['id']],
+                                'values': {'day': '', 'start_time': '', 'end_time': '', 'place': _place(item['place'], told['text']), 'format': ''}})
                 continue
         values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _place(item.get('place'), talk + ' ' + (event['place'] if event else '')),
                   'format': item.get('format') if item.get('format') in chats.FORMATS else ''}
