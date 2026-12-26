@@ -30,7 +30,8 @@
    "needs": [
     "storyboard"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "vfx_supervisor.2",
@@ -42,7 +43,8 @@
    "needs": [
     "vfx_shots"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "vfx_supervisor.3",
@@ -54,7 +56,8 @@
    "needs": [
     "vfx_shots"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "vfx_supervisor.4",
@@ -67,7 +70,8 @@
     "codec",
     "vfx_shots"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   }
  ],
  "estimate_lines": [

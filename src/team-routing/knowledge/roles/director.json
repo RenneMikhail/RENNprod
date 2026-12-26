@@ -33,7 +33,8 @@
    "needs": [
     "goal"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "director.2",
@@ -46,7 +47,8 @@
    "needs": [
     "treatment"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "director.3",
@@ -56,7 +58,8 @@
     "sound_people"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "director.4",
@@ -68,7 +71,8 @@
    "needs": [
     "final_minutes"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "director.5",
@@ -80,7 +84,8 @@
    "needs": [
     "storyboard"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "director.6",
@@ -90,7 +95,8 @@
     "cast_list"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "director.7",
@@ -98,7 +104,8 @@
    "text": "Первая сборка готова. Что меняем до показа заказчику?",
    "fills": [],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

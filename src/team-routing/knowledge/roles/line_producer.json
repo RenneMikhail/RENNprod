@@ -34,7 +34,8 @@
    "needs": [
     "script_pages"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "line_producer.2",
@@ -44,7 +45,8 @@
     "person_rate"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "line_producer.3",
@@ -55,7 +57,8 @@
     "crew_list"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "line_producer.4",
@@ -65,7 +68,8 @@
     "payment_terms"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "line_producer.5",
@@ -75,7 +79,8 @@
    "needs": [
     "end_time"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

@@ -33,20 +33,21 @@
     "gear_list"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "camera.2",
    "stage": "confirm",
    "text": "Настройки камеры проверены? Пришлите фото меню.",
    "fills": [
-    "codec",
-    "fps"
+    "codec"
    ],
    "needs": [
     "codec"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "camera.3",
@@ -54,7 +55,8 @@
    "text": "Кадр выставлен. Пришлите фото с монитора.",
    "fills": [],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "camera.4",
@@ -64,7 +66,8 @@
     "footage_status"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

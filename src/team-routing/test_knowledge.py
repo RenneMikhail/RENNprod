@@ -25,7 +25,8 @@ class WordsTests(unittest.TestCase):
 
     def test_roles(self):
         for text, want in {'DoP': ['dop'], 'creative prod': ['producer'], 'Stylist': ['stylist'], 'Оператор-постановщик / монтажёр': ['dop', 'editor'], '2-й режиссёр': ['ad1'], 'звукорежиссёр': ['sound'],
-                           'режиссёр монтажа': ['editor'], 'второй оператор': ['camera'], 'видеограф и пилот дрона': ['camera', 'fpv'], 'Стилист по волосам': ['makeup'], 'Paul': [], 'всем привет': []}.items():
+                           'режиссёр монтажа': ['editor'], 'второй оператор': ['camera'], 'видеограф и пилот дрона': ['camera', 'fpv'], 'Стилист по волосам': ['makeup'], 'Paul': [], 'ассистент продюсера': ['admin'], 'ассистент гафера': ['lighting'], 'помощник колориста': [], 'assistant to the director': [], "producer's assistant": [], 'ассистент оператора': ['ac1'],
+                           'ассистент режиссёра': ['ad1'], 'композ': ['cg'], 'композитор': ['composer'], 'хромакей': ['cg'], 'кейтеринг': ['catering'], 'продюсер и ассистент колориста': ['producer'], 'всем привет': []}.items():
             with self.subTest(text=text):self.assertEqual(knowledge.roles_of(text), want)
 
     def test_no_paths_outside(self):
@@ -117,6 +118,21 @@ class QuestionsTests(unittest.TestCase):
         self.assertFalse({'line_producer', 'ad1', 'logistics', 'stream_tech', 'vfx_supervisor'} & {q['role'] for q in asked})
         again = knowledge.questions(['manager', 'camera'], 2, 'prep', self.known + [f for q in asked for f in q['fills']], 'interview')
         self.assertFalse({q['id'] for q in asked if q['fills']} & {q['id'] for q in again})
+
+    def test_checks_and_approvals_come_out_and_do_not_fill_the_field_again(self):
+        asked = {q['id']: q for q in knowledge.questions(['producer', 'art'], 20, 'estimate', ['gear_list', 'gear_cost', 'art_budget'], 'commercial')}
+        self.assertEqual((asked['producer.3']['kind'], asked['producer.3']['fills'], asked['producer.3']['about']), ('approve', [], ['art_budget']));self.assertIn('producer.2', asked)
+        asked = {q['id']: q for q in knowledge.questions(['sound', 'manager'], 5, 'prep', ['sound_people'], 'interview')}
+        self.assertEqual(asked['sound.1']['kind'], 'check')
+        self.assertFalse([q for q in knowledge.questions(['manager'], 5, 'confirm', ['shoot_date', 'address', 'start_time'], 'interview') if q['id'] in ('manager.2', 'manager.3', 'manager.4')])
+
+    def test_every_question_can_come_out(self):
+        fields = {f['id'] for f in knowledge.load('fields')['fields']}
+        for name in knowledge.names('roles'):
+            for q in knowledge.load(f'roles/{name}')['questions']:
+                if q['kind'] == 'card':continue
+                known = fields - set(q['fills']) | set(q['needs'])
+                with self.subTest(question=q['id']):self.assertIn(q['id'], {x['id'] for x in knowledge.questions([name], 30, q['stage'], known)})
 
 
 if __name__ == '__main__':unittest.main()

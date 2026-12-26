@@ -35,7 +35,8 @@
    "needs": [
     "sound_people"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "sound.2",
@@ -47,7 +48,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "sound.3",
@@ -60,7 +62,8 @@
     "camera_count",
     "fps"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "sound.4",
@@ -68,7 +71,8 @@
    "text": "Записали тишину площадки отдельно?",
    "fills": [],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "sound.5",
@@ -78,7 +82,8 @@
     "footage_status"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

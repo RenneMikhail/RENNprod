@@ -29,7 +29,8 @@
    "needs": [
     "codec"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "colorist.2",
@@ -39,7 +40,8 @@
     "references"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "colorist.3",
@@ -51,7 +53,8 @@
    "needs": [
     "platforms"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

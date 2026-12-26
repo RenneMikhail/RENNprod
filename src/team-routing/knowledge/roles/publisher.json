@@ -31,7 +31,8 @@
    "needs": [
     "goal"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "publisher.2",
@@ -43,7 +44,8 @@
    "needs": [
     "deliverables"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "publisher.3",
@@ -51,7 +53,8 @@
    "text": "Через неделю: что сработало, а что нет?",
    "fills": [],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

@@ -27,7 +27,8 @@
     "platforms",
     "rights"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

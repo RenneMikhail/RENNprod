@@ -26,7 +26,8 @@
     "export_spec"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "designer.2",
@@ -38,7 +39,8 @@
    "needs": [
     "platforms"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

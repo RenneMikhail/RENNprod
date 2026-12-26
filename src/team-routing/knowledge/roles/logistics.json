@@ -29,7 +29,8 @@
    "needs": [
     "gear_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "logistics.2",
@@ -42,7 +43,8 @@
     "gear_volume",
     "crew_count"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "logistics.3",
@@ -54,7 +56,8 @@
    "needs": [
     "address"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "logistics.4",
@@ -66,7 +69,8 @@
    "needs": [
     "call_time"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

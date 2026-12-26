@@ -30,7 +30,8 @@
    "needs": [
     "risks"
    ],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "check"
   }
  ],
  "estimate_lines": [

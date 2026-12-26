@@ -26,7 +26,8 @@
     "address",
     "call_time"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

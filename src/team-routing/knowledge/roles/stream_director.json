@@ -31,7 +31,8 @@
    "needs": [
     "run_of_show"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "stream_director.2",
@@ -43,7 +44,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "stream_director.3",
@@ -53,7 +55,8 @@
    "needs": [
     "shoot_date"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "stream_director.4",
@@ -61,7 +64,8 @@
    "text": "Что показываем, если пропал звук, камера или интернет?",
    "fills": [],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

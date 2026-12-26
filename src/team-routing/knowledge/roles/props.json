@@ -27,7 +27,8 @@
    "needs": [
     "props"
    ],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "check"
   },
   {
    "id": "props.2",
@@ -37,7 +38,8 @@
    "needs": [
     "props"
    ],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

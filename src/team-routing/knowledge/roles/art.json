@@ -32,7 +32,8 @@
     "script",
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "art.2",
@@ -44,7 +45,8 @@
    "needs": [
     "sets"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "art.3",
@@ -56,7 +58,8 @@
    "needs": [
     "sets"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "art.4",
@@ -69,7 +72,8 @@
     "sets",
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "art.5",
@@ -81,7 +85,8 @@
    "needs": [
     "props"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

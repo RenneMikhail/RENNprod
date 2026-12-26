@@ -29,7 +29,8 @@
    "needs": [
     "music"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "sound_post.2",
@@ -41,7 +42,8 @@
    "needs": [
     "languages"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "sound_post.3",
@@ -53,7 +55,8 @@
    "needs": [
     "platforms"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

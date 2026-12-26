@@ -31,7 +31,8 @@
    "needs": [
     "script"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "host.2",
@@ -43,7 +44,8 @@
    "needs": [
     "shoot_date"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "host.3",
@@ -53,7 +55,8 @@
     "looks"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

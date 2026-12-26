@@ -37,7 +37,8 @@
    "needs": [
     "shot_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "ad1.2",
@@ -49,7 +50,8 @@
    "needs": [
     "shot_count"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "ad1.3",
@@ -61,7 +63,8 @@
    "needs": [
     "shot_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "ad1.4",
@@ -73,7 +76,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "ad1.5",
@@ -83,7 +87,8 @@
     "risks"
    ],
    "needs": [],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "ask"
   },
   {
    "id": "ad1.6",
@@ -95,7 +100,8 @@
    "needs": [
     "start_time"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "ad1.7",
@@ -105,7 +111,8 @@
    "needs": [
     "schedule"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

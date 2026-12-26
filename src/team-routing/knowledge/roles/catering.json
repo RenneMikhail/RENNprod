@@ -1,0 +1,90 @@
+{
+ "id": "catering",
+ "name": "Кейтеринг, питание на площадке",
+ "short": "Кейтеринг",
+ "legacy": "",
+ "department": "production",
+ "from_scale": "medium",
+ "who_else": "admin",
+ "words": [
+  "кейтеринг",
+  "кейтер",
+  "=повар",
+  "повар на площадк",
+  "буфетчик",
+  "питание",
+  "catering",
+  "caterer",
+  "craft service",
+  "=crafty"
+ ],
+ "does": "Кормит группу: обед по расписанию, вода и чай весь день, особые диеты",
+ "decides": [
+  "меню в пределах сметы",
+  "сколько времени нужно на раздачу"
+ ],
+ "questions": [
+  {
+   "id": "catering.1",
+   "stage": "confirm",
+   "text": "Сколько порций, во сколько обед и у кого особые требования?",
+   "fills": [
+    "meals"
+   ],
+   "needs": [
+    "crew_count"
+   ],
+   "from_scale": "medium",
+   "kind": "ask"
+  },
+  {
+   "id": "catering.2",
+   "stage": "confirm",
+   "text": "Что нужно на месте: стол, розетка, вода, место для машины?",
+   "fills": [],
+   "needs": [
+    "address"
+   ],
+   "from_scale": "medium",
+   "kind": "ask"
+  },
+  {
+   "id": "catering.3",
+   "stage": "day",
+   "text": "Обед сдвинулся. К какому времени успеете?",
+   "fills": [],
+   "needs": [
+    "meals"
+   ],
+   "from_scale": "medium",
+   "kind": "ask"
+  }
+ ],
+ "estimate_lines": [
+  "Обеды по числу людей",
+  "вода, чай, перекус",
+  "доставка",
+  "посуда и уборка"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Питание забыли внести в смету",
+   "basis": "midlands"
+  },
+  {
+   "text": "Не узнали об аллергиях и диетах заранее",
+   "basis": "inference"
+  },
+  {
+   "text": "Обед сдвинули, а кухне не сказали",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "midlands"
+ ]
+}

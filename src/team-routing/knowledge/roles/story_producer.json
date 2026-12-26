@@ -27,7 +27,8 @@
     "cast_list"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "story_producer.2",
@@ -35,7 +36,8 @@
    "text": "Что главное случилось за день? Нужна сводка для монтажа с тайм-кодом.",
    "fills": [],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "story_producer.3",
@@ -43,7 +45,8 @@
    "text": "Каких объяснений героев не хватает для сюжета?",
    "fills": [],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

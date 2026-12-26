@@ -30,7 +30,8 @@
     "format"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "manager.2",
@@ -42,7 +43,8 @@
    "needs": [
     "shoot_date"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "card"
   },
   {
    "id": "manager.3",
@@ -55,7 +57,8 @@
    "needs": [
     "address"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "card"
   },
   {
    "id": "manager.4",
@@ -69,7 +72,8 @@
    "needs": [
     "start_time"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "card"
   },
   {
    "id": "manager.5",
@@ -81,7 +85,8 @@
    "needs": [
     "gear_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "manager.6",
@@ -91,7 +96,8 @@
     "payment_terms"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "manager.7",
@@ -103,7 +109,8 @@
    "needs": [
     "footage_status"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "approve"
   }
  ],
  "estimate_lines": [

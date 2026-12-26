@@ -46,16 +46,22 @@ def gear(line):
     return category and {'category': category, 'department': data['category_department'][category]}
 
 
+ASSISTANT = r'(?:ассистент|помощни[кц]|зам|assistant)[а-яa-z]*'
+
 def roles_of(text):
-    """«DoP / монтажёр» -> ['dop', 'editor'], in the order they are written. The longest words win where they overlap. [] means ask the person."""
+    """An assistant never gets the role of the boss: without words of their own («ассистент гафера») the person is asked.
+    «DoP / монтажёр» -> ['dop', 'editor'], in the order they are written. The longest words win where they overlap. [] means ask the person."""
     text, found, taken = _norm(text), [], []
     for role in names('roles'):
         for stem in load(f'roles/{role}')['words']:
             at = _find(text, stem)
             if at is not None:found.append((-len(stem.lstrip('=')), at, role))
     for length, at, role in sorted(found):
-        if all(at >= end or at - length <= start for start, end, _ in taken):taken.append((at, at - length, role))
-    return list(dict.fromkeys(role for _, _, role in sorted(taken)))
+        if all(at >= end or at - length <= start for start, end, _ in taken):
+            word = re.match(r'[a-zа-я-]*', text[at - length:]).end() + at - length
+            helper = re.search(ASSISTANT + r'(?: to| of| the)*\s$', text[:at]) or re.match(r"(?:['’]s)?\s(?:ассистент|assistant)", text[word:])
+            taken.append((at, at - length, None if helper else role))
+    return list(dict.fromkeys(role for _, _, role in sorted(taken, key=lambda t: t[:2]) if role))
 
 def scale(people):return 'small' if people <= SMALL else 'medium' if people <= MEDIUM else 'large'
 
@@ -68,8 +74,11 @@ def who_answers(role, present):
     return next((r for r in ('manager', 'producer', 'client') if r in present), None)
 
 def questions(present, people, stage, known=(), format=None):
-    """What to ask now, each question once and only to the one who can answer: [{'id', 'text', 'fills', 'role', 'ask'}].
+    """What to ask now, each question once and only to the one who can answer: [{'id', 'text', 'kind', 'fills', 'about', 'role', 'ask'}].
 
+    kind: ask = the answer goes into the fields of fills; check = a remark on what is already known; approve = yes or no to it.
+    about: the known fields a check or an approval speaks of. Never write the answer over them. These questions come every time: the caller remembers the ids already asked.
+    Date, address and time (kind card in the files) are confirmed by cards and never come from here.
     known: fields that already have an answer. A role that is missing is covered by another one only if this kind of shoot needs it and the shoot is big enough.
     Nothing is asked before the fields it depends on are known."""
     present, known, asked, out = set(present), set(known), set(), []
@@ -79,8 +88,8 @@ def questions(present, people, stage, known=(), format=None):
         ask = who_answers(name, present)
         if ask is None or name not in present and name not in needed:continue
         for q in load(f'roles/{name}')['questions']:
-            fills = set(q['fills'])
-            if q['stage'] != stage or name not in present and levels.index(q['from_scale']) > size:continue
+            fills = set(q['fills']) - set(q['needs'])
+            if q['kind'] == 'card' or q['stage'] != stage or name not in present and levels.index(q['from_scale']) > size:continue
             if not set(q['needs']) <= known or fills and fills <= known | asked:continue
-            asked |= fills;out.append({'id': q['id'], 'text': q['text'], 'fills': q['fills'], 'role': name, 'ask': ask})
+            asked |= fills;out.append({'id': q['id'], 'text': q['text'], 'kind': q['kind'], 'fills': [f for f in q['fills'] if f in fills], 'about': [f for f in q['fills'] if f not in fills], 'role': name, 'ask': ask})
     return out

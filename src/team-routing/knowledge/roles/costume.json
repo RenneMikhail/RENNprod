@@ -26,7 +26,8 @@
    "needs": [
     "looks"
    ],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "check"
   },
   {
    "id": "costume.2",
@@ -38,7 +39,8 @@
    "needs": [
     "looks"
    ],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "check"
   }
  ],
  "estimate_lines": [

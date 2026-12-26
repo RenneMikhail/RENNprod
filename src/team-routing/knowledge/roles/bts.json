@@ -27,7 +27,8 @@
     "deliverables"
    ],
    "needs": [],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "ask"
   },
   {
    "id": "bts.2",
@@ -37,7 +38,8 @@
     "releases"
    ],
    "needs": [],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

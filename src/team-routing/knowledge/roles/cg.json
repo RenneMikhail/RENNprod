@@ -18,7 +18,11 @@
   "vfx artist",
   "compositor",
   "animator",
-  "аниматор"
+  "аниматор",
+  "=композ",
+  "композитинг",
+  "кеинг",
+  "хромакей"
  ],
  "does": "Делает графику и анимацию",
  "decides": [
@@ -35,7 +39,8 @@
    "needs": [
     "vfx_shots"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "cg.2",
@@ -49,7 +54,8 @@
     "resolution",
     "fps"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   }
  ],
  "estimate_lines": [

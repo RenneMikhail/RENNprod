@@ -31,7 +31,8 @@
    "needs": [
     "shot_list"
    ],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "ask"
   },
   {
    "id": "grip.2",
@@ -43,7 +44,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "medium"
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

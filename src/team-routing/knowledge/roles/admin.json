@@ -14,7 +14,10 @@
   "production assistant",
   "=pa",
   "=админ",
-  "production administrator"
+  "production administrator",
+  "ассистент продюсера",
+  "помощник продюсера",
+  "assistant producer"
  ],
  "does": "Быт на площадке: вода, еда, тепло, туалет, пропуска, встреча людей",
  "decides": [
@@ -31,7 +34,8 @@
    "needs": [
     "crew_count"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "admin.2",
@@ -43,7 +47,8 @@
    "needs": [
     "address"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "admin.3",
@@ -53,7 +58,8 @@
    "needs": [
     "rental"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

@@ -29,7 +29,8 @@
    "needs": [
     "script"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "location.2",
@@ -41,7 +42,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "location.3",
@@ -53,7 +55,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "location.4",
@@ -65,7 +68,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "location.5",
@@ -77,7 +81,8 @@
    "needs": [
     "address"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "location.6",
@@ -89,7 +94,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

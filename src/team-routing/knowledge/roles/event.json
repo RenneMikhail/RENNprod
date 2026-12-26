@@ -30,7 +30,8 @@
    "needs": [
     "shoot_date"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "event.2",
@@ -42,7 +43,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "event.3",
@@ -54,7 +56,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "event.4",
@@ -64,7 +67,8 @@
     "cast_list"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [],

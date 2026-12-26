@@ -28,7 +28,8 @@
    "needs": [
     "script"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "casting.2",
@@ -40,7 +41,8 @@
    "needs": [
     "cast_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "casting.3",
@@ -52,7 +54,8 @@
    "needs": [
     "cast_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

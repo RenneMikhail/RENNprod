@@ -37,7 +37,8 @@
     "shoot_date",
     "address"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "talent.2",
@@ -47,7 +48,8 @@
     "releases"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "talent.3",
@@ -57,7 +59,8 @@
     "looks"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

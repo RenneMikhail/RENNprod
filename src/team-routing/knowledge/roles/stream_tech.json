@@ -31,7 +31,8 @@
    "needs": [
     "location"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "stream_tech.2",
@@ -43,7 +44,8 @@
    "needs": [
     "platforms"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "stream_tech.3",
@@ -53,7 +55,8 @@
    "needs": [
     "internet_mbps"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "stream_tech.4",
@@ -63,7 +66,8 @@
    "needs": [
     "shoot_date"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

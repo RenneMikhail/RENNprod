@@ -34,7 +34,8 @@
     "audience"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "client.2",
@@ -45,7 +46,8 @@
     "platforms"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "client.3",
@@ -55,7 +57,8 @@
     "deadline"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "client.4",
@@ -65,7 +68,8 @@
     "budget_limit"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "client.5",
@@ -75,20 +79,21 @@
     "references"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "client.6",
    "stage": "estimate",
    "text": "Смета готова. Утверждаете?",
    "fills": [
-    "estimate_total",
-    "payment_terms"
+    "estimate_total"
    ],
    "needs": [
     "estimate_total"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "approve"
   },
   {
    "id": "client.7",
@@ -98,7 +103,8 @@
     "review_rounds"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "client.8",
@@ -106,7 +112,8 @@
    "text": "Версия готова. Принимаете или есть правки?",
    "fills": [],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [],

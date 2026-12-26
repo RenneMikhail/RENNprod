@@ -28,7 +28,8 @@
    "needs": [
     "cast_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "stylist.2",
@@ -38,10 +39,10 @@
     "looks"
    ],
    "needs": [
-    "location",
-    "sets"
+    "looks"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "check"
   },
   {
    "id": "stylist.3",
@@ -53,7 +54,8 @@
    "needs": [
     "looks"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

@@ -13,7 +13,12 @@
   "lighting technician",
   "electrician",
   "spark",
-  "best boy"
+  "best boy",
+  "ассистент гафера",
+  "помощник гафера",
+  "ассистент по свету",
+  "помощник осветителя",
+  "assistant gaffer"
  ],
  "does": "Ставит и подключает приборы по указанию гафера",
  "decides": [],
@@ -28,7 +33,8 @@
    "needs": [
     "call_time"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

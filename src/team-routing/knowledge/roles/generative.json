@@ -34,7 +34,8 @@
    "needs": [
     "storyboard"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "generative.2",
@@ -46,7 +47,8 @@
    "needs": [
     "cast_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "generative.3",
@@ -56,7 +58,8 @@
     "rights"
    ],
    "needs": [],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

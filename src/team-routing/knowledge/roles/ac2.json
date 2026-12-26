@@ -23,7 +23,8 @@
    "text": "Карты подписаны, полные лежат отдельно от пустых?",
    "fills": [],
    "needs": [],
-   "from_scale": "large"
+   "from_scale": "large",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [

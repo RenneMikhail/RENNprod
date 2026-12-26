@@ -31,7 +31,8 @@
    "needs": [
     "cast_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "makeup.2",
@@ -43,7 +44,8 @@
    "needs": [
     "start_time"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   },
   {
    "id": "makeup.3",
@@ -55,7 +57,8 @@
    "needs": [
     "cast_list"
    ],
-   "from_scale": "small"
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
