@@ -25,6 +25,15 @@
    "needs": [],
    "from_scale": "large",
    "kind": "ask"
+  },
+  {
+   "id": "ac2.2",
+   "stage": "day",
+   "text": "Кому лично отдаёте снятые карты и как подписываете?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "large",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -38,12 +47,17 @@
   {
    "text": "Полную карту положили к пустым",
    "basis": "unify_dit"
+  },
+  {
+   "text": "Карта или батарея кончилась посреди дубля",
+   "basis": "yt_indepth"
   }
  ],
  "sources": [
   "irwin",
   "unify_dit",
-  "sb_stages"
+  "sb_stages",
+  "yt_indepth"
  ],
  "experts": [
   {
@@ -51,6 +65,12 @@
    "known": "Interstellar, Fight Club",
    "text": "Техникой занимаются помощники, чтобы первый ассистент работал с информацией и режиссёром",
    "basis": "irwin"
+  },
+  {
+   "who": "Автор In Depth Cine",
+   "known": "много лет работал вторым ассистентом камеры",
+   "text": "Снятую карту отдавать DIT из рук в руки, номер писать на тейпе вокруг неё. На каждый план записывать оптику, диафрагму и фильтр",
+   "basis": "yt_indepth"
   }
  ]
 }

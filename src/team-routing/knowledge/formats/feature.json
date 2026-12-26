@@ -470,7 +470,8 @@
   "midlands",
   "vfx_bid",
   "frameio_prep",
-  "profstd_producer"
+  "profstd_producer",
+  "yt_thr2025"
  ],
  "experts": [
   {
@@ -496,6 +497,18 @@
    "known": "курс «Организация производства»",
    "text": "После съёмок идёт монтажно-тонировочный период, потом сдача и прокатное удостоверение",
    "basis": "vgik_production"
+  },
+  {
+   "who": "Sara Murphy",
+   "known": "One Battle After Another",
+   "text": "Режимный свет дорог: одну погоню снимали четыре дня, только утром и вечером",
+   "basis": "yt_thr2025"
+  },
+  {
+   "who": "Joseph Kosinski",
+   "known": "F1, Top Gun: Maverick",
+   "text": "Когда остановили актёров, 38 дней снимал второй группой без них и сохранил команду",
+   "basis": "yt_thr2025"
   }
  ]
 }

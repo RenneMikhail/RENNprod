@@ -275,7 +275,8 @@
  "sources": [
   "dugdale",
   "obsbot_concert",
-  "doctube_concert"
+  "doctube_concert",
+  "yt_hamilton_award"
  ],
  "experts": [
   {
@@ -289,6 +290,12 @@
    "known": "Coldplay, Live at River Plate",
    "text": "Точки камер расставили на трёхмерной модели площадки, лазеры настраивали ночью под камеру",
    "basis": "dugdale"
+  },
+  {
+   "who": "Hamish Hamilton",
+   "known": "Oscars, Super Bowl, Лондон-2012",
+   "text": "Кран ради обратного плана попал во все остальные кадры. Проверять, что техника одной камеры видна другим",
+   "basis": "yt_hamilton_award"
   }
  ]
 }

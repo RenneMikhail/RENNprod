@@ -1,7 +1,7 @@
 {
  "version": 1,
  "checked": "2026-12-26",
- "how": "Страницы прочитаны через автоматический пересказ, не вручную от начала до конца. Для важного решения откройте ссылку. Страницы самого Netflix не открылись: правила копий и нейросетей взяты у тех, кто их цитирует. Видео не смотрели. level: кто говорит (см. levels). Подпись inference у факта значит: вывод автора базы, источника нет.",
+ "how": "Страницы прочитаны через автоматический пересказ, не вручную от начала до конца. Для важного решения откройте ссылку. Страницы самого Netflix не открылись: правила копий и нейросетей взяты у тех, кто их цитирует. Ролики YouTube (id начинается с yt_): прочитана расшифровка, картинку не смотрели; русские расшифровки автоматические, с ошибками. level: кто говорит (см. levels). Подпись inference у факта значит: вывод автора базы, источника нет.",
  "sources": [
   {
    "id": "netflix_3copies",
@@ -1115,6 +1115,188 @@
    "url": "https://support.google.com/youtube/answer/11908409",
    "level": "official",
    "who": "YouTube, справка для авторов"
+  },
+  {
+   "id": "yt_scicluna",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=m4N4X8-9rs8",
+   "level": "expert",
+   "who": "Natalie Scicluna, скрипт-супервайзер (Sex Education)"
+  },
+  {
+   "id": "yt_bridgerton",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=3YmPk9WU78g",
+   "level": "expert",
+   "who": "Скрипт-супервайзер сериала Bridgerton, канал Shondaland"
+  },
+  {
+   "id": "yt_hamilton",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=qFC75Gwl3sI",
+   "level": "expert",
+   "who": "Hamish Hamilton, режиссёр трансляций (BAFTA)"
+  },
+  {
+   "id": "yt_hamilton_award",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=zPP3moprreY",
+   "level": "expert",
+   "who": "Hamish Hamilton, режиссёр трансляций (премия BAFTA)"
+  },
+  {
+   "id": "yt_paevsky",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=fhITLdTJ8qM",
+   "level": "expert",
+   "who": "Александр Паевский, исполнительный продюсер"
+  },
+  {
+   "id": "yt_roberts",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=LmvQ9_EXcOU",
+   "level": "expert",
+   "who": "Jason Roberts, линейный продюсер (The Orville)"
+  },
+  {
+   "id": "yt_smolyar",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=bQvtHwDKEDU",
+   "level": "expert",
+   "who": "Алексей Смоляр, второй режиссёр (Московская школа кино)"
+  },
+  {
+   "id": "yt_thr2025",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=_tnmuW_ffCU",
+   "level": "expert",
+   "who": "The Hollywood Reporter: David Heyman, Marc Platt, Sev Ohanian, Sara Murphy, Joseph Kosinski, Nia DaCosta"
+  },
+  {
+   "id": "yt_bafta_producing",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=OdlFZppBDCw",
+   "level": "expert",
+   "who": "BAFTA: Ed Guiney, Gabriela Rodríguez, Tanya Seghatchian, Bill Gerber, Lynette Howell Taylor, Kristian Brodie"
+  },
+  {
+   "id": "yt_james",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=c-4kvAMCi8c",
+   "level": "expert",
+   "who": "Chiabella James, фотограф на площадке (Dune)"
+  },
+  {
+   "id": "yt_bbc_shoot1",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=Pt8wKeXX-QA",
+   "level": "expert",
+   "who": "BBC College of Journalism, Sally Webber (копия на частном канале)"
+  },
+  {
+   "id": "yt_bbc_shoot2",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=Zd7Vfg0OKsE",
+   "level": "expert",
+   "who": "BBC Academy, Sally Webber (копия на частном канале)"
+  },
+  {
+   "id": "yt_bbc_phone",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=7Fzyvv0DS9I",
+   "level": "official",
+   "who": "BBC, канал Life At The BBC"
+  },
+  {
+   "id": "yt_knight",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=BOBZMS9Bhr0",
+   "level": "expert",
+   "who": "Nick Knight, фотограф и режиссёр моды, SHOWstudio"
+  },
+  {
+   "id": "yt_bourdain",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=X9Y8wsK3usc",
+   "level": "expert",
+   "who": "Съёмочная группа No Reservations, Travel Channel"
+  },
+  {
+   "id": "yt_fallon",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=gDWp695LzTU",
+   "level": "expert",
+   "who": "Morgan Fallon, оператор Parts Unknown (Variety)"
+  },
+  {
+   "id": "yt_galloway",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=t2M0C2tuHK8",
+   "level": "expert",
+   "who": "Paddy Galloway, стратег YouTube"
+  },
+  {
+   "id": "yt_kozhin",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=_RZ6Bqusnw8",
+   "level": "expert",
+   "who": "Дэн Кожин, гафер"
+  },
+  {
+   "id": "yt_indepth",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=yOSIwRTvgAE",
+   "level": "expert",
+   "who": "In Depth Cine, автор работал вторым ассистентом камеры"
+  },
+  {
+   "id": "yt_roman",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=yGkBHAZxAJ8",
+   "level": "expert",
+   "who": "Ray Roman, свадебный оператор (CreativeLive)"
+  },
+  {
+   "id": "yt_architecture",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=fTwzhQlzxwI",
+   "level": "expert",
+   "who": "Mike Kelley, Tom Harris, Andy MacPherson, архитектурные фотографы"
+  },
+  {
+   "id": "yt_at_arch",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=-ZojJ20VERc",
+   "level": "weak",
+   "who": "AT Architectural Photography, фотограф"
+  },
+  {
+   "id": "yt_vpland",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=rX64Q8Qx6dg",
+   "level": "expert",
+   "who": "VP Land, подкаст Denoised о нейросетях в кино"
+  },
+  {
+   "id": "yt_krichman",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=JWxO5Ht6M7A",
+   "level": "expert",
+   "who": "Михаил Кричман, кинооператор («Левиафан»)"
+  },
+  {
+   "id": "yt_usikov",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=f9BDNxtJ01Q",
+   "level": "expert",
+   "who": "Anton Usikov, оператор вертикальных сериалов"
+  },
+  {
+   "id": "yt_triki",
+   "title": "YouTube",
+   "url": "https://www.youtube.com/watch?v=iqfIuv_uju4",
+   "level": "expert",
+   "who": "Skan Triki, моушн-дизайнер"
   }
  ],
  "levels": {

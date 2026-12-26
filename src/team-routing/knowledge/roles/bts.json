@@ -49,6 +49,15 @@
    "needs": [],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "bts.4",
+   "stage": "prep",
+   "text": "Какие кадры для афиши и анонса нужны отдельно, со светом?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -67,10 +76,15 @@
   {
    "text": "Шумный затвор и вспышка мешают актёрам",
    "basis": "asc_stills"
+  },
+  {
+   "text": "Затвор щёлкает во время диалога",
+   "basis": "yt_james"
   }
  ],
  "sources": [
-  "asc_stills"
+  "asc_stills",
+  "yt_james"
  ],
  "experts": [
   {
@@ -84,6 +98,12 @@
    "known": "American Cinematographer",
    "text": "Каждый участник группы хотя бы один раз, руководители цехов около шести. Горизонтально и вертикально",
    "basis": "asc_stills"
+  },
+  {
+   "who": "Chiabella James",
+   "known": "Dune, Mission: Impossible",
+   "text": "Затвор беззвучный. Кадры для афиши планировать отдельно, со светом. В тесном месте попросить группу замереть после дубля",
+   "basis": "yt_james"
   }
  ]
 }
