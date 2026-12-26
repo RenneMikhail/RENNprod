@@ -115,6 +115,11 @@ def graph(format, data=None):
         if after:link(before, after, NO if before != me else '')
     return {'id': format, 'name': f['name'], 'summary': f['summary'], 'nodes': nodes, 'edges': edges}
 
+def page():
+    """The page for managers: the chains of all kinds of shoots inside, nothing to load after."""
+    kinds = sorted((graph(p.stem) for p in (knowledge.ROOT / 'formats').glob('*.json')), key=lambda f:f['name'])
+    return (Path(__file__).with_name('flow.html')).read_text().replace('__FLOW__', json.dumps(kinds, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+
 def _height(n):
     """Obsidian does not stretch a card to its text, so the lines are counted."""
     return 48 + 25 * sum(math.ceil(len(line) / (n['w'] / 9.5)) or 1 for line in _card(n).split('\n'))

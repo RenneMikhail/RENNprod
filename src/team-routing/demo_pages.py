@@ -52,13 +52,15 @@ def build():
     text = json.dumps(data, ensure_ascii=False, separators=(',', ':'), default=str).replace('</', '<\\/').replace('https://video.example/', '../shooting/media/')
     for name, token in links.items():text = text.replace(token, name)
     OUT.mkdir(exist_ok=True)
+    import flow
+    (OUT / 'flow.html').write_text(_page(flow.page(), '{}').replace('Пример с выдуманными данными.', 'Порядок действий по видам съёмок.'))
     for page in ('calendar', 'kit', 'edits', 'clients', 'offer', 'review'):
         (OUT / (page + '.html')).write_text(_page((HERE / (page + '.html')).read_text(), text))
 
 
 def _page(html, data):
     for old in ('<a href="/projects">Проекты</a>', '<a href="/shoots">Съёмки</a>', '<a href="/account">Аккаунт</a>'):html = html.replace(old, '')
-    for page in ('calendar', 'kit', 'edits', 'clients'):
+    for page in ('calendar', 'kit', 'edits', 'clients', 'flow'):
         html = html.replace(f'href="/{page}"', f'href="{page}.html"').replace(f"'/{page}'", f"'{page}.html'").replace(f"'/{page}?", f"'{page}.html?")
     html = html.replace('if(dirty)await save(false);', '')  # nothing can be saved here, the texts are ready
     for page in ('offer', 'review'):html = html.replace(f"location.origin+'/{page}#'", f"new URL('{page}.html',location.href).href+'#'")

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RENN Prod · Цепочки</title>
+<style>
+:root{--bg:#111315;--surface:#1b1e21;--text:#f4f1e9;--accent:#ffad29;--muted:#a9a59a;--line:#41464a;--danger:#ff6b6b;--ok:#7bd88f;--wait:#f2c14e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header b{color:var(--accent)}
+header a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+header a[aria-current]{border-color:var(--accent)}
+h1{font-size:22px;margin:8px 0}
+.muted{color:var(--muted);font-size:14px}
+a{color:var(--accent)}
+body{background:radial-gradient(ellipse at 95% 0,#342b1d,transparent 50%) no-repeat 0 0/100% 700px,#101214;font:15px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{padding:12px 16px;gap:4px 18px}
+header b{display:flex;align-items:center;gap:9px;flex:1 0 100%;min-height:44px;color:var(--text);font:800 22px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace}
+header i{font-style:normal;font-weight:500;color:var(--accent)}
+.eye{display:inline-flex;width:42px;color:var(--accent)}.eye svg{width:100%;height:28px}
+header a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;border:0;color:var(--muted)}
+header a[aria-current]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.15;letter-spacing:-1px;margin:14px 0}
+:root{--then:#7bd88f;--odd:#ff7a45}
+main{padding:14px 16px 80px;max-width:720px;margin:auto}
+select,button{font:inherit;font-size:16px;min-height:44px;color:var(--text);background:#1b1e21;border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+button{cursor:pointer}button:hover,select:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block}label span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+select{width:100%;max-width:420px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;padding:0;margin:14px 0;list-style:none;font-size:14px;color:var(--muted)}
+.key li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c)}
+.stages{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:2;background:#101214;margin:0 -16px;padding:8px 16px}
+.stages a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;color:var(--text);text-decoration:none;font-size:14px}
+.card{box-sizing:border-box;overflow-wrap:anywhere;border-radius:12px;padding:14px 16px;background:linear-gradient(140deg,#25292c,#181b1d);border:1px solid var(--line);font-size:14px;line-height:1.5}
+.card p{margin:4px 0 0}.card b{display:block;font-size:15px}
+.card .tag{font-size:13px;color:var(--c)}
+.card small{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+.card button{display:block;min-height:32px;margin-top:8px;padding:2px 10px;font-size:13px;color:var(--c);border-color:currentColor}
+.stage{--c:var(--accent);border-color:var(--accent)}.stage b{font-size:19px;line-height:1.25;color:var(--accent)}
+.if{--c:var(--text)}.then{--c:var(--then);border-color:#3f6b4a}.exception{--c:var(--odd);border-color:#80452d;border-style:dashed}
+/* phone: one column, a way out hangs on the line of its condition */
+.list section{scroll-margin-top:64px;margin:26px 0 0}
+.list .if{margin-top:26px}.list .then,.list .exception{margin:12px 0 0 22px;position:relative}
+.list .then::before,.list .exception::before{content:"";position:absolute;left:-14px;top:-14px;height:38px;width:13px;border:solid var(--c);border-width:0 0 1px 1px;border-bottom-left-radius:8px}
+.list button{min-height:44px}
+/* computer: the whole scheme, read from left to right */
+.bar{display:none}
+.wide main{max-width:none;padding:14px 24px 24px}
+.wide .top{display:flex;align-items:end;gap:14px 28px;flex-wrap:wrap}.wide .top label{flex:0 1 380px}.wide h1{flex:1 0 100%;margin-bottom:0}
+.wide .bar{display:flex;gap:8px}
+.scheme{overflow:auto;height:calc(100vh - 430px);min-height:440px;border:1px solid var(--line);border-radius:12px;cursor:grab;background:radial-gradient(#2a2e31 1px,transparent 1px) 0 0/24px 24px,#121416}
+.scheme.drag{cursor:grabbing;user-select:none}
+.size{position:relative;overflow:hidden}.board{position:absolute;left:0;top:0;transform-origin:0 0}
+.board .card{position:absolute}.board svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.board path{fill:none;stroke-width:2;stroke:#777b76}.board path.then{stroke:var(--then)}.board path.exception{stroke:var(--odd);stroke-dasharray:6 6}
+.board path.back{stroke:var(--accent);stroke-dasharray:2 7;stroke-linecap:round;stroke-width:3;opacity:0;transition:opacity .15s}.board path.back.on{opacity:1}
+.board text{fill:var(--muted);font-size:13px;paint-order:stroke;stroke:#121416;stroke-width:6px}
+.lit{box-shadow:0 0 0 3px var(--accent)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><b><span class="eye"><svg viewBox="0 0 100 60" aria-hidden="true" focusable="false"><path d="M4 30Q50 -16 96 30Q50 76 4 30Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="30" r="13" fill="currentColor"/></svg></span><span>RENN <i>Prod</i></span></b><a href="/edits">Монтаж</a><a href="/clients">Клиенты</a><a href="/flow" aria-current="page">Цепочки</a><a href="/calendar">Календарь</a><a href="/kit">Партнёры</a><a href="/projects">Проекты</a><a href="/shoots">Съёмки</a><a href="/account">Аккаунт</a></header>
+<main>
+<div class="top"><h1>Цепочки съёмок</h1>
+<label><span>Вид съёмки</span><select id="kind"></select></label>
+<div class="bar"><button type="button" id="less" aria-label="Мельче">−</button><button type="button" id="more" aria-label="Крупнее">+</button><button type="button" id="all">Вся схема</button><button type="button" id="read">Читать с начала</button></div></div>
+<p id="about" class="muted"></p>
+<ul class="key"><li style="--c:var(--accent)">Этап</li><li style="--c:var(--text)">Если: проверяет код</li><li style="--c:var(--then)">То: порядок действий</li><li style="--c:var(--odd)">Исключение: предлагает нейросеть, решает человек</li></ul>
+<div id="view"></div>
+</main>
+<script>
+const FLOW=__FLOW__,view=document.querySelector('#view'),kind=document.querySelector('#kind'),wide=matchMedia('(min-width:900px)');
+let zoom=1,flow,go=()=>{},draw=()=>{};
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+const stageOf=id=>flow.nodes.find(n=>n.id===id);
+const TAG={if:'Если',then:'То',exception:'Исключение'};
+function card(n){
+ const c=el('article',null,'card '+n.kind);c.dataset.id=n.id;
+ if(TAG[n.kind])c.append(el('span',TAG[n.kind],'tag'));
+ if(n.title)c.append(el('b',n.title));
+ if(n.text)c.append(el('p',n.text));
+ if(n.check)c.append(el('small',n.check));
+ if(n.who.length)c.append(el('small',(n.kind==='stage'?'Участвуют: ':'Решает: ')+n.who.join(', ')));
+ const back=flow.edges.find(e=>e.kind==='back'&&e.from===n.id);
+ if(back){const b=el('button','↩ '+stageOf(back.to).title);b.type='button';b.setAttribute('aria-label','Перейти к этапу «'+stageOf(back.to).title+'»');b.onclick=()=>go(back.to);c.append(b)}
+ return c;
+}
+function list(){
+ const box=el('div',null,'list'),nav=el('nav',null,'stages');nav.setAttribute('aria-label','Этапы');box.append(nav);
+ for(const s of flow.nodes.filter(n=>n.kind==='stage')){
+  const part=el('section');part.id='s-'+s.stage;const a=el('a',s.title);a.href='#'+part.id;nav.append(a);
+  for(const n of flow.nodes.filter(n=>n.stage===s.stage))part.append(card(n));
+  box.append(part);
+ }
+ view.replaceChildren(box);go=id=>document.querySelector('#s-'+id.split(':')[1]).scrollIntoView({behavior:'smooth'});
+}
+const NS='http://www.w3.org/2000/svg';
+function scheme(){
+ const pad=40,frame=el('div',null,'scheme'),size=el('div',null,'size'),board=el('div',null,'board'),svg=document.createElementNS(NS,'svg');
+ frame.tabIndex=0;frame.setAttribute('role','region');frame.setAttribute('aria-label','Схема, прокручивается в обе стороны');
+ board.append(svg);size.append(board);frame.append(size);view.replaceChildren(frame);
+ const at={};let W=0,H=0;
+ // Cards are placed by their real height, so nothing overlaps in any font.
+ for(const s of flow.nodes.filter(n=>n.kind==='stage')){
+  let y=pad,out=pad;
+  for(const n of flow.nodes.filter(n=>n.stage===s.stage)){
+   const c=card(n),side=n.kind==='then'||n.kind==='exception';if(n.kind==='if')y=out=Math.max(y,out)+30;
+   c.style.cssText=`left:${n.x+pad}px;width:${n.w}px;top:${side?out:y}px`;board.append(c);
+   const h=c.offsetHeight;at[n.id]={x:n.x+pad,y:side?out:y,w:n.w,h,c};
+   if(side)out+=h+18;else y+=h+18;
+   W=Math.max(W,n.x+n.w+pad*2);H=Math.max(H,y,out);
+  }
+ }
+ H+=pad;svg.setAttribute('width',W);svg.setAttribute('height',H);
+ const label=(x,y,t)=>{const n=document.createElementNS(NS,'text');n.setAttribute('x',x);n.setAttribute('y',y);n.textContent=t;svg.append(n)};
+ for(const e of flow.edges){
+  const a=at[e.from],b=at[e.to],p=document.createElementNS(NS,'path');let d;
+  if(e.kind==='main'&&a.x===b.x){const x=a.x+30;d=`M${x} ${a.y+a.h}V${b.y}`;if(e.label)label(x+10,(a.y+a.h+b.y)/2+4,e.label)}
+  else if(e.kind==='main'){const x=b.x-30;d=`M${a.x+30} ${a.y+a.h}V${H-24}H${x}V${b.y+30}H${b.x}`}
+  else if(e.kind==='back'){const y=14;d=`M${a.x+a.w} ${a.y+a.h/2}h14V${y}H${b.x+60}V${b.y}`}
+  else{const y=b.y+24,x=a.x+a.w,m=x+(b.x-x)/2;d=`M${x} ${a.y+24}H${m}V${y}H${b.x}`;if(e.kind==='then')label(x+12,a.y+18,e.label)}
+  p.setAttribute('d',d);p.setAttribute('class',e.kind);svg.append(p);
+  if(e.kind==='back'){const on=v=>()=>{p.classList.toggle('on',v);b.c.classList.toggle('lit',v)};for(const [name,v] of [['pointerenter',1],['pointerleave',0],['focusin',1],['focusout',0]])a.c.addEventListener(name,on(!!v))}
+ }
+ draw=(z,cx=frame.clientWidth/2,cy=frame.clientHeight/2)=>{z=Math.min(1.5,Math.max(.12,z));const x=(frame.scrollLeft+cx)/zoom,y=(frame.scrollTop+cy)/zoom;zoom=z;board.style.transform=`scale(${z})`;size.style.width=W*z+'px';size.style.height=H*z+'px';frame.scrollLeft=x*z-cx;frame.scrollTop=y*z-cy};
+ draw.all=()=>{draw(Math.min((frame.clientWidth-4)/W,(frame.clientHeight-4)/H));frame.scrollTo(0,0)};
+ go=id=>{if(zoom<.6)draw(.9);const b=at[id];frame.scrollTo({left:(b.x-60)*zoom,top:(b.y-40)*zoom,behavior:'smooth'});b.c.classList.add('lit');setTimeout(()=>b.c.classList.remove('lit'),1400)};
+ frame.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=frame.getBoundingClientRect();draw(zoom*Math.exp(-e.deltaY/200),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ let from;frame.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||e.target.closest('button'))return;from=[e.clientX+frame.scrollLeft,e.clientY+frame.scrollTop];frame.setPointerCapture(e.pointerId);frame.classList.add('drag')});
+ frame.addEventListener('pointermove',e=>{if(from)frame.scrollTo(from[0]-e.clientX,from[1]-e.clientY)});
+ for(const n of ['pointerup','pointercancel'])frame.addEventListener(n,()=>{from=null;frame.classList.remove('drag')});
+ zoom=1;draw(.9);frame.scrollTo(0,0);
+}
+function show(){flow=FLOW.find(f=>f.id===kind.value)||FLOW[0];kind.value=flow.id;document.querySelector('#about').textContent=flow.summary;document.body.classList.toggle('wide',wide.matches);wide.matches?scheme():list()}
+for(const f of FLOW){const o=el('option',f.name);o.value=f.id;kind.append(o)}
+kind.value=new URLSearchParams(location.search).get('kind')||'interview';
+kind.onchange=show;wide.addEventListener('change',show);
+document.querySelector('#less').onclick=()=>draw(zoom/1.3);document.querySelector('#more').onclick=()=>draw(zoom*1.3);
+document.querySelector('#all').onclick=()=>draw.all();document.querySelector('#read').onclick=()=>go(flow.nodes[0].id);
+show();
+</script>
+</body>
+</html>

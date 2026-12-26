@@ -70,6 +70,10 @@ class AccessMixin:
    if not p or p['role'] not in ('owner','manager'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    return self.send((core.ROOT/(route[1:]+'.html')).read_text().replace('__SESSION__',self.session_value()),200,'text/html')
+  if route=='/flow':
+   if not p or p['role'] not in ('owner','manager'):
+    self.send_response(303);self.send_header('Location','/login');self.end_headers();return
+   import flow;return self.send(flow.page(),200,'text/html')
   if route=='/shoots/print':
    if not p or p['role'] not in ('owner','manager'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
