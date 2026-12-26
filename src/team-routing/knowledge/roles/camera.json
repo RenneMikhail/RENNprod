@@ -132,7 +132,8 @@
   "yt_bbc_shoot1",
   "sokolov_basic",
   "sokolov_montage2",
-  "sokolov_montage1"
+  "sokolov_montage1",
+  "kilpatrick"
  ],
  "experts": [
   {
@@ -174,6 +175,11 @@
    "text": "После интервью снимите перебивки: слушающего ведущего, руки героя, предмет обстановки, героя, который слушает вопрос",
    "basis": "sokolov_montage2",
    "page": 57
+  },
+  {
+   "text": "Зеркальный предмет снимайте издалека длинным объективом: закрывать фоном придётся меньше",
+   "basis": "kilpatrick",
+   "page": 112
   }
  ]
 }

@@ -131,6 +131,15 @@
    "needs": [],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "ad1.10",
+   "stage": "prep",
+   "text": "Знаки от звука во время дубля договорены: нормально, помеха, всё пропало?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -188,7 +197,8 @@
   "yt_smolyar",
   "yt_roberts",
   "sokolov_basic",
-  "sokolov_montage3"
+  "sokolov_montage3",
+  "lobrutto"
  ],
  "experts": [
   {

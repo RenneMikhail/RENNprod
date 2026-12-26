@@ -228,7 +228,8 @@
   "sokolov_montage2",
   "sokolov_montage1",
   "sokolov_montage3",
-  "shklovsky"
+  "shklovsky",
+  "lobrutto"
  ],
  "experts": [
   {
@@ -366,6 +367,11 @@
    "text": "Проход или звонок по телефону не должны быть пустой связкой: пусть расскажут что-то о герое",
    "basis": "shklovsky",
    "page": 30
+  },
+  {
+   "text": "Думайте о звуке ещё на съёмке и монтаже: от него может измениться фон сцены и длина кадров",
+   "basis": "lobrutto",
+   "page": 259
   }
  ]
 }
