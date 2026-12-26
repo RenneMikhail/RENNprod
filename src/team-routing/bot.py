@@ -93,6 +93,7 @@ def handle(message,connection=None):
         busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
         if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw,project):return None
         if raw=='/answers':return asks.summary(c,ident)
+        if raw=='/look':return None  # main() sends the pictures
         if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and asks.typed(c,ident,message,project):return None
         if (message.get('reply_to_message') or not busy_form and raw not in BUTTONS) and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and chats.private_message(c,message):return None
         if not text:return 'Отправьте текстовый ответ или нажмите «Анкета».'
@@ -469,6 +470,8 @@ def main():
                 quiet=isinstance(reply,dict) and 'answer' in reply
                 if query:answer_button(query,reply if quiet else None)
                 if quiet:offset=saved_offset(u);continue
+                import brand
+                if not query and msg.get('chat',{}).get('type')=='private':brand.greet(msg)
                 with core.connect() as c:ui=prompt(ident,c)
                 if reply and msg.get('chat',{}).get('type')=='private' and msg['chat'].get('id')==ident:
                     payload={'chat_id':msg['chat']['id'],**(reply if isinstance(reply,dict) else ui or {'text':reply})}

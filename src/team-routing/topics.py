@@ -2,7 +2,7 @@
 Telegram gives bots no archive and no closing of topics in private chats, so a finished project is renamed and nothing is written there any more."""
 import time
 from datetime import datetime, timedelta, timezone
-import bot, chats, core, people, projects
+import bot, brand, chats, core, people, projects
 
 FORM = ''             # «order» of the questionnaire topic
 QUIET_DAYS = 14       # silence after the last shoot that sends a project to the archive
@@ -88,7 +88,7 @@ def ensure(tg_id, order_id):
         if found:return found
         r = c.execute('SELECT tried_at FROM private_topic WHERE tg_id=? AND order_id=?', (tg_id, order_id)).fetchone();name = _title(c, order_id)
     if not name or r and r['tried_at'] > (datetime.now(timezone.utc) - timedelta(days=1)).isoformat():return None
-    try:made = int(bot.call('createForumTopic', {'chat_id': tg_id, 'name': name})['message_thread_id'])
+    try:made = int(bot.call('createForumTopic', {'chat_id': tg_id, 'name': name, **brand.topic_look(order_id == FORM)})['message_thread_id'])
     except Exception as e:
         if getattr(e, 'code', None) not in (400, 403):raise
         made = 0  # this person has never opened the bot, try again tomorrow
