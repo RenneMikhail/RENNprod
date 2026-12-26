@@ -181,7 +181,7 @@ def read(job):
         action = item.get('action');other = _other_event(everything[index]['text'], event) if item.get('action') != 'cancel' else None
         if other:  # «завтра в 16 созвон» does not move the shoot
             said = everything[index]
-            if source is not said:source, day_words = said, said['text']
+            if source is not said or not dates_ru.resolve_date(day_words, datetime.fromisoformat(said['sent_at']).astimezone(zone)):source, day_words = said, said['text']
             event_id = event = None;action = 'create';item.update(kind=other, title=chats.KINDS[other].capitalize(), place='', format='')
         if action != 'create' and not event:
             if action == 'cancel':continue

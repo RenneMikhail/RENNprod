@@ -22,6 +22,7 @@ class TopicTests(Base):
     def private(self, text, thread, ident=2):return self.update(message={'message_id': 900 + self.n, 'date': 4102000000, 'chat': {'id': ident, 'type': 'private'}, 'from': {'id': ident, 'first_name': 'U2'}, 'text': text, 'message_thread_id': thread, 'is_topic_message': True})
 
     def test_the_form_comes_first_then_a_topic_for_each_project_and_cards_go_there(self):
+        with core.connect() as c:c.execute("INSERT INTO orders(id,title,end) VALUES('simple','Образец','2099-12-31')")
         self.bind();self.go();mine = [p['name'] for m, p in self.sent if m == 'createForumTopic' and p['chat_id'] == 2];self.assertEqual(mine, ['Анкета', 'Подкаст'])
         self.assertFalse(self.rows('SELECT * FROM private_topic WHERE tg_id=4'))  # a manager of other projects
         count = len(self.rows('SELECT * FROM private_topic'));self.go();self.assertEqual(len(self.rows('SELECT * FROM private_topic')), count)

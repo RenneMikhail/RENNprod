@@ -6,6 +6,7 @@ import bot, chats, core, people, projects
 
 FORM = ''             # «order» of the questionnaire topic
 QUIET_DAYS = 14       # silence after the last shoot that sends a project to the archive
+SAMPLES = ('simple', 'crew', 'unknown')  # the examples that core.py puts into a new database
 AT_ONCE = 5           # new topics in one round
 _checked = {'at': 0.0, 'on': False}
 
@@ -101,7 +102,7 @@ def step():
     if not enabled():return False
     with core.connect() as c:
         schema(c);people.schema(c);_archive_old(c);wanted = []
-        orders = [r['id'] for r in c.execute("SELECT id FROM orders WHERE id NOT IN (SELECT order_id FROM project_archive) AND (id IN (SELECT order_id FROM tg_chat WHERE active=1) OR end>=?) ORDER BY start", (core.now()[:10],)).fetchall()]
+        orders = [r['id'] for r in c.execute("SELECT id FROM orders WHERE id NOT IN (SELECT order_id FROM project_archive) AND (id IN (SELECT order_id FROM tg_chat WHERE active=1) OR end>=?) ORDER BY start", (core.now()[:10],)).fetchall() if r['id'] not in SAMPLES]
         members = {o: _members(c, o) for o in orders}
         have = {(r['tg_id'], r['order_id']): r for r in c.execute('SELECT * FROM private_topic').fetchall()}
         for tg in sorted(set().union(*members.values())):wanted += [(tg, o) for o in (FORM, *(o for o in orders if tg in members[o])) if (tg, o) not in have or not have[tg, o]['thread_id']]
