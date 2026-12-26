@@ -4,7 +4,7 @@ One company is one data folder. The graphics card is shared, so all companies on
 import fcntl, json, os, re, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, bot, chats, config, core, edits, gcal, gear, kits
+import agreements, ai, bot, chats, config, core, edits, gcal, gear, kits, people
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
@@ -110,6 +110,22 @@ def gear_next():
     return True
 
 
+def person_next():
+    """One person who has just come or asked to change the role."""
+    with core.connect() as c:people.schema(c);r = c.execute("SELECT * FROM person_role WHERE status IN ('new','thinking') ORDER BY updated_at LIMIT 1").fetchone()
+    if not r:return False
+    if r['status'] == 'new':
+        try:profile = bot.call('getChat', {'chat_id': r['telegram_id']})
+        except Exception:profile = {}
+        with core.connect() as c:people.look(c, r['telegram_id'], profile if isinstance(profile, dict) else {})
+        return True
+    try:
+        with Turn():roles = people.understand(r['own'])
+    except ai.BadAnswer:roles = []
+    with core.connect() as c:people._ask(c, r['telegram_id'], roles, '' if roles else r['own'])
+    return True
+
+
 def translate_next():
     """A client's remark into Russian for the manager. The original always stays next to it."""
     with core.connect() as c:
@@ -195,7 +211,7 @@ def outage(down):
 def step():
     """One round. Each part fails on its own."""
     busy = False;off = []
-    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
+    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
         try:
             result = part()
             if name in ('stt', 'llm', 'translate'):busy = busy or result

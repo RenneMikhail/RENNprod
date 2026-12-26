@@ -265,15 +265,17 @@ def private_message(c, message):
 
 def roles_text(c, bound, asking=None):
     """Who is who for the bot. Telegram does not list members to a bot, so these are the people who wrote here."""
-    people = {r['author_tg']: r['author_name'] for r in c.execute('SELECT author_tg,author_name FROM tg_message WHERE chat_id=? ORDER BY id', (bound['chat_id'],)) if r['author_tg']}
-    if asking:people.setdefault(asking['id'], _name(asking))
+    wrote = {r['author_tg']: r['author_name'] for r in c.execute('SELECT author_tg,author_name FROM tg_message WHERE chat_id=? ORDER BY id', (bound['chat_id'],)) if r['author_tg']}
+    if asking:wrote.setdefault(asking['id'], _name(asking))
+    import people
     decides = 'подтверждает и меняет события'
     lines = []
-    for ident, name in people.items():
+    for ident, name in wrote.items():
         actor = _principal(c, ident);level = projects.access_level(c, actor, bound['order_id'])
         role = {'owner': 'владелец, ' + decides, 'manager': 'менеджер проекта, ' + decides, 'producer': 'продюсер, ' + decides}.get(level)
         if not role:role = 'роль не назначена, может писать и предлагать' if not actor else 'исполнитель, пишет и предлагает, решает менеджер' if actor['role'] == 'employee' else 'менеджер другого проекта, здесь не решает'
-        lines.append(f'• {name}: {role}')
+        does = people.names(c, ident)
+        lines.append(f'• {name}: ' + (does + '. ' if does else '') + role)
     return 'Кто есть кто в этой группе:\n\n' + '\n'.join(lines) + '\n\nВ списке те, кто здесь уже писал.'
 
 def _source(c, p):
@@ -308,6 +310,9 @@ def _topic(c, chat_id, m):
     elif thread and seen:c.execute('INSERT OR IGNORE INTO tg_topic VALUES(?,?,?)', (chat_id, thread, seen[:128]))  # the name it was made with; a later one is better
 
 def _store(c, bound, m, edited):
+    if m.get('sender_tag'):
+        import people
+        people.remember_tag(c, m['from']['id'], m['sender_tag'])
     _topic(c, bound['chat_id'], m)
     kind, file, text = 'text', {}, m.get('text') or m.get('caption') or ''
     for name, label in (('voice', 'voice'), ('video_note', 'voice'), ('audio', 'voice'), ('photo', 'photo'), ('video', 'video'), ('document', 'document')):

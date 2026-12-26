@@ -8,7 +8,7 @@ import json, re
 from datetime import date, datetime, timezone
 from urllib.parse import parse_qsl, unquote_plus, urlsplit
 from zoneinfo import ZoneInfo
-import ai, chats, dates_ru
+import ai, chats, dates_ru, people
 
 CONTEXT = 12   # earlier messages shown for understanding
 BATCH = 30     # new messages per call
@@ -124,19 +124,19 @@ def take(c, chat):
     for event_id in set(cards.values()) - known:
         e = chats._event(c, event_id)
         if e and e['status'] != 'cancelled':events.append(e)
-    return {'chat': dict(chat), 'new': [dict(m) for m in ready], 'old': [dict(m) for m in old], 'events': [dict(e) for e in events], 'cards': cards, 'topics': topics}
+    return {'chat': dict(chat), 'new': [dict(m) for m in ready], 'old': [dict(m) for m in old], 'events': [dict(e) for e in events], 'cards': cards, 'topics': topics, 'roles': {a: people.names(c, a) for a in {m['author_tg'] for m in [*ready, *old]}}}
 
 
 def prompt(job):
     zone = ZoneInfo(job['chat']['tz'])
     refs = {e['id']: f'E{i}' for i, e in enumerate(job['events'], 1)}
-    topics = job.get('topics') or {}
+    topics, roles = job.get('topics') or {}, job.get('roles') or {}
     lines = ['Известные события:']
     lines += [f"{refs[e['id']]}: {e['title']}, {chats.when(e)}" + (f", {e['place']}" if e['place'] else '') for e in job['events']] or ['нет']
     def row(i, m):
         at = datetime.fromisoformat(m['sent_at']).astimezone(zone)
         event = refs.get(job['cards'].get(m['id']))
-        return f"[{i}] {chats.WEEKDAYS[at.weekday()]} {at:%d.%m %H:%M} {m['author_name']}" + (' (голосовое)' if m['kind'] == 'voice' else '') + (f' (ответ на карточку {event})' if event else ' (ответ на вопрос секретаря)' if m.get('private') else '') + (f" [тема «{topics[m['thread_id']]}»]" if m.get('thread_id') in topics else '') + ': ' + ' '.join(m['text'].split())[:2500]
+        return f"[{i}] {chats.WEEKDAYS[at.weekday()]} {at:%d.%m %H:%M} {m['author_name']}" + (f" ({roles[m['author_tg']]})" if roles.get(m.get('author_tg')) else '') + (' (голосовое)' if m['kind'] == 'voice' else '') + (f' (ответ на карточку {event})' if event else ' (ответ на вопрос секретаря)' if m.get('private') else '') + (f" [тема «{topics[m['thread_id']]}»]" if m.get('thread_id') in topics else '') + ': ' + ' '.join(m['text'].split())[:2500]
     everything = job['old'] + job['new']
     if job['old']:lines += ['', 'Раньше, для понимания:'] + [row(i, m) for i, m in enumerate(job['old'], 1)]
     lines += ['', 'Новые сообщения:'] + [row(i, m) for i, m in enumerate(job['new'], len(job['old']) + 1)]

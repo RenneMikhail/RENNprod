@@ -82,8 +82,10 @@ def handle(message,connection=None):
     with (core.nullcontext(connection) if connection else core.connect()) as c:
         shoot_reply=shoot_message(message,c)
         if shoot_reply is not None:return shoot_reply
-        import chats
+        import chats,people
+        if raw=='/role':people.start(c,ident);return None
         busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
+        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw):return None
         if (message.get('reply_to_message') or not busy_form and raw not in BUTTONS) and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and chats.private_message(c,message):return None
         if not text:return 'Отправьте текстовый ответ или нажмите «Анкета».'
         if text in ('Съёмки','/shoots'):return shoot_list(ident,c)
@@ -110,6 +112,7 @@ def handle(message,connection=None):
                 except sqlite3.IntegrityError:
                     auth.undo_invite(made['id'],made['digest'])
                     raise
+                people.start(c,ident)
                 # The password is shown once and never cached in the command table.
                 return {'text':'Приглашение принято.\nЛогин: '+made['username']+'\nВременный пароль: '+made['password']+'\nВойдите на сайт и сразу смените пароль. Пароль показан один раз.','_secret':True}
             except (ValueError,sqlite3.IntegrityError) as e:
@@ -400,6 +403,9 @@ def process_update(update):
         if query and str(query.get('data','')).startswith(('ag:','gl:')):
             import chats
             reply={'answer':chats._callback(c,query)}
+        elif query and str(query.get('data','')).startswith('pr:'):
+            import people
+            reply={'answer':people.press(c,query)}
         else:reply=callback(query,c) if query else handle(msg,c)
         after=c.execute('SELECT * FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
         if after and (not before or before['step']!=after['step'] or msg.get('text','').split(' ')[0]=='/start'):
