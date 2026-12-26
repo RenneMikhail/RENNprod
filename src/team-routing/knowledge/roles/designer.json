@@ -1,0 +1,66 @@
+{
+ "id": "designer",
+ "name": "Дизайнер",
+ "short": "Дизайнер",
+ "legacy": "designer",
+ "department": "vfx",
+ "from_scale": "small",
+ "who_else": "cg",
+ "words": [
+  "дизайнер",
+  "графический дизайнер",
+  "иллюстратор",
+  "designer",
+  "graphic designer"
+ ],
+ "does": "Титры, плашки, обложки, оформление",
+ "decides": [
+  "шрифты и сетка в рамках бренда"
+ ],
+ "questions": [
+  {
+   "id": "designer.1",
+   "stage": "edit",
+   "text": "Есть брендбук, шрифты и логотип в исходнике?",
+   "fills": [
+    "export_spec"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "designer.2",
+   "stage": "edit",
+   "text": "Какие нужны обложки и плашки и для каких площадок?",
+   "fills": [
+    "deliverables"
+   ],
+   "needs": [
+    "platforms"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Дизайн",
+  "шрифты и лицензии"
+ ],
+ "makes": [],
+ "gets": [
+  "edit_brief"
+ ],
+ "mistakes": [
+  {
+   "text": "Надписи уходят под кнопки приложения",
+   "basis": "liddell_reels"
+  },
+  {
+   "text": "Обложку делают в последнюю очередь",
+   "basis": "ytzolo"
+  }
+ ],
+ "sources": [
+  "liddell_reels",
+  "ytzolo"
+ ]
+}

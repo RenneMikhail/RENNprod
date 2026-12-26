@@ -1,0 +1,69 @@
+{
+ "id": "grip",
+ "name": "Грип, долли-грип",
+ "short": "Грип",
+ "legacy": "lighting",
+ "department": "grip",
+ "from_scale": "large",
+ "who_else": "gaffer",
+ "words": [
+  "грип",
+  "кей-грип",
+  "долли",
+  "механик тележки",
+  "крановщик",
+  "key grip",
+  "dolly grip",
+  "=grip"
+ ],
+ "does": "Ставит тележки, краны, крепления и отвечает за их безопасность",
+ "decides": [
+  "можно ли безопасно закрепить камеру"
+ ],
+ "questions": [
+  {
+   "id": "grip.1",
+   "stage": "prep",
+   "text": "Какие движения камеры и какой под них пол?",
+   "fills": [
+    "gear_list"
+   ],
+   "needs": [
+    "shot_list"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "grip.2",
+   "stage": "prep",
+   "text": "Пройдёт ли тележка или кран: двери, лифт, вес?",
+   "fills": [
+    "location_window"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "medium"
+  }
+ ],
+ "estimate_lines": [
+  "Грип",
+  "тележка и рельсы",
+  "кран",
+  "крепления"
+ ],
+ "makes": [],
+ "gets": [
+  "gear_light",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Кран заказали, а он не проходит в проезд",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "workspace"
+ ]
+}

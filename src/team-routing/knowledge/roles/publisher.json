@@ -1,0 +1,82 @@
+{
+ "id": "publisher",
+ "name": "SMM, выпуск и площадки",
+ "short": "SMM",
+ "legacy": "",
+ "department": "post",
+ "from_scale": "small",
+ "who_else": "manager",
+ "words": [
+  "=smm",
+  "сммщик",
+  "контент-менеджер",
+  "продюсер канала",
+  "channel manager",
+  "social media manager",
+  "distribution"
+ ],
+ "does": "Публикует, пишет заголовки, следит за итогами",
+ "decides": [
+  "время выхода",
+  "заголовок и обложка"
+ ],
+ "questions": [
+  {
+   "id": "publisher.1",
+   "stage": "script",
+   "text": "Какой заголовок и обложка? Их нужно снять отдельно.",
+   "fills": [
+    "platforms"
+   ],
+   "needs": [
+    "goal"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "publisher.2",
+   "stage": "deliver",
+   "text": "Когда выходит и кто нажимает «Опубликовать»?",
+   "fills": [
+    "publish_date"
+   ],
+   "needs": [
+    "deliverables"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "publisher.3",
+   "stage": "deliver",
+   "text": "Через неделю: что сработало, а что нет?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Публикация",
+  "реклама"
+ ],
+ "makes": [
+  "delivery"
+ ],
+ "gets": [
+  "delivery"
+ ],
+ "mistakes": [
+  {
+   "text": "Заголовок и обложку придумали после съёмки",
+   "basis": "ytzolo"
+  },
+  {
+   "text": "Сдали одну версию на все площадки",
+   "basis": "liddell_reels"
+  }
+ ],
+ "sources": [
+  "ytzolo",
+  "playstack",
+  "liddell_reels"
+ ]
+}

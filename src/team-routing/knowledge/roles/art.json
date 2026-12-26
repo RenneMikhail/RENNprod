@@ -1,0 +1,121 @@
+{
+ "id": "art",
+ "name": "Художник-постановщик",
+ "short": "Художник-постановщик",
+ "legacy": "designer",
+ "department": "art",
+ "from_scale": "medium",
+ "who_else": "director",
+ "words": [
+  "художник-постановщик",
+  "художник постановщик",
+  "арт-директор",
+  "декоратор",
+  "production designer",
+  "art director",
+  "set decorator"
+ ],
+ "does": "Создаёт мир кадра: объекты, декорации, мебель, цвет",
+ "decides": [
+  "строим или ищем готовое",
+  "смета художников"
+ ],
+ "questions": [
+  {
+   "id": "art.1",
+   "stage": "prep",
+   "text": "Посмотрите сценарий и фото места. Что строим, что привозим?",
+   "fills": [
+    "sets"
+   ],
+   "needs": [
+    "script",
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "art.2",
+   "stage": "estimate",
+   "text": "Проверьте черновик сметы и поставьте цены.",
+   "fills": [
+    "art_budget"
+   ],
+   "needs": [
+    "sets"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "art.3",
+   "stage": "prep",
+   "text": "Что покупаем, что берём в аренду, что делаем?",
+   "fills": [
+    "props"
+   ],
+   "needs": [
+    "sets"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "art.4",
+   "stage": "prep",
+   "text": "Сколько часов нужно на застройку и разборку?",
+   "fills": [
+    "location_window"
+   ],
+   "needs": [
+    "sets",
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "art.5",
+   "stage": "prep",
+   "text": "Откуда везём реквизит и какая нужна машина?",
+   "fills": [
+    "gear_volume"
+   ],
+   "needs": [
+    "props"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Художник",
+  "материалы",
+  "работа",
+  "аренда реквизита",
+  "транспорт",
+  "демонтаж и вывоз"
+ ],
+ "makes": [
+  "art_first"
+ ],
+ "gets": [
+  "art_first",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Считают по страницам сценария, а не по каждому объекту",
+   "basis": "pd_budget"
+  },
+  {
+   "text": "Забыли демонтаж и вывоз",
+   "basis": "pd_budget"
+  },
+  {
+   "text": "Цвет декорации не сверили с одеждой героя",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "pd_budget",
+  "sb_stages",
+  "vc_reklama"
+ ]
+}

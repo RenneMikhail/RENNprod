@@ -1,0 +1,245 @@
+{
+ "id": "vertical_drama",
+ "name": "Вертикальный мини-сериал",
+ "legacy": "",
+ "crew": {
+  "min": 3,
+  "typical": 12,
+  "max": 30,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 3,
+  "typical": 6,
+  "high": 12,
+  "basis": "inference"
+ },
+ "output_per_day": {
+  "pages": "15",
+  "basis": "thewrap"
+ },
+ "summary": "60–100 серий по 1–2 минуты, снятых как один фильм примерно за неделю.",
+ "stages": [
+  {
+   "id": "script",
+   "name": "Сценарий с крючками",
+   "joins": [
+    "screenwriter",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "крючок каждой серии"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "director"
+     ],
+     "what": "сценарий на 70–140 страниц"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Крючок слабый, зритель уходит на первых сериях",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Смета от числа дней",
+   "joins": [
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "сколько дней"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "смета"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Экономят на камере, хотя главная цена это дни",
+     "basis": "sb_micro"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Разбор по местам и актёрам",
+   "joins": [
+    "director",
+    "dop",
+    "casting",
+    "location",
+    "ad1",
+    "stylist",
+    "sound"
+   ],
+   "decisions": [
+    {
+     "who": "ad1",
+     "what": "порядок по местам, а не по сериям"
+    },
+    {
+     "who": "director",
+     "what": "актёры"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "ad1",
+     "to": [
+      "stylist",
+      "location"
+     ],
+     "what": "список повторов: одежда, реквизит, места"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Планируют по сериям и теряют время на переезды",
+     "basis": "sb_micro"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "camera",
+    "admin",
+    "makeup"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "снято"
+    },
+    {
+     "who": "ad1",
+     "what": "темп"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "script_supervisor",
+     "to": [
+      "editor"
+     ],
+     "what": "какая сцена к какой серии"
+    },
+    {
+     "from": "camera",
+     "to": [
+      "dit"
+     ],
+     "what": "карты"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Плохая речь",
+     "basis": "sb_micro"
+    },
+    {
+     "text": "Одежда не совпала между сериями",
+     "basis": "sb_micro"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж потоком",
+   "joins": [
+    "editor",
+    "dit",
+    "colorist"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "каждая серия"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "отдельный файл на серию с понятным именем"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Путаница в именах файлов",
+     "basis": "sb_micro"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Выпуск",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "выпуск"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "publisher",
+     "to": [
+      "client"
+     ],
+     "what": "итоги по сериям"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не проверили на телефоне",
+     "basis": "sb_micro"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "5–10 съёмочных дней на 60–80 серий, 3–5 расстановок на серию",
+   "basis": "sb_micro"
+  },
+  {
+   "text": "Около 15 страниц в день, часть сцен готова меньше чем за полчаса",
+   "basis": "thewrap"
+  },
+  {
+   "text": "Три камеры сразу ускоряют съёмку",
+   "basis": "thewrap"
+  },
+  {
+   "text": "Вызывной лист может покрывать 10–20 серий",
+   "basis": "sb_micro"
+  }
+ ],
+ "sources": [
+  "sb_micro",
+  "thewrap"
+ ]
+}

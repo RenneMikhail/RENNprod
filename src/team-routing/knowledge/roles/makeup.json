@@ -1,0 +1,81 @@
+{
+ "id": "makeup",
+ "name": "Гримёр, визажист",
+ "short": "Гримёр",
+ "legacy": "makeup",
+ "department": "style",
+ "from_scale": "small",
+ "who_else": "stylist",
+ "words": [
+  "гример",
+  "визажист",
+  "стилист по волосам",
+  "парикмахер",
+  "makeup artist",
+  "=mua",
+  "hair stylist",
+  "=hmu"
+ ],
+ "does": "Грим и волосы",
+ "decides": [
+  "сколько времени нужно на человека"
+ ],
+ "questions": [
+  {
+   "id": "makeup.1",
+   "stage": "prep",
+   "text": "Сколько минут на каждого героя и сколько поправок?",
+   "fills": [
+    "makeup_minutes"
+   ],
+   "needs": [
+    "cast_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "makeup.2",
+   "stage": "confirm",
+   "text": "К какому часу приехать, чтобы герой был готов к началу?",
+   "fills": [
+    "personal_call"
+   ],
+   "needs": [
+    "start_time"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "makeup.3",
+   "stage": "prep",
+   "text": "Есть аллергия или кожа требует особого?",
+   "fills": [
+    "risks"
+   ],
+   "needs": [
+    "cast_list"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Гримёр",
+  "ассистент",
+  "материалы"
+ ],
+ "makes": [],
+ "gets": [
+  "schedule_doc",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Грим не посчитан в расписании, съёмка стартует позже",
+   "basis": "midlands"
+  }
+ ],
+ "sources": [
+  "midlands",
+  "petapixel"
+ ]
+}

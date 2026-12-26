@@ -1,0 +1,315 @@
+{
+ "id": "livestream",
+ "name": "Трансляция",
+ "legacy": "",
+ "crew": {
+  "min": 3,
+  "typical": 10,
+  "max": 40,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 1,
+  "typical": 1,
+  "high": 1.2,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Второго дубля нет. Всё держится на поминутном плане, репетиции и резерве.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Задача и площадки",
+   "joins": [
+    "client",
+    "manager",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "зачем эфир и где он виден"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "producer"
+     ],
+     "what": "программа и цели"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Техника сложнее, чем нужно задаче",
+     "basis": "uscreen"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Осмотр и схема",
+   "joins": [
+    "stream_director",
+    "stream_tech",
+    "dop",
+    "sound",
+    "event",
+    "location"
+   ],
+   "decisions": [
+    {
+     "who": "stream_director",
+     "what": "сколько камер и где"
+    },
+    {
+     "who": "stream_tech",
+     "what": "канал, кодер, резерв"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "location",
+     "to": [
+      "stream_tech"
+     ],
+     "what": "интернет, питание, план зала"
+    },
+    {
+     "from": "event",
+     "to": [
+      "stream_director"
+     ],
+     "what": "поминутный план"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Площадку не проверили",
+     "basis": "sm_nosecond"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Смета",
+   "joins": [
+    "line_producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "смета"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "смета с репетицией"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не посчитали переработку",
+     "basis": "sm_nosecond"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Репетиция и тест",
+   "joins": [
+    "host",
+    "designer",
+    "camera"
+   ],
+   "decisions": [
+    {
+     "who": "stream_director",
+     "what": "порядок переходов"
+    },
+    {
+     "who": "stream_tech",
+     "what": "тест пройден"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "designer",
+     "to": [
+      "stream_tech"
+     ],
+     "what": "плашки и заставки"
+    },
+    {
+     "from": "stream_director",
+     "to": [
+      "camera"
+     ],
+     "what": "задание каждой точке"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Репетицию пропустили",
+     "basis": "sm_nosecond"
+    },
+    {
+     "text": "Тест в другое время суток",
+     "basis": "uscreen"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Эфир",
+   "joins": [
+    "gaffer",
+    "lighting",
+    "admin"
+   ],
+   "decisions": [
+    {
+     "who": "stream_director",
+     "what": "что в эфире"
+    },
+    {
+     "who": "producer",
+     "what": "останавливаем или продолжаем"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "stream_director",
+     "to": [
+      "camera",
+      "sound"
+     ],
+     "what": "команды по связи"
+    },
+    {
+     "from": "stream_tech",
+     "to": [
+      "producer"
+     ],
+     "what": "состояние сигнала"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Нет человека, который быстро решает",
+     "basis": "uscreen"
+    },
+    {
+     "text": "Заказчик меняет программу в последний час",
+     "basis": "sm_nosecond"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Запись эфира",
+   "joins": [
+    "dit",
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "запись цела"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "stream_tech",
+     "to": [
+      "editor"
+     ],
+     "what": "местная запись и отдельные камеры"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Надеялись на запись площадки, а она не сохранилась",
+     "basis": "uscreen"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Нарезки",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "какие куски"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "полная запись и нарезки"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "deliver",
+   "name": "Выкладка и итоги",
+   "joins": [],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "где хранится запись"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "publisher",
+     "to": [
+      "client"
+     ],
+     "what": "зрители и обрывы"
+    }
+   ],
+   "mistakes": []
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Скорость на отдачу в 2–3 раза выше потока. Пример источника: 10 Мбит/с для потока 4 Мбит/с",
+   "basis": "uscreen"
+  },
+  {
+   "text": "IBM советует занимать не больше половины канала",
+   "basis": "ibm_stream"
+  },
+  {
+   "text": "Интернет по кабелю, запасной через мобильную сеть",
+   "basis": "uscreen"
+  },
+  {
+   "text": "Площадку осматривать за восемь недель до большого события",
+   "basis": "sm_nosecond"
+  },
+  {
+   "text": "Репетиция по частям: сначала техника, потом каждый выступающий",
+   "basis": "sm_nosecond"
+  }
+ ],
+ "sources": [
+  "uscreen",
+  "ibm_stream",
+  "sm_nosecond",
+  "bmg_sport"
+ ]
+}

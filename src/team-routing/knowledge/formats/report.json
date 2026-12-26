@@ -1,0 +1,200 @@
+{
+ "id": "report",
+ "name": "Репортаж",
+ "legacy": "report",
+ "crew": {
+  "min": 1,
+  "typical": 2,
+  "max": 5,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 5,
+  "typical": 10,
+  "high": 25,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Событие не ждёт. Важнее успеть и понять, что главное.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Что происходит",
+   "joins": [
+    "producer",
+    "client"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "угол рассказа"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "camera"
+     ],
+     "what": "что снять обязательно"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "prep",
+   "name": "Доступ",
+   "joins": [
+    "camera",
+    "screenwriter"
+   ],
+   "decisions": [
+    {
+     "who": "manager",
+     "what": "аккредитация"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "event",
+     "to": [
+      "manager"
+     ],
+     "what": "пропуска и программа"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Аккредитацию запросили поздно",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "host",
+    "sound"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "что снимать прямо сейчас"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "editor"
+     ],
+     "what": "материал и имена людей"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не записали имя и должность",
+     "basis": "inference"
+    },
+    {
+     "text": "Один источник звука",
+     "basis": "sb_event"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Срочная передача",
+   "joins": [
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "что передаём первым"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "editor"
+     ],
+     "what": "главное первым"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж в день события",
+   "joins": [
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "версия"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "producer"
+     ],
+     "what": "ролик"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Ошибка в имени или факте",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Выпуск",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "выпуск"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "ролик"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Опоздали",
+     "basis": "inference"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Срочная сдача за 48 часов может удвоить цену поста",
+   "basis": "sb_event"
+  },
+  {
+   "text": "Снимать начало, конец, общий план и лица",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "sb_event",
+  "vm_event"
+ ]
+}

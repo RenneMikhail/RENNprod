@@ -22,6 +22,7 @@ def _norm(text):return re.sub(r'\s+', ' ', str(text).lower().replace('ё', 'е')
 def _find(text, stem):
     """Where the stem starts a word in the text, or None. «=nd» must be the whole word."""
     whole, stem = stem.startswith('='), stem.lstrip('=')
+    if stem not in text:return None
     m = re.search(r'(?<![a-zа-я0-9])' + re.escape(stem) + (r'(?![a-zа-я0-9])' if whole else ''), text)
     return m and m.start()
 
@@ -43,3 +44,43 @@ def gear(line):
     """«Aputure 600d, 2 шт.» -> {'category': 'light', 'department': 'light'}. None when the words are unknown: ask, do not guess."""
     data = load('gear_words');category = _best(line, data['words'])
     return category and {'category': category, 'department': data['category_department'][category]}
+
+
+def roles_of(text):
+    """«DoP / монтажёр» -> ['dop', 'editor'], in the order they are written. The longest words win where they overlap. [] means ask the person."""
+    text, found, taken = _norm(text), [], []
+    for role in names('roles'):
+        for stem in load(f'roles/{role}')['words']:
+            at = _find(text, stem)
+            if at is not None:found.append((-len(stem.lstrip('=')), at, role))
+    for length, at, role in sorted(found):
+        if all(at >= end or at - length <= start for start, end, _ in taken):taken.append((at, at - length, role))
+    return list(dict.fromkeys(role for _, _, role in sorted(taken)))
+
+def scale(people):return 'small' if people <= SMALL else 'medium' if people <= MEDIUM else 'large'
+
+def who_answers(role, present):
+    """The role itself, or the nearest one on this shoot that takes over its questions. None: nobody, ask the owner."""
+    seen = set()
+    while role and role not in seen:
+        if role in present:return role
+        seen.add(role);role = load(f'roles/{role}')['who_else']
+    return next((r for r in ('manager', 'producer', 'client') if r in present), None)
+
+def questions(present, people, stage, known=(), format=None):
+    """What to ask now, each question once and only to the one who can answer: [{'id', 'text', 'fills', 'role', 'ask'}].
+
+    known: fields that already have an answer. A role that is missing is covered by another one only if this kind of shoot needs it and the shoot is big enough.
+    Nothing is asked before the fields it depends on are known."""
+    present, known, asked, out = set(present), set(known), set(), []
+    needed = {r for s in load(f'formats/{format}')['stages'] for r in s['joins']} if format else set()
+    levels = ('small', 'medium', 'large');size = levels.index(scale(people))
+    for name in sorted(names('roles'), key=lambda r: (r not in present, r)):
+        ask = who_answers(name, present)
+        if ask is None or name not in present and name not in needed:continue
+        for q in load(f'roles/{name}')['questions']:
+            fills = set(q['fills'])
+            if q['stage'] != stage or name not in present and levels.index(q['from_scale']) > size:continue
+            if not set(q['needs']) <= known or fills and fills <= known | asked:continue
+            asked |= fills;out.append({'id': q['id'], 'text': q['text'], 'fills': q['fills'], 'role': name, 'ask': ask})
+    return out

@@ -1,0 +1,130 @@
+{
+ "id": "location",
+ "name": "Локейшн-менеджер",
+ "short": "Локейшн-менеджер",
+ "legacy": "manager",
+ "department": "location",
+ "from_scale": "medium",
+ "who_else": "manager",
+ "words": [
+  "локейшн",
+  "локейшн-менеджер",
+  "скаут",
+  "менеджер по локациям",
+  "location manager",
+  "location scout"
+ ],
+ "does": "Находит место, договаривается, держит контакт и сдаёт площадку",
+ "decides": [
+  "подходит ли место по условиям"
+ ],
+ "questions": [
+  {
+   "id": "location.1",
+   "stage": "prep",
+   "text": "Какие варианты места есть? Нужны фото, цена и часы доступа.",
+   "fills": [
+    "location"
+   ],
+   "needs": [
+    "script"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "location.2",
+   "stage": "prep",
+   "text": "Кто даёт разрешение и сколько его ждать?",
+   "fills": [
+    "location_permit"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "location.3",
+   "stage": "prep",
+   "text": "Какая мощность на щитке и где он?",
+   "fills": [
+    "power_available_w"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "location.4",
+   "stage": "prep",
+   "text": "Где разгружаются машины и где стоят?",
+   "fills": [
+    "parking"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "location.5",
+   "stage": "confirm",
+   "text": "Кто на месте откроет и ответит на звонок?",
+   "fills": [
+    "location_contact"
+   ],
+   "needs": [
+    "address"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "location.6",
+   "stage": "prep",
+   "text": "Что рядом шумит и что можно выключить?",
+   "fills": [
+    "noise"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Аренда",
+  "залог",
+  "разрешения",
+  "охрана",
+  "парковка",
+  "уборка"
+ ],
+ "makes": [
+  "location_request"
+ ],
+ "gets": [
+  "location_request",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Разрешение ждут неделями, а заявку подали поздно",
+   "basis": "sb_prepro"
+  },
+  {
+   "text": "Техника не проходит по этажу или нет разгрузки",
+   "basis": "inference"
+  },
+  {
+   "text": "Место смотрели в другое время суток, чем съёмка",
+   "basis": "candid"
+  }
+ ],
+ "sources": [
+  "ss_location",
+  "slm",
+  "sb_prepro",
+  "candid"
+ ]
+}

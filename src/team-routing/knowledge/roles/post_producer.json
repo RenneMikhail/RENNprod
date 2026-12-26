@@ -1,0 +1,99 @@
+{
+ "id": "post_producer",
+ "name": "Продюсер постпродакшна",
+ "short": "Продюсер постпродакшна",
+ "legacy": "editor",
+ "department": "post",
+ "from_scale": "medium",
+ "who_else": "manager",
+ "words": [
+  "постпродюсер",
+  "пост-продюсер",
+  "супервайзер поста",
+  "post producer",
+  "post supervisor",
+  "post-production supervisor"
+ ],
+ "does": "Ведёт пост по срокам: монтаж, графика, цвет, звук, выдача",
+ "decides": [
+  "график поста",
+  "кто исполнитель",
+  "формат выдачи"
+ ],
+ "questions": [
+  {
+   "id": "post_producer.1",
+   "stage": "prep",
+   "text": "Подтвердите режим записи: он подходит монтажу, цвету и графике?",
+   "fills": [
+    "codec",
+    "resolution"
+   ],
+   "needs": [
+    "codec"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "post_producer.2",
+   "stage": "estimate",
+   "text": "Сколько дней на монтаж, графику, цвет и звук?",
+   "fills": [
+    "edit_days"
+   ],
+   "needs": [
+    "final_minutes"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "post_producer.3",
+   "stage": "edit",
+   "text": "Пришлите технические требования площадки.",
+   "fills": [
+    "export_spec"
+   ],
+   "needs": [
+    "platforms"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "post_producer.4",
+   "stage": "approve",
+   "text": "Монтаж закрыт? Передаём на цвет и звук?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Продюсер поста",
+  "хранение",
+  "пересылка",
+  "проверка качества"
+ ],
+ "makes": [
+  "edit_brief",
+  "delivery"
+ ],
+ "gets": [
+  "footage_plan",
+  "vfx_first"
+ ],
+ "mistakes": [
+  {
+   "text": "Требования к выдаче узнают в последнюю неделю",
+   "basis": "liddell_anim"
+  },
+  {
+   "text": "Графика передана без чистых планов и данных камеры",
+   "basis": "pixflow"
+  }
+ ],
+ "sources": [
+  "pixflow",
+  "liddell_anim",
+  "frameio_prep"
+ ]
+}

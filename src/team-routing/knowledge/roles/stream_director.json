@@ -1,0 +1,92 @@
+{
+ "id": "stream_director",
+ "name": "Режиссёр трансляции",
+ "short": "Режиссёр трансляции",
+ "legacy": "camera",
+ "department": "stream",
+ "from_scale": "medium",
+ "who_else": "director",
+ "words": [
+  "режиссер трансляции",
+  "режиссер эфира",
+  "видеомикшер",
+  "live director",
+  "vision mixer",
+  "technical director",
+  "switcher"
+ ],
+ "does": "Ведёт эфир: выбирает камеру, командует группой",
+ "decides": [
+  "что в эфире сейчас",
+  "когда показать заставку"
+ ],
+ "questions": [
+  {
+   "id": "stream_director.1",
+   "stage": "prep",
+   "text": "Где в программе видео, графика и включения?",
+   "fills": [
+    "run_of_show"
+   ],
+   "needs": [
+    "run_of_show"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "stream_director.2",
+   "stage": "prep",
+   "text": "Сколько камер и кто на какой точке?",
+   "fills": [
+    "camera_count"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "stream_director.3",
+   "stage": "confirm",
+   "text": "Когда репетиция с ведущим и графикой?",
+   "fills": [],
+   "needs": [
+    "shoot_date"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "stream_director.4",
+   "stage": "prep",
+   "text": "Что показываем, если пропал звук, камера или интернет?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Режиссёр эфира",
+  "репетиция",
+  "служебная связь"
+ ],
+ "makes": [],
+ "gets": [
+  "schedule_doc",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Репетиции не было, переходы и ролики впервые идут в эфире",
+   "basis": "sm_nosecond"
+  },
+  {
+   "text": "Некому быстро решать в эфире",
+   "basis": "uscreen"
+  }
+ ],
+ "sources": [
+  "sm_nosecond",
+  "uscreen",
+  "bmg_sport"
+ ]
+}

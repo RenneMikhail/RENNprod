@@ -1,0 +1,111 @@
+{
+ "id": "dit",
+ "name": "DIT, логгер, менеджер материала",
+ "short": "DIT",
+ "legacy": "editor",
+ "department": "camera",
+ "from_scale": "medium",
+ "who_else": "camera",
+ "words": [
+  "=dit",
+  "=дит",
+  "логгер",
+  "логер",
+  "бэкапер",
+  "data manager",
+  "data wrangler",
+  "digital imaging technician",
+  "loader",
+  "логгирование"
+ ],
+ "does": "Копирует и проверяет материал, готовит его для монтажа, следит за настройками записи",
+ "decides": [
+  "копия годна или нет",
+  "когда карту можно отдать в работу"
+ ],
+ "questions": [
+  {
+   "id": "dit.1",
+   "stage": "prep",
+   "text": "Какие карты берём и какого объёма?",
+   "fills": [
+    "card_gb",
+    "card_count"
+   ],
+   "needs": [
+    "codec",
+    "record_minutes"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "dit.2",
+   "stage": "prep",
+   "text": "Сколько дисков берём: минимум две копии на площадке?",
+   "fills": [
+    "backup_drives"
+   ],
+   "needs": [
+    "footage_gb"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "dit.3",
+   "stage": "prep",
+   "text": "Режим записи согласован с монтажом?",
+   "fills": [
+    "codec"
+   ],
+   "needs": [
+    "codec",
+    "camera_model"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "dit.4",
+   "stage": "handover",
+   "text": "Сколько копий проверено контрольной суммой и где они лежат?",
+   "fills": [
+    "footage_status"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Логгер",
+  "диски",
+  "картридеры",
+  "станция копирования",
+  "ленты LTO"
+ ],
+ "makes": [
+  "footage_plan"
+ ],
+ "gets": [
+  "gear_camera",
+  "footage_plan"
+ ],
+ "mistakes": [
+  {
+   "text": "Карту форматируют сразу после копирования, без сверки контрольной суммы",
+   "basis": "unify_dit"
+  },
+  {
+   "text": "RAID считают второй копией, а это одно устройство",
+   "basis": "unify_dit"
+  },
+  {
+   "text": "Все копии едут в одной машине",
+   "basis": "netflix_3copies"
+  }
+ ],
+ "sources": [
+  "post_super_dit",
+  "unify_dit",
+  "frameio_dit",
+  "netflix_3copies"
+ ]
+}

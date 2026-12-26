@@ -1,0 +1,196 @@
+{
+ "id": "estate",
+ "name": "Недвижимость и архитектура",
+ "legacy": "",
+ "crew": {
+  "min": 1,
+  "typical": 2,
+  "max": 5,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 3,
+  "typical": 6,
+  "high": 12,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Свет и порядок в помещении важнее актёров. Порядок комнат задаёт порядок съёмки и файлов.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Объект и задача",
+   "joins": [
+    "client",
+    "manager"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "что подчеркнуть"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "manager"
+     ],
+     "what": "план, адрес, доступ"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "prep",
+   "name": "Обход и маршрут",
+   "joins": [
+    "camera",
+    "fpv"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "в каком часу какая комната"
+    },
+    {
+     "who": "fpv",
+     "what": "можно ли летать"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "camera"
+     ],
+     "what": "доступ и ключи"
+    },
+    {
+     "from": "camera",
+     "to": [
+      "client"
+     ],
+     "what": "список комнат накануне"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Беспорядок в кадре",
+     "basis": "vidpros_estate"
+    },
+    {
+     "text": "Не учли солнце",
+     "basis": "sb_estate"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "art"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "наружный кадр по свету"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "editor"
+     ],
+     "what": "папки по комнатам"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Слишком широкий угол искажает размер",
+     "basis": "vidpros_estate"
+    },
+    {
+     "text": "Не сняли вертикально",
+     "basis": "vidpros_estate"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж",
+   "joins": [
+    "editor",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "факты и цена верны"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "ролик"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Пересвеченные окна",
+     "basis": "sb_estate"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Сдача",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "принял"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "длинная и короткая версии"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Музыка без лицензии",
+     "basis": "vidpros_estate"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Комнаты на восток снимать утром, на запад после обеда",
+   "basis": "sb_estate"
+  },
+  {
+   "text": "Оставлять 2–3 секунды в начале и конце плана",
+   "basis": "vidpros_estate"
+  },
+  {
+   "text": "Для соцсетей держаться до трёх минут",
+   "basis": "sb_estate"
+  }
+ ],
+ "sources": [
+  "sb_estate",
+  "vidpros_estate"
+ ]
+}

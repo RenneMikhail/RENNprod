@@ -1,0 +1,98 @@
+{
+ "id": "camera",
+ "name": "Оператор",
+ "short": "Оператор",
+ "legacy": "camera",
+ "department": "camera",
+ "from_scale": "small",
+ "who_else": "dop",
+ "words": [
+  "оператор",
+  "камермен",
+  "видеограф",
+  "видеооператор",
+  "camera operator",
+  "videographer",
+  "cameraman",
+  "shooter",
+  "=cam",
+  "второй оператор",
+  "second camera"
+ ],
+ "does": "Ведёт камеру; на маленькой съёмке сам отвечает за свет, карты и копии",
+ "decides": [
+  "композиция в рамках задания",
+  "когда менять карту"
+ ],
+ "questions": [
+  {
+   "id": "camera.1",
+   "stage": "confirm",
+   "text": "Какая ваша техника едет с вами и что нужно взять в прокате?",
+   "fills": [
+    "gear_list"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "camera.2",
+   "stage": "confirm",
+   "text": "Настройки камеры проверены? Пришлите фото меню.",
+   "fills": [
+    "codec",
+    "fps"
+   ],
+   "needs": [
+    "codec"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "camera.3",
+   "stage": "day",
+   "text": "Кадр выставлен. Пришлите фото с монитора.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "camera.4",
+   "stage": "handover",
+   "text": "Материал скопирован? Сколько гигабайт и на какие диски?",
+   "fills": [
+    "footage_status"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Оператор",
+  "своя техника"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet",
+  "gear_camera"
+ ],
+ "mistakes": [
+  {
+   "text": "Одна карта на весь день",
+   "basis": "candid"
+  },
+  {
+   "text": "Автоматический баланс белого плывёт внутри плана",
+   "basis": "vidpros_estate"
+  },
+  {
+   "text": "Начинают запись поздно, обрезают раньше времени",
+   "basis": "vidpros_estate"
+  }
+ ],
+ "sources": [
+  "vm_event",
+  "candid",
+  "vidpros_estate"
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "id": "ac2",
+ "name": "Второй ассистент камеры",
+ "short": "Второй ассистент камеры",
+ "legacy": "camera",
+ "department": "camera",
+ "from_scale": "large",
+ "who_else": "ac1",
+ "words": [
+  "второй ассистент оператора",
+  "хлопушка",
+  "2nd ac",
+  "clapper loader"
+ ],
+ "does": "Хлопушка, метки, оптика, карты, отчёт камеры",
+ "decides": [
+  "порядок карт"
+ ],
+ "questions": [
+  {
+   "id": "ac2.1",
+   "stage": "day",
+   "text": "Карты подписаны, полные лежат отдельно от пустых?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "large"
+  }
+ ],
+ "estimate_lines": [
+  "Второй ассистент камеры"
+ ],
+ "makes": [],
+ "gets": [
+  "gear_camera"
+ ],
+ "mistakes": [
+  {
+   "text": "Полную карту положили к пустым",
+   "basis": "unify_dit"
+  }
+ ],
+ "sources": [
+  "unify_dit",
+  "sb_stages"
+ ]
+}

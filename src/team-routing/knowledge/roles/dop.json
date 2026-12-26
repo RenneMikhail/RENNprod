@@ -1,0 +1,146 @@
+{
+ "id": "dop",
+ "name": "Оператор-постановщик",
+ "short": "Оператор-постановщик",
+ "legacy": "camera",
+ "department": "camera",
+ "from_scale": "small",
+ "who_else": "camera",
+ "words": [
+  "оператор-постановщик",
+  "оператор постановщик",
+  "опер-пост",
+  "операпост",
+  "оперпост",
+  "=dop",
+  "=dp",
+  "director of photography",
+  "cinematographer",
+  "=оп",
+  "director of phot"
+ ],
+ "does": "Отвечает за изображение: камера, оптика, свет вместе с гафером",
+ "decides": [
+  "камера, оптика и режим записи",
+  "схема света",
+  "список техники камеры"
+ ],
+ "questions": [
+  {
+   "id": "dop.1",
+   "stage": "prep",
+   "text": "На какие камеры снимаем и сколько их?",
+   "fills": [
+    "camera_model",
+    "camera_count"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "dop.2",
+   "stage": "prep",
+   "text": "Какой режим записи: разрешение, кодек, частота кадров?",
+   "fills": [
+    "codec",
+    "resolution",
+    "fps",
+    "bitrate_mbps"
+   ],
+   "needs": [
+    "camera_model"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "dop.3",
+   "stage": "prep",
+   "text": "Пришлите список техники текстом или PDF.",
+   "fills": [
+    "gear_list"
+   ],
+   "needs": [
+    "camera_model"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "dop.4",
+   "stage": "prep",
+   "text": "Сколько минут нужно на одну расстановку?",
+   "fills": [
+    "minutes_per_setup"
+   ],
+   "needs": [
+    "shot_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "dop.5",
+   "stage": "prep",
+   "text": "Свет описывает гафер или вы дадите список сами?",
+   "fills": [
+    "light_list"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "dop.6",
+   "stage": "prep",
+   "text": "Что критично на площадке: окна, потолок, расстояние?",
+   "fills": [
+    "location_window"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "dop.7",
+   "stage": "day",
+   "text": "Кадр выставлен. Пришлите фото с монитора на утверждение.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Оператор-постановщик",
+  "камера",
+  "оптика",
+  "операторская тележка",
+  "видеоконтроль"
+ ],
+ "makes": [
+  "gear_list"
+ ],
+ "gets": [
+  "gear_full",
+  "gear_camera",
+  "schedule_doc"
+ ],
+ "mistakes": [
+  {
+   "text": "Режим записи меняют на площадке и не сообщают монтажу",
+   "basis": "inference"
+  },
+  {
+   "text": "Камеры стоят с разным балансом белого",
+   "basis": "vidpros_estate"
+  },
+  {
+   "text": "Место увидели впервые в день съёмки",
+   "basis": "vm_event"
+  }
+ ],
+ "sources": [
+  "sb_stages",
+  "workspace",
+  "sb_gaffer"
+ ]
+}

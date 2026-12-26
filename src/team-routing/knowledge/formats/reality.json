@@ -1,0 +1,294 @@
+{
+ "id": "reality",
+ "name": "Телевизионное реалити",
+ "legacy": "",
+ "crew": {
+  "min": 15,
+  "typical": 50,
+  "max": 200,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 40,
+  "typical": 100,
+  "high": 300,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "История рождается в монтаже. Снимают много и сразу многими камерами, поэтому главное: записи о том, что произошло, и порядок в материале.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Формат и правила",
+   "joins": [
+    "producer",
+    "client",
+    "screenwriter"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "заказ"
+    },
+    {
+     "who": "producer",
+     "what": "правила и сетка"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "story_producer"
+     ],
+     "what": "формат серии"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Правила меняют посреди сезона",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Кастинг и места",
+   "joins": [
+    "casting",
+    "story_producer",
+    "location",
+    "safety",
+    "line_producer"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "герои"
+    },
+    {
+     "who": "safety",
+     "what": "проверки и риски"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "casting",
+     "to": [
+      "story_producer"
+     ],
+     "what": "что движет каждым героем"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не увидели уязвимого героя на отборе",
+     "basis": "inference"
+    },
+    {
+     "text": "Герой не понял, что подписал",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Техника и посты наблюдения",
+   "joins": [
+    "dop",
+    "sound",
+    "dit",
+    "stream_tech",
+    "ad1",
+    "post_producer"
+   ],
+   "decisions": [
+    {
+     "who": "dop",
+     "what": "сколько камер"
+    },
+    {
+     "who": "post_producer",
+     "what": "хранение и монтажный формат"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "sound",
+     "to": [
+      "dit"
+     ],
+     "what": "общий тайм-код"
+    },
+    {
+     "from": "dit",
+     "to": [
+      "post_producer"
+     ],
+     "what": "объём за сутки"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Без общего тайм-кода камеры не собрать",
+     "basis": "postmag"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "camera",
+    "director",
+    "admin"
+   ],
+   "decisions": [
+    {
+     "who": "story_producer",
+     "what": "за какой линией идём"
+    },
+    {
+     "who": "director",
+     "what": "какие камеры пишут"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "story_producer",
+     "to": [
+      "post_producer",
+      "editor"
+     ],
+     "what": "сводка дня с тайм-кодом"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Сводку не написали, и часы смотрят заново",
+     "basis": "staffmeup"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Загрузка и группировка",
+   "joins": [
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "post_producer",
+     "what": "материал готов к просмотру"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "материал, сгруппированный по времени"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Загрузку не посчитали: у одного шоу она занимает около двух недель",
+     "basis": "postmag"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Сюжет, потом монтаж",
+   "joins": [
+    "colorist",
+    "sound_post"
+   ],
+   "decisions": [
+    {
+     "who": "story_producer",
+     "what": "линия серии"
+    },
+    {
+     "who": "producer",
+     "what": "версия"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "story_producer",
+     "to": [
+      "editor"
+     ],
+     "what": "черновая линейка из кусков"
+    },
+    {
+     "from": "editor",
+     "to": [
+      "producer"
+     ],
+     "what": "версии"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Обещают сцену, которой нет",
+     "basis": "wrapbook_story"
+    },
+    {
+     "text": "Склейкой меняют смысл сказанного",
+     "basis": "ent171_doc"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Сдача",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "принял"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "post_producer",
+     "to": [
+      "client"
+     ],
+     "what": "серия и документы"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Нет согласия случайного прохожего",
+     "basis": "inference"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Одна серия Finding Bigfoot: 60–80 часов материала, от 3 до 9 камер, шесть недель на первую сборку",
+   "basis": "postmag"
+  },
+  {
+   "text": "Dance Moms: пять дней по восемь часов ради 42 минут эфира",
+   "basis": "ncta"
+  },
+  {
+   "text": "Синхроны героев дописывают после съёмки, чтобы связать историю",
+   "basis": "wrapbook_story"
+  }
+ ],
+ "sources": [
+  "staffmeup",
+  "wrapbook_story",
+  "ncta",
+  "postmag"
+ ]
+}

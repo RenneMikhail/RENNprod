@@ -1,0 +1,136 @@
+{
+ "id": "director",
+ "name": "Режиссёр",
+ "short": "Режиссёр",
+ "legacy": "camera",
+ "department": "direction",
+ "from_scale": "small",
+ "who_else": "producer",
+ "words": [
+  "режиссер",
+  "режиссер-постановщик",
+  "постановщик",
+  "director",
+  "filmmaker"
+ ],
+ "does": "Отвечает за замысел и за то, что происходит в кадре",
+ "decides": [
+  "сценарий и тритмент",
+  "раскадровка",
+  "герои",
+  "дубль снят",
+  "монтажная версия"
+ ],
+ "questions": [
+  {
+   "id": "director.1",
+   "stage": "script",
+   "text": "Опишите ролик в трёх предложениях: что видим и что чувствуем?",
+   "fills": [
+    "treatment",
+    "references"
+   ],
+   "needs": [
+    "goal"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "director.2",
+   "stage": "script",
+   "text": "Есть раскадровка или список кадров? Пришлите как есть.",
+   "fills": [
+    "storyboard",
+    "shot_list"
+   ],
+   "needs": [
+    "treatment"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "director.3",
+   "stage": "script",
+   "text": "Сколько людей говорит в кадре?",
+   "fills": [
+    "sound_people"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "director.4",
+   "stage": "prep",
+   "text": "Снимаете с запасом или строго по раскадровке?",
+   "fills": [
+    "shooting_ratio"
+   ],
+   "needs": [
+    "final_minutes"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "director.5",
+   "stage": "prep",
+   "text": "В каких кадрах нужна графика или чистка?",
+   "fills": [
+    "vfx_shots"
+   ],
+   "needs": [
+    "storyboard"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "director.6",
+   "stage": "prep",
+   "text": "Кто в кадре: актёры, гости, массовка?",
+   "fills": [
+    "cast_list"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "director.7",
+   "stage": "edit",
+   "text": "Первая сборка готова. Что меняем до показа заказчику?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Режиссёр",
+  "подготовка",
+  "монтаж с режиссёром"
+ ],
+ "makes": [
+  "script",
+  "storyboard",
+  "shot_list"
+ ],
+ "gets": [
+  "schedule_doc"
+ ],
+ "mistakes": [
+  {
+   "text": "Нет запасных планов, это выясняется только в монтаже",
+   "basis": "ent171_mv"
+  },
+  {
+   "text": "Замысел не сверили с бюджетом",
+   "basis": "wrapbook_mv"
+  },
+  {
+   "text": "Продолжают снимать дубли, когда хороший уже есть",
+   "basis": "ent171_mv"
+  }
+ ],
+ "sources": [
+  "sb_stages",
+  "ent171_mv",
+  "wrapbook_mv"
+ ]
+}

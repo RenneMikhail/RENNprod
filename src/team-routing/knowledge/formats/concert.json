@@ -1,0 +1,275 @@
+{
+ "id": "concert",
+ "name": "Съёмка концерта",
+ "legacy": "",
+ "crew": {
+  "min": 3,
+  "typical": 10,
+  "max": 40,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 1,
+  "typical": 1.1,
+  "high": 1.5,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Нельзя остановить и повторить. Общий план пишет всё, звук берут с пульта и с зала.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Цель и права",
+   "joins": [
+    "client",
+    "manager",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "фильм, архив или эфир"
+    },
+    {
+     "who": "producer",
+     "what": "права на песни и показ"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "producer"
+     ],
+     "what": "договор с площадкой и артистом"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Разрешение снимать приняли за право публиковать",
+     "basis": "obsbot_concert"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "План камер",
+   "joins": [
+    "dop",
+    "director",
+    "sound",
+    "location"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "кто снимает общий, крупный, зал"
+    },
+    {
+     "who": "dop",
+     "what": "точки камер"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "event",
+     "to": [
+      "director"
+     ],
+     "what": "список песен"
+    },
+    {
+     "from": "sound",
+     "to": [
+      "dop"
+     ],
+     "what": "способ синхронизации"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Зритель в первом ряду закрывает кадр",
+     "basis": "obsbot_concert"
+    },
+    {
+     "text": "Точки мешают зрителям",
+     "basis": "doctube_concert"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Саундчек",
+   "joins": [
+    "camera",
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "dop",
+     "what": "экспозиция при концертном свете"
+    },
+    {
+     "who": "sound",
+     "what": "уровень с пульта"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "sound",
+     "to": [
+      "camera"
+     ],
+     "what": "опорный звук"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Не проверили мерцание экранов",
+     "basis": "obsbot_concert"
+    },
+    {
+     "text": "Линейный сигнал в микрофонный вход",
+     "basis": "obsbot_concert"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Концерт",
+   "joins": [
+    "bts"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "команды операторам"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "dit"
+     ],
+     "what": "карты"
+    },
+    {
+     "from": "sound",
+     "to": [
+      "dit"
+     ],
+     "what": "многодорожечная запись"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Камера остановилась, и это никто не записал",
+     "basis": "doctube_concert"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Две копии на месте",
+   "joins": [
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "карты можно очистить"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "камеры и звук"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Карты чистят, не проверив воспроизведение",
+     "basis": "obsbot_concert"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж от музыки",
+   "joins": [
+    "sound_post",
+    "colorist"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "версия"
+    },
+    {
+     "who": "client",
+     "what": "артист утвердил"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "sound_post",
+     "to": [
+      "editor"
+     ],
+     "what": "сведённый звук"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Синхронность проверили только в начале",
+     "basis": "doctube_concert"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Выпуск",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "выпуск"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "полный концерт и отдельные песни"
+    }
+   ],
+   "mistakes": []
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Общий план не останавливать весь концерт",
+   "basis": "obsbot_concert"
+  },
+  {
+   "text": "Звук 48 кГц, 24 бита, отдельный рекордер",
+   "basis": "obsbot_concert"
+  },
+  {
+   "text": "Пример источника: 100 Мбит/с на 90 минут это около 68 ГБ",
+   "basis": "obsbot_concert"
+  }
+ ],
+ "sources": [
+  "obsbot_concert",
+  "doctube_concert"
+ ]
+}

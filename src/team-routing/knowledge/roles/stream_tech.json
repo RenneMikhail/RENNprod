@@ -1,0 +1,99 @@
+{
+ "id": "stream_tech",
+ "name": "Инженер трансляции",
+ "short": "Инженер трансляции",
+ "legacy": "camera",
+ "department": "stream",
+ "from_scale": "medium",
+ "who_else": "camera",
+ "words": [
+  "инженер трансляции",
+  "стример",
+  "техдиректор",
+  "streaming engineer",
+  "broadcast engineer",
+  "encoder operator",
+  "webcast technician"
+ ],
+ "does": "Сигнал, кодер, интернет, запись, резерв",
+ "decides": [
+  "каким каналом выходим",
+  "когда переходить на резерв"
+ ],
+ "questions": [
+  {
+   "id": "stream_tech.1",
+   "stage": "prep",
+   "text": "Какая скорость на отдачу по кабелю в час эфира?",
+   "fills": [
+    "internet_mbps"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "stream_tech.2",
+   "stage": "prep",
+   "text": "Куда вещаем? Есть ключи и доступ?",
+   "fills": [
+    "platforms"
+   ],
+   "needs": [
+    "platforms"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "stream_tech.3",
+   "stage": "prep",
+   "text": "Какой резерв: второй интернет, второй кодер, местная запись?",
+   "fills": [],
+   "needs": [
+    "internet_mbps"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "stream_tech.4",
+   "stage": "confirm",
+   "text": "Тест на площадке прошёл? Пришлите итог.",
+   "fills": [],
+   "needs": [
+    "shoot_date"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Инженер",
+  "кодер",
+  "резервный интернет",
+  "запись"
+ ],
+ "makes": [],
+ "gets": [
+  "gear_full",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Эфир идёт по Wi-Fi, а не по кабелю",
+   "basis": "uscreen"
+  },
+  {
+   "text": "Нет запаса по скорости: IBM советует занимать не больше половины канала",
+   "basis": "ibm_stream"
+  },
+  {
+   "text": "Резерв есть, но его не проверяли",
+   "basis": "bmg_sport"
+  }
+ ],
+ "sources": [
+  "ibm_stream",
+  "uscreen",
+  "bmg_sport"
+ ]
+}

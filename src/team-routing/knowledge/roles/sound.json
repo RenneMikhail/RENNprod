@@ -1,0 +1,115 @@
+{
+ "id": "sound",
+ "name": "Звукорежиссёр площадки",
+ "short": "Звукорежиссёр площадки",
+ "legacy": "sound",
+ "department": "sound",
+ "from_scale": "small",
+ "who_else": "camera",
+ "words": [
+  "звукорежиссер",
+  "звукооператор",
+  "звукач",
+  "бум-оператор",
+  "бумоператор",
+  "sound mixer",
+  "sound recordist",
+  "boom operator",
+  "=звук",
+  "=sound"
+ ],
+ "does": "Пишет чистую речь и звуки места",
+ "decides": [
+  "можно ли писать здесь звук",
+  "чем писать",
+  "нужен ли ещё дубль для звука"
+ ],
+ "questions": [
+  {
+   "id": "sound.1",
+   "stage": "prep",
+   "text": "Сколько микрофонов нужно?",
+   "fills": [
+    "sound_people"
+   ],
+   "needs": [
+    "sound_people"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "sound.2",
+   "stage": "prep",
+   "text": "Что шумит на площадке: дорога, вентиляция, холодильник?",
+   "fills": [
+    "noise"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "sound.3",
+   "stage": "prep",
+   "text": "Как синхронизируем: тайм-код или хлопок?",
+   "fills": [
+    "fps"
+   ],
+   "needs": [
+    "camera_count",
+    "fps"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "sound.4",
+   "stage": "day",
+   "text": "Записали тишину площадки отдельно?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "sound.5",
+   "stage": "handover",
+   "text": "Кому отдаёте звук и подписаны ли дорожки?",
+   "fills": [
+    "footage_status"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Звукорежиссёр",
+  "радиосистемы",
+  "рекордер",
+  "расходники"
+ ],
+ "makes": [],
+ "gets": [
+  "gear_sound",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Один источник звука без запаса",
+   "basis": "sb_event"
+  },
+  {
+   "text": "Не записали тишину комнаты",
+   "basis": "vimeo_interview"
+  },
+  {
+   "text": "Линейный сигнал пустили в микрофонный вход",
+   "basis": "obsbot_concert"
+  }
+ ],
+ "sources": [
+  "nfs_sound",
+  "vimeo_interview",
+  "sb_event",
+  "obsbot_concert"
+ ]
+}

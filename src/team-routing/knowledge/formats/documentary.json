@@ -1,0 +1,285 @@
+{
+ "id": "documentary",
+ "name": "Документальный фильм",
+ "legacy": "",
+ "crew": {
+  "min": 2,
+  "typical": 5,
+  "max": 15,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 20,
+  "typical": 50,
+  "high": 100,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "План нужен, но история меняется по ходу. Доверие героя важнее техники.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Исследование",
+   "joins": [
+    "director",
+    "screenwriter",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "о чём фильм и кто герой"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "producer"
+     ],
+     "what": "заявка и вопросы"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Держатся за придуманную историю, а не за снятую",
+     "basis": "ent171_doc"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Смета и доступ",
+   "joins": [
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "деньги"
+    },
+    {
+     "who": "producer",
+     "what": "сколько дней и поездок"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "смета с архивом и правами"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Архив и музыку не посчитали",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Подготовка",
+   "joins": [
+    "dop",
+    "sound",
+    "location"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "порядок съёмок"
+    },
+    {
+     "who": "dop",
+     "what": "малый комплект"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "dop"
+     ],
+     "what": "список событий и мест"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Съёмка без согласия героя",
+     "basis": "ent171_doc"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка порциями",
+   "joins": [
+    "camera"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "что снимать дальше"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "dit"
+     ],
+     "what": "материал и короткие записи о дне"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Большая группа зажимает героя",
+     "basis": "ent171_doc"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Расшифровка и разбор",
+   "joins": [
+    "editor",
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "лучшие куски"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "director"
+     ],
+     "what": "расшифровки и записи по файлам"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Выбросили «брак», который пригодился бы",
+     "basis": "obp_doc"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Бумажный монтаж, сборки",
+   "joins": [
+    "composer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "структура"
+    },
+    {
+     "who": "producer",
+     "what": "версия"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "editor"
+     ],
+     "what": "бумажный монтаж"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Показали черновик посторонним, и они увидели только технику",
+     "basis": "obp_doc"
+    },
+    {
+     "text": "Склейка меняет смысл слов героя",
+     "basis": "ent171_doc"
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "name": "Факты, права, цвет, звук",
+   "joins": [
+    "colorist",
+    "sound_post"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "права закрыты"
+    },
+    {
+     "who": "client",
+     "what": "финал"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "post_producer"
+     ],
+     "what": "лицензии архива"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Факты не проверили",
+     "basis": "ent171_doc"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Выпуск",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "выпуск"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "post_producer",
+     "to": [
+      "publisher"
+     ],
+     "what": "мастер и субтитры"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Нет версии для другой площадки",
+     "basis": "inference"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Короткий документальный занимает 3–4 месяца, сложный до полутора лет",
+   "basis": "ent171_doc"
+  },
+  {
+   "text": "Смотреть интервью от начала до конца и делать записи по каждому файлу",
+   "basis": "obp_doc"
+  }
+ ],
+ "sources": [
+  "ent171_doc",
+  "obp_doc"
+ ]
+}

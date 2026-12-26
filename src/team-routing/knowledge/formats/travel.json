@@ -1,0 +1,274 @@
+{
+ "id": "travel",
+ "name": "Тревел-съёмка",
+ "legacy": "",
+ "crew": {
+  "min": 1,
+  "typical": 3,
+  "max": 10,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 10,
+  "typical": 25,
+  "high": 60,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Главные враги: документы, вес, погода и потеря материала в дороге.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Идея и маршрут",
+   "joins": [
+    "host",
+    "director",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "что связывает поездку"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "producer"
+     ],
+     "what": "список мест"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Поехали без идеи",
+     "basis": "cined_travel"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Документы",
+   "joins": [
+    "manager",
+    "fpv"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "визы, разрешения, страховка"
+    },
+    {
+     "who": "fpv",
+     "what": "где можно летать"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "camera"
+     ],
+     "what": "список техники с серийными номерами для таможни"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Транзитную визу забыли",
+     "basis": "sb_intl"
+    },
+    {
+     "text": "Летают там, где запрещено",
+     "basis": "cined_travel"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Смета",
+   "joins": [
+    "client"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "смета"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "дорога, жильё, запас дней"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Билеты и жильё взяли меньше чем за 4–6 недель",
+     "basis": "sb_intl"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Лёгкий комплект",
+   "joins": [
+    "camera",
+    "sound"
+   ],
+   "decisions": [
+    {
+     "who": "camera",
+     "what": "что оставить дома"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "manager",
+     "to": [
+      "camera"
+     ],
+     "what": "маршрут, контакты, экстренные номера"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "day",
+   "name": "Съёмка в дороге",
+   "joins": [
+    "driver",
+    "talent"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "что снимаем сегодня"
+    },
+    {
+     "who": "camera",
+     "what": "свет и погода"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "dit"
+     ],
+     "what": "карты каждый вечер"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "План без запаса: нужны лишние сутки или двое",
+     "basis": "sb_intl"
+    }
+   ]
+  },
+  {
+   "id": "handover",
+   "name": "Копии каждый вечер",
+   "joins": [
+    "dit"
+   ],
+   "decisions": [
+    {
+     "who": "producer",
+     "what": "копии в разных сумках"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "dit",
+     "to": [
+      "producer"
+     ],
+     "what": "что снято и где лежит"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Обе копии в одном рюкзаке",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж",
+   "joins": [
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "история"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "host",
+     "to": [
+      "editor"
+     ],
+     "what": "дневник поездки"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Красивые кадры без истории",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Выпуск",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "выпуск"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "ролик и короткие версии"
+    }
+   ],
+   "mistakes": []
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Карнет ATA позволяет временно ввезти технику без пошлин, если вывезти её за 12 месяцев",
+   "basis": "sb_intl"
+  },
+  {
+   "text": "Карнет стоит от 500 долларов плюс залог, зависит от цены техники",
+   "basis": "sb_intl"
+  },
+  {
+   "text": "Местная компания ускоряет разрешения",
+   "basis": "sb_intl"
+  },
+  {
+   "text": "Правила для дронов и съёмки в каждой стране свои: проверять перед каждой поездкой",
+   "basis": "cined_travel"
+  }
+ ],
+ "sources": [
+  "cined_travel",
+  "sb_intl"
+ ]
+}

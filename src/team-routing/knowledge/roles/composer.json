@@ -1,0 +1,55 @@
+{
+ "id": "composer",
+ "name": "Композитор, музыкальный редактор",
+ "short": "Композитор",
+ "legacy": "sound",
+ "department": "post",
+ "from_scale": "medium",
+ "who_else": "sound_post",
+ "words": [
+  "композитор",
+  "музыкальный редактор",
+  "музыкальный супервайзер",
+  "composer",
+  "music supervisor"
+ ],
+ "does": "Пишет или подбирает музыку и оформляет права",
+ "decides": [],
+ "questions": [
+  {
+   "id": "composer.1",
+   "stage": "edit",
+   "text": "Пишем музыку или берём готовую? На какой срок и где права?",
+   "fills": [
+    "music"
+   ],
+   "needs": [
+    "platforms",
+    "rights"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Музыка",
+  "лицензия"
+ ],
+ "makes": [],
+ "gets": [
+  "edit_brief"
+ ],
+ "mistakes": [
+  {
+   "text": "Популярный трек взяли без прав, ролик заглушили",
+   "basis": "sb_micro"
+  },
+  {
+   "text": "Музыку согласуют после монтажа, приходится перемонтировать",
+   "basis": "sb_ad"
+  }
+ ],
+ "sources": [
+  "sb_micro",
+  "sb_ad"
+ ]
+}

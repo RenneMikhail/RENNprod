@@ -1,0 +1,230 @@
+{
+ "id": "animation",
+ "name": "Анимация и графика",
+ "legacy": "",
+ "crew": {
+  "min": 1,
+  "typical": 5,
+  "max": 40,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 1,
+  "typical": 1,
+  "high": 1.2,
+  "basis": "liddell_anim"
+ },
+ "output_per_day": null,
+ "summary": "Съёмочного дня нет: решения принимают на бумаге, потому что переделать готовую анимацию дороже всего.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Бриф и текст",
+   "joins": [
+    "client",
+    "producer",
+    "screenwriter"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "текст и длина"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "client"
+     ],
+     "what": "сценарий"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Черновой голос заменили позже, и поплыл весь тайминг",
+     "basis": "boords"
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "name": "Стиль и раскадровка",
+   "joins": [
+    "director",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "стиль и раскадровка"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "designer",
+     "to": [
+      "director"
+     ],
+     "what": "кадры-примеры"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Замечания общими словами",
+     "basis": "liddell_anim"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Аниматик",
+   "joins": [
+    "composer",
+    "sound_post"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "аниматик закрывает хронометраж"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "cg"
+     ],
+     "what": "аниматик и голос"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Согласовали поздно",
+     "basis": "liddell_anim"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Производство",
+   "joins": [
+    "cg",
+    "vfx_supervisor",
+    "generative"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "движение"
+    },
+    {
+     "who": "client",
+     "what": "промежуточные показы"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "designer",
+     "to": [
+      "cg"
+     ],
+     "what": "материалы по слоям"
+    },
+    {
+     "from": "cg",
+     "to": [
+      "editor"
+     ],
+     "what": "сцены"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Персонажа меняют после модели",
+     "basis": "liddell_anim"
+    },
+    {
+     "text": "Путаница версий",
+     "basis": "liddell_anim"
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "name": "Сборка и звук",
+   "joins": [
+    "editor",
+    "colorist"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "просмотр лёгкого файла"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "лёгкая версия, потом чистовая"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Правки после финального согласия",
+     "basis": "boords"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Сдача",
+   "joins": [
+    "publisher",
+    "post_producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "принял"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "post_producer",
+     "to": [
+      "client"
+     ],
+     "what": "мастер и исходники"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Требования к файлу узнали в последнюю неделю",
+     "basis": "liddell_anim"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "Всё подготовительное утверждают до начала анимации",
+   "basis": "boords"
+  },
+  {
+   "text": "Замечания собирает один человек",
+   "basis": "liddell_anim"
+  },
+  {
+   "text": "С нейросетями порядок тот же: сначала раскадровка и согласия, потом генерация",
+   "basis": "inference"
+  }
+ ],
+ "sources": [
+  "boords",
+  "liddell_anim"
+ ]
+}

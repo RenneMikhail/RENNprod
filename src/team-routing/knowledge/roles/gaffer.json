@@ -1,0 +1,123 @@
+{
+ "id": "gaffer",
+ "name": "Гафер",
+ "short": "Гафер",
+ "legacy": "gaffer",
+ "department": "light",
+ "from_scale": "medium",
+ "who_else": "dop",
+ "words": [
+  "гафер",
+  "гаффер",
+  "бригадир осветителей",
+  "художник по свету",
+  "gaffer",
+  "chief lighting technician",
+  "lighting designer",
+  "=свет"
+ ],
+ "does": "Воплощает схему света, отвечает за осветителей, питание и электробезопасность",
+ "decides": [
+  "чем заменить прибор",
+  "сколько осветителей",
+  "откуда питание"
+ ],
+ "questions": [
+  {
+   "id": "gaffer.1",
+   "stage": "prep",
+   "text": "Проверьте список света. Что добавить: стойки, рамы, фрост, кабель?",
+   "fills": [
+    "light_list"
+   ],
+   "needs": [
+    "gear_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "gaffer.2",
+   "stage": "prep",
+   "text": "Сколько киловатт нужно? Хватит площадке или берём генератор?",
+   "fills": [
+    "light_power_w",
+    "power_available_w"
+   ],
+   "needs": [
+    "light_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "gaffer.3",
+   "stage": "prep",
+   "text": "Сколько осветителей нужно и сколько часов на монтаж света?",
+   "fills": [
+    "crew_list"
+   ],
+   "needs": [
+    "light_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "gaffer.4",
+   "stage": "prep",
+   "text": "Что нужно от площадки: этаж, лифт, щиток, крепления?",
+   "fills": [
+    "location_window"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "gaffer.5",
+   "stage": "confirm",
+   "text": "Аналоги приборов из рентала подходят?",
+   "fills": [
+    "rental"
+   ],
+   "needs": [
+    "light_list"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Гафер",
+  "осветители",
+  "приборы",
+  "грип-набор",
+  "кабель",
+  "генератор",
+  "расходники"
+ ],
+ "makes": [
+  "light_list"
+ ],
+ "gets": [
+  "gear_light",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Перегрузили линию: мощность не посчитали заранее",
+   "basis": "sb_gaffer"
+  },
+  {
+   "text": "Не осмотрели щиток и розетки до съёмки",
+   "basis": "ss_gaffer"
+  },
+  {
+   "text": "Забыли время на демонтаж",
+   "basis": "ss_gaffer"
+  }
+ ],
+ "sources": [
+  "ss_gaffer",
+  "sb_gaffer",
+  "workspace"
+ ]
+}

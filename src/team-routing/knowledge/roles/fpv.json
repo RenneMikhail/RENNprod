@@ -1,0 +1,84 @@
+{
+ "id": "fpv",
+ "name": "Пилот дрона",
+ "short": "Пилот дрона",
+ "legacy": "fpv",
+ "department": "camera",
+ "from_scale": "small",
+ "who_else": "dop",
+ "words": [
+  "=дрон",
+  "пилот",
+  "=fpv",
+  "аэросъемка",
+  "drone operator",
+  "drone pilot",
+  "fpv pilot",
+  "aerial"
+ ],
+ "does": "Снимает с воздуха и отвечает за законность полёта",
+ "decides": [
+  "лететь или нет: погода, люди, запреты"
+ ],
+ "questions": [
+  {
+   "id": "fpv.1",
+   "stage": "prep",
+   "text": "Можно ли здесь летать? Какие нужны разрешения?",
+   "fills": [
+    "risks",
+    "location_permit"
+   ],
+   "needs": [
+    "address"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "fpv.2",
+   "stage": "prep",
+   "text": "Есть страховка и регистрация дрона?",
+   "fills": [
+    "insurance"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "fpv.3",
+   "stage": "confirm",
+   "text": "Какой ветер и что делаем, если летать нельзя?",
+   "fills": [
+    "weather_plan"
+   ],
+   "needs": [
+    "shoot_date"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Пилот",
+  "дрон",
+  "разрешение",
+  "страховка"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Запрет на полёты обнаружили на месте",
+   "basis": "cined_travel"
+  },
+  {
+   "text": "Прилетели без лицензии, материал нельзя использовать в коммерции",
+   "basis": "sb_estate"
+  }
+ ],
+ "sources": [
+  "cined_travel",
+  "sb_estate"
+ ]
+}

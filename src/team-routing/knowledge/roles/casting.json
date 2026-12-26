@@ -1,0 +1,85 @@
+{
+ "id": "casting",
+ "name": "Кастинг-директор",
+ "short": "Кастинг-директор",
+ "legacy": "event",
+ "department": "casting",
+ "from_scale": "medium",
+ "who_else": "producer",
+ "words": [
+  "кастинг",
+  "кастинг-директор",
+  "casting director",
+  "casting",
+  "кастинг-менеджер"
+ ],
+ "does": "Находит людей для кадра, согласует занятость и условия",
+ "decides": [
+  "кого показать режиссёру"
+ ],
+ "questions": [
+  {
+   "id": "casting.1",
+   "stage": "prep",
+   "text": "Кого ищем: возраст, типаж, сколько человек?",
+   "fills": [
+    "cast_list"
+   ],
+   "needs": [
+    "script"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "casting.2",
+   "stage": "confirm",
+   "text": "У всех подписаны согласия?",
+   "fills": [
+    "releases"
+   ],
+   "needs": [
+    "cast_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "casting.3",
+   "stage": "prep",
+   "text": "Есть дети? Кто сопровождает и сколько часов им можно работать?",
+   "fills": [
+    "risks"
+   ],
+   "needs": [
+    "cast_list"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Кастинг",
+  "гонорары",
+  "права на использование",
+  "массовка"
+ ],
+ "makes": [
+  "release_pack"
+ ],
+ "gets": [
+  "release_pack"
+ ],
+ "mistakes": [
+  {
+   "text": "Устная договорённость вместо подписанного согласия",
+   "basis": "vidpros"
+  },
+  {
+   "text": "Права на образ куплены не на все площадки или срок",
+   "basis": "dribbble_product"
+  }
+ ],
+ "sources": [
+  "sb_stages",
+  "vidpros",
+  "dribbble_product"
+ ]
+}

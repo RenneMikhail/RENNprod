@@ -1,0 +1,114 @@
+{
+ "id": "line_producer",
+ "name": "Линейный продюсер, директор съёмочной группы",
+ "short": "Линейный продюсер",
+ "legacy": "manager",
+ "department": "production",
+ "from_scale": "medium",
+ "who_else": "producer",
+ "words": [
+  "линейный продюсер",
+  "директор группы",
+  "директор картины",
+  "исполнительный директор",
+  "line producer",
+  "=upm",
+  "production manager",
+  "=линейный"
+ ],
+ "does": "Превращает сценарий в смету и расписание, нанимает группу, следит за расходом каждый день",
+ "decides": [
+  "из чего складывается смета",
+  "ставки и договоры",
+  "переработка"
+ ],
+ "questions": [
+  {
+   "id": "line_producer.1",
+   "stage": "estimate",
+   "text": "Сценарий разобран. Сколько съёмочных дней закладываем?",
+   "fills": [
+    "script_pages",
+    "shoot_days"
+   ],
+   "needs": [
+    "script_pages"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "line_producer.2",
+   "stage": "estimate",
+   "text": "Какие ставки у группы и сколько часов в смене?",
+   "fills": [
+    "person_rate"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "line_producer.3",
+   "stage": "prep",
+   "text": "Сколько людей будет на площадке и кого ещё нет?",
+   "fills": [
+    "crew_count",
+    "crew_list"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "line_producer.4",
+   "stage": "estimate",
+   "text": "Как считаем переработку и отмену?",
+   "fills": [
+    "payment_terms"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "line_producer.5",
+   "stage": "day",
+   "text": "Смена идёт дольше плана. Согласуете переработку?",
+   "fills": [],
+   "needs": [
+    "end_time"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Группа",
+  "переработка",
+  "питание",
+  "транспорт",
+  "проживание",
+  "расходники"
+ ],
+ "makes": [
+  "estimate",
+  "crew_list",
+  "schedule_doc"
+ ],
+ "gets": [
+  "gear_full",
+  "art_first",
+  "vfx_first"
+ ],
+ "mistakes": [
+  {
+   "text": "Смету строят от числа страниц, а не от объектов и сложности сцен",
+   "basis": "pd_budget"
+  },
+  {
+   "text": "Нет ежедневного контроля расхода: перерасход виден в конце",
+   "basis": "filmustage_budget"
+  }
+ ],
+ "sources": [
+  "sb_stages",
+  "sb_prepro",
+  "filmustage_budget"
+ ]
+}

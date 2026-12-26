@@ -1,0 +1,55 @@
+{
+ "id": "safety",
+ "name": "Безопасность, каскадёры",
+ "short": "Безопасность",
+ "legacy": "",
+ "department": "safety",
+ "from_scale": "large",
+ "who_else": "ad1",
+ "words": [
+  "каскадер",
+  "постановщик трюков",
+  "охрана труда",
+  "stunt coordinator",
+  "safety officer",
+  "medic",
+  "медик"
+ ],
+ "does": "Оценивает риски, готовит трюки",
+ "decides": [
+  "остановить съёмку при опасности"
+ ],
+ "questions": [
+  {
+   "id": "safety.1",
+   "stage": "prep",
+   "text": "Опишите трюк. Сколько репетиций и какая страховка?",
+   "fills": [
+    "risks"
+   ],
+   "needs": [
+    "risks"
+   ],
+   "from_scale": "medium"
+  }
+ ],
+ "estimate_lines": [
+  "Постановщик",
+  "каскадёры",
+  "медик",
+  "страховка"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Трюк добавили на площадке без оценки риска",
+   "basis": "ss_ad1"
+  }
+ ],
+ "sources": [
+  "ss_ad1"
+ ]
+}

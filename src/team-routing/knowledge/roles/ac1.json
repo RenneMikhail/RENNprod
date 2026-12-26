@@ -1,0 +1,70 @@
+{
+ "id": "ac1",
+ "name": "Ассистент камеры, фокус-пуллер",
+ "short": "Ассистент камеры",
+ "legacy": "camera",
+ "department": "camera",
+ "from_scale": "medium",
+ "who_else": "camera",
+ "words": [
+  "фокус-пуллер",
+  "фокуспуллер",
+  "ассистент оператора",
+  "механик камеры",
+  "1st ac",
+  "focus puller",
+  "camera assistant"
+ ],
+ "does": "Собирает и проверяет камеру, держит резкость, следит за картами",
+ "decides": [
+  "готова ли камера",
+  "какую технику вернуть как неисправную"
+ ],
+ "questions": [
+  {
+   "id": "ac1.1",
+   "stage": "confirm",
+   "text": "Технику в рентале проверили? Что не работает?",
+   "fills": [
+    "gear_list"
+   ],
+   "needs": [
+    "gear_list"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "ac1.2",
+   "stage": "prep",
+   "text": "Хватит карт до конца смены без очистки?",
+   "fills": [
+    "card_count"
+   ],
+   "needs": [
+    "record_minutes"
+   ],
+   "from_scale": "medium"
+  }
+ ],
+ "estimate_lines": [
+  "Ассистент камеры",
+  "день проверки техники"
+ ],
+ "makes": [],
+ "gets": [
+  "gear_camera"
+ ],
+ "mistakes": [
+  {
+   "text": "Технику впервые собирают на площадке",
+   "basis": "inference"
+  },
+  {
+   "text": "Прошивку меняют посреди съёмок",
+   "basis": "frameio_dit"
+  }
+ ],
+ "sources": [
+  "frameio_dit"
+ ]
+}

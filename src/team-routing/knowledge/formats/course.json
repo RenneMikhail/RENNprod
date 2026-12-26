@@ -1,0 +1,250 @@
+{
+ "id": "course",
+ "name": "Онлайн-курс",
+ "legacy": "",
+ "crew": {
+  "min": 2,
+  "typical": 4,
+  "max": 10,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 1.5,
+  "typical": 3,
+  "high": 6,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Много похожих уроков: выигрывает шаблон, а проигрывает неготовый эксперт.",
+ "stages": [
+  {
+   "id": "idea",
+   "name": "Программа",
+   "joins": [
+    "client",
+    "screenwriter",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "чему научится зритель"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "screenwriter"
+     ],
+     "what": "темы и уровни"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Тема слишком широкая",
+     "basis": "vimeo_course"
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "name": "Тексты уроков",
+   "joins": [
+    "host"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "проверка фактов"
+    },
+    {
+     "who": "host",
+     "what": "удобно ли говорить"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "screenwriter",
+     "to": [
+      "host"
+     ],
+     "what": "сценарий или план"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Эксперт забывает, что зритель не знает основ",
+     "basis": "vimeo_course"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Студия и шаблон",
+   "joins": [
+    "dop",
+    "sound",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "dop",
+     "what": "две камеры и свет"
+    },
+    {
+     "who": "designer",
+     "what": "шаблон слайдов"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "designer",
+     "to": [
+      "editor"
+     ],
+     "what": "шаблон"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Яркий фон красит лицо",
+     "basis": "vimeo_course"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "Пробный урок",
+   "joins": [
+    "camera",
+    "editor"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "пробный урок до всей серии"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "пробный урок"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Записали всё, потом сменили стиль",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Запись блоками",
+   "joins": [
+    "makeup"
+   ],
+   "decisions": [
+    {
+     "who": "host",
+     "what": "урок записан"
+    },
+    {
+     "who": "producer",
+     "what": "сколько уроков в день"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "camera",
+     "to": [
+      "editor"
+     ],
+     "what": "файлы по номерам уроков"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Голос садится: слишком много уроков подряд",
+     "basis": "inference"
+    },
+    {
+     "text": "Естественный свет меняется за день",
+     "basis": "vimeo_course"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Монтаж потоком",
+   "joins": [
+    "cg"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "сводка правок по урокам"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "уроки партиями"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Говорящая голова без перебивок",
+     "basis": "vimeo_course"
+    }
+   ]
+  },
+  {
+   "id": "deliver",
+   "name": "Платформа",
+   "joins": [
+    "publisher"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "доступ и порядок"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "publisher"
+     ],
+     "what": "уроки, субтитры, материалы"
+    }
+   ],
+   "mistakes": []
+  }
+ ],
+ "nuances": [
+  {
+   "text": "В каждом уроке: проблема, ответ, итог",
+   "basis": "vimeo_course"
+  },
+  {
+   "text": "Не меньше двух камер, свет на 3–4 прибора",
+   "basis": "vimeo_course"
+  },
+  {
+   "text": "Телесуфлёр и пульт слайдов у ведущего",
+   "basis": "vimeo_course"
+  }
+ ],
+ "sources": [
+  "vimeo_course"
+ ]
+}

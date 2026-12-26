@@ -1,0 +1,141 @@
+{
+ "id": "ad1",
+ "name": "Второй режиссёр (1st AD)",
+ "short": "Второй режиссёр",
+ "legacy": "manager",
+ "department": "production",
+ "from_scale": "medium",
+ "who_else": "manager",
+ "words": [
+  "второй режиссер",
+  "2-й режиссер",
+  "режиссер планирования",
+  "ассистент режиссера",
+  "1st ad",
+  "first assistant director",
+  "assistant director",
+  "=1ad",
+  "=ad",
+  "=1-й реж",
+  "второй реж"
+ ],
+ "does": "Составляет КПП и вызывной лист, ведёт площадку по времени, отвечает за порядок и безопасность дня",
+ "decides": [
+  "порядок сцен",
+  "личное время приезда каждого",
+  "когда переходить дальше"
+ ],
+ "questions": [
+  {
+   "id": "ad1.1",
+   "stage": "prep",
+   "text": "Сколько кадров в смене и сколько минут на расстановку?",
+   "fills": [
+    "shot_count",
+    "minutes_per_setup"
+   ],
+   "needs": [
+    "shot_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "ad1.2",
+   "stage": "prep",
+   "text": "Сколько часов в день каждая камера реально пишет?",
+   "fills": [
+    "record_minutes"
+   ],
+   "needs": [
+    "shot_count"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "ad1.3",
+   "stage": "prep",
+   "text": "Что снимаем первым и что можно выбросить, если не успеем?",
+   "fills": [
+    "schedule"
+   ],
+   "needs": [
+    "shot_list"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "ad1.4",
+   "stage": "prep",
+   "text": "Что снимаем, если пойдёт дождь?",
+   "fills": [
+    "weather_plan"
+   ],
+   "needs": [
+    "location"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "ad1.5",
+   "stage": "prep",
+   "text": "Кто проводит инструктаж и где ближайшая больница?",
+   "fills": [
+    "risks"
+   ],
+   "needs": [],
+   "from_scale": "medium"
+  },
+  {
+   "id": "ad1.6",
+   "stage": "confirm",
+   "text": "Кому приехать раньше остальных: грим, свет, техника?",
+   "fills": [
+    "personal_call"
+   ],
+   "needs": [
+    "start_time"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "ad1.7",
+   "stage": "day",
+   "text": "Отстаём от плана. Что сокращаем?",
+   "fills": [],
+   "needs": [
+    "schedule"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Второй режиссёр",
+  "помощник второго режиссёра"
+ ],
+ "makes": [
+  "schedule_doc",
+  "call_sheet"
+ ],
+ "gets": [
+  "gear_full"
+ ],
+ "mistakes": [
+  {
+   "text": "В расписание не включили грим, переезды и установку света",
+   "basis": "midlands"
+  },
+  {
+   "text": "Перемещение между объектами стоит дороже, чем кажется",
+   "basis": "wrapbook_mv"
+  },
+  {
+   "text": "Правки вызывного листа дошли не до всех",
+   "basis": "ss_ad1"
+  }
+ ],
+ "sources": [
+  "ss_ad1",
+  "sostav",
+  "workspace"
+ ]
+}

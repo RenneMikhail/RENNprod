@@ -1,0 +1,345 @@
+{
+ "id": "commercial",
+ "name": "Рекламный ролик",
+ "legacy": "commercial",
+ "crew": {
+  "min": 8,
+  "typical": 30,
+  "max": 100,
+  "basis": "inference"
+ },
+ "shooting_ratio": {
+  "low": 8,
+  "typical": 20,
+  "high": 50,
+  "basis": "inference"
+ },
+ "output_per_day": null,
+ "summary": "Много согласований. Всё решается до съёмки на встрече PPM, потому что день на площадке дорогой.",
+ "stages": [
+  {
+   "id": "brief",
+   "name": "Бриф и идея",
+   "joins": [
+    "client",
+    "manager",
+    "screenwriter",
+    "producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "цель, сообщение, бюджет"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "producer"
+     ],
+     "what": "бриф"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Бюджет скрыли",
+     "basis": "sb_ad"
+    },
+    {
+     "text": "Слишком много согласующих",
+     "basis": "sb_ad"
+    }
+   ]
+  },
+  {
+   "id": "estimate",
+   "name": "Тендер, тритмент, смета",
+   "joins": [
+    "director",
+    "line_producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "режиссёр и смета"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "director",
+     "to": [
+      "client"
+     ],
+     "what": "тритмент"
+    },
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "смета по единым условиям"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Условия поменяли, а смету нет",
+     "basis": "aicp"
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "Подготовка",
+   "joins": [
+    "dop",
+    "art",
+    "casting",
+    "location",
+    "stylist",
+    "makeup",
+    "ad1",
+    "vfx_supervisor"
+   ],
+   "decisions": [
+    {
+     "who": "director",
+     "what": "раскадровка, актёры"
+    },
+    {
+     "who": "art",
+     "what": "эскиз декорации"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "art",
+     "to": [
+      "client"
+     ],
+     "what": "эскизы"
+    },
+    {
+     "from": "casting",
+     "to": [
+      "client"
+     ],
+     "what": "пробы"
+    },
+    {
+     "from": "ad1",
+     "to": [
+      "producer"
+     ],
+     "what": "КПП"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Подготовку сжали",
+     "basis": "sb_ad"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "name": "PPM: общее утверждение",
+   "joins": [
+    "gaffer",
+    "sound",
+    "props"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "места, актёры, одежда, реквизит, раскадровка"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "producer",
+     "to": [
+      "client"
+     ],
+     "what": "книга PPM"
+    },
+    {
+     "from": "manager",
+     "to": [
+      "ad1"
+     ],
+     "what": "утверждённые решения"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Решения PPM не записали, и спор продолжается на площадке",
+     "basis": "inference"
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "name": "Съёмка",
+   "joins": [
+    "camera",
+    "ac1",
+    "dit",
+    "lighting",
+    "grip",
+    "admin",
+    "bts",
+    "script_supervisor"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "один представитель принимает кадры"
+    },
+    {
+     "who": "director",
+     "what": "дубль"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "client",
+     "to": [
+      "director"
+     ],
+     "what": "замечания только режиссёру"
+    },
+    {
+     "from": "dit",
+     "to": [
+      "editor"
+     ],
+     "what": "материал"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Заказчик даёт указания группе напрямую",
+     "basis": "sb_ad"
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Черновой и чистовой монтаж",
+   "joins": [
+    "editor",
+    "cg"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "закрытие монтажа"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "client"
+     ],
+     "what": "версия и список вопросов"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Поздние правки после закрытия",
+     "basis": "sb_ad"
+    },
+    {
+     "text": "Музыку согласовали последней",
+     "basis": "sb_ad"
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "name": "Цвет, звук, графика",
+   "joins": [
+    "colorist",
+    "sound_post",
+    "designer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "финал"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "editor",
+     "to": [
+      "colorist",
+      "sound_post"
+     ],
+     "what": "закрытый монтаж"
+    }
+   ],
+   "mistakes": []
+  },
+  {
+   "id": "deliver",
+   "name": "Версии и площадки",
+   "joins": [
+    "publisher",
+    "post_producer"
+   ],
+   "decisions": [
+    {
+     "who": "client",
+     "what": "права и срок показа"
+    }
+   ],
+   "handoffs": [
+    {
+     "from": "post_producer",
+     "to": [
+      "client"
+     ],
+     "what": "мастер и короткие версии"
+    }
+   ],
+   "mistakes": [
+    {
+     "text": "Права актёра кончились, а ролик ещё идёт",
+     "basis": "inference"
+    }
+   ]
+  }
+ ],
+ "nuances": [
+  {
+   "text": "AICP советует не больше трёх режиссёров в тендере",
+   "basis": "aicp"
+  },
+  {
+   "text": "Пример оплаты AICP: 75% до съёмки, 25% после приёмки материала",
+   "basis": "aicp"
+  },
+  {
+   "text": "Дополнение к смете подписывают до начала работы",
+   "basis": "aicp"
+  },
+  {
+   "text": "Отмена меньше чем за 10 рабочих дней по правилам AICP: расходы и полные гонорары",
+   "basis": "aicp"
+  },
+  {
+   "text": "Подготовка 1–3 недели, строительство декорации 3–7 дней",
+   "basis": "vc_reklama"
+  }
+ ],
+ "sources": [
+  "sb_ad",
+  "aicp",
+  "vc_reklama",
+  "workspace",
+  "sostav"
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "id": "cg",
+ "name": "CG-художник, моушн-дизайнер",
+ "short": "CG-художник",
+ "legacy": "cg",
+ "department": "vfx",
+ "from_scale": "small",
+ "who_else": "editor",
+ "words": [
+  "=cg",
+  "=3d",
+  "моушн",
+  "моушен",
+  "моушн-дизайнер",
+  "композер",
+  "motion designer",
+  "3d artist",
+  "vfx artist",
+  "compositor",
+  "animator",
+  "аниматор"
+ ],
+ "does": "Делает графику и анимацию",
+ "decides": [
+  "способ исполнения"
+ ],
+ "questions": [
+  {
+   "id": "cg.1",
+   "stage": "edit",
+   "text": "Пришлите кадры, референс и срок по каждому.",
+   "fills": [
+    "vfx_shots"
+   ],
+   "needs": [
+    "vfx_shots"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "cg.2",
+   "stage": "edit",
+   "text": "В каком размере и с какой частотой сдавать?",
+   "fills": [
+    "resolution",
+    "fps"
+   ],
+   "needs": [
+    "resolution",
+    "fps"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Графика по кадрам",
+  "рендер"
+ ],
+ "makes": [],
+ "gets": [
+  "vfx_first",
+  "edit_brief"
+ ],
+ "mistakes": [
+  {
+   "text": "Правят дизайн, когда анимация уже сделана",
+   "basis": "liddell_anim"
+  }
+ ],
+ "sources": [
+  "liddell_anim",
+  "boords"
+ ]
+}

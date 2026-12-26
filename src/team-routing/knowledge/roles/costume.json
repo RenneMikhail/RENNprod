@@ -1,0 +1,62 @@
+{
+ "id": "costume",
+ "name": "Костюмер",
+ "short": "Костюмер",
+ "legacy": "costume",
+ "department": "style",
+ "from_scale": "medium",
+ "who_else": "stylist",
+ "words": [
+  "костюмер",
+  "художник по костюмам",
+  "costume designer",
+  "wardrobe",
+  "dresser"
+ ],
+ "does": "Готовит и обслуживает костюмы на площадке",
+ "decides": [],
+ "questions": [
+  {
+   "id": "costume.1",
+   "stage": "prep",
+   "text": "Нужны дубли костюма: грязь, вода, трюки?",
+   "fills": [
+    "looks"
+   ],
+   "needs": [
+    "looks"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "costume.2",
+   "stage": "confirm",
+   "text": "Примерка прошла? Что подгоняем?",
+   "fills": [
+    "looks"
+   ],
+   "needs": [
+    "looks"
+   ],
+   "from_scale": "medium"
+  }
+ ],
+ "estimate_lines": [
+  "Костюмер",
+  "костюмы",
+  "ремонт",
+  "стирка"
+ ],
+ "makes": [],
+ "gets": [
+  "schedule_doc",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Нет второго комплекта для повторного дубля",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

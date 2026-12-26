@@ -1,0 +1,52 @@
+{
+ "id": "lighting",
+ "name": "Осветитель",
+ "short": "Осветитель",
+ "legacy": "lighting",
+ "department": "light",
+ "from_scale": "medium",
+ "who_else": "gaffer",
+ "words": [
+  "осветитель",
+  "светик",
+  "бест-бой",
+  "lighting technician",
+  "electrician",
+  "spark",
+  "best boy"
+ ],
+ "does": "Ставит и подключает приборы по указанию гафера",
+ "decides": [],
+ "questions": [
+  {
+   "id": "lighting.1",
+   "stage": "confirm",
+   "text": "Сможете приехать к началу монтажа света?",
+   "fills": [
+    "personal_call"
+   ],
+   "needs": [
+    "call_time"
+   ],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Осветитель",
+  "переработка"
+ ],
+ "makes": [],
+ "gets": [
+  "gear_light",
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Стойка без груза на ветру",
+   "basis": "ss_gaffer"
+  }
+ ],
+ "sources": [
+  "ss_gaffer"
+ ]
+}

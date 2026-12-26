@@ -1,0 +1,147 @@
+{
+ "id": "producer",
+ "name": "Продюсер",
+ "short": "Продюсер",
+ "legacy": "manager",
+ "department": "production",
+ "from_scale": "small",
+ "who_else": "manager",
+ "words": [
+  "продюсер",
+  "генеральный продюсер",
+  "исполнительный продюсер",
+  "креативный продюсер",
+  "producer",
+  "executive producer",
+  "=ep",
+  "creative prod",
+  "креативный прод",
+  "=prod",
+  "=прод"
+ ],
+ "does": "Отвечает за проект целиком: деньги, команда, сроки, права, результат",
+ "decides": [
+  "бюджет и команда",
+  "что вырезать, если денег не хватает",
+  "риски и страховка",
+  "полный список техники"
+ ],
+ "questions": [
+  {
+   "id": "producer.1",
+   "stage": "brief",
+   "text": "На какой срок и где заказчик сможет показывать ролик?",
+   "fills": [
+    "rights"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "producer.2",
+   "stage": "estimate",
+   "text": "Список техники и цена готовы. Утверждаете?",
+   "fills": [
+    "gear_cost"
+   ],
+   "needs": [
+    "gear_list",
+    "gear_cost"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "producer.3",
+   "stage": "estimate",
+   "text": "Смета художников готова. Утверждаете?",
+   "fills": [
+    "art_budget"
+   ],
+   "needs": [
+    "art_budget"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "producer.4",
+   "stage": "estimate",
+   "text": "Смета графики готова. Утверждаете?",
+   "fills": [
+    "vfx_budget"
+   ],
+   "needs": [
+    "vfx_budget"
+   ],
+   "from_scale": "medium"
+  },
+  {
+   "id": "producer.5",
+   "stage": "prep",
+   "text": "Нужна ли страховка площадке или на технику?",
+   "fills": [
+    "insurance"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "producer.6",
+   "stage": "prep",
+   "text": "Есть риски: высота, вода, трюки, дрон, дети. Кто за них отвечает?",
+   "fills": [
+    "risks"
+   ],
+   "needs": [
+    "risks"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "producer.7",
+   "stage": "deliver",
+   "text": "До какого числа храним исходники?",
+   "fills": [
+    "archive_until"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Продюсер",
+  "юрист",
+  "страховка",
+  "непредвиденное 10%",
+  "права на музыку и архив"
+ ],
+ "makes": [
+  "estimate",
+  "crew_list"
+ ],
+ "gets": [
+  "gear_full",
+  "footage_plan",
+  "art_first",
+  "vfx_first"
+ ],
+ "mistakes": [
+  {
+   "text": "Смету считают раньше, чем составлено расписание",
+   "basis": "midlands"
+  },
+  {
+   "text": "В смету не заложили непредвиденное: источники советуют около 10%",
+   "basis": "midlands"
+  },
+  {
+   "text": "Забыли права на музыку, архив или показ",
+   "basis": "midlands"
+  }
+ ],
+ "sources": [
+  "sb_stages",
+  "sb_prepro",
+  "midlands",
+  "profstd_producer"
+ ]
+}

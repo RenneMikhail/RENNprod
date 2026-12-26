@@ -1,0 +1,79 @@
+{
+ "id": "talent",
+ "name": "Герой, актёр, спикер",
+ "short": "Герой",
+ "legacy": "",
+ "department": "casting",
+ "from_scale": "small",
+ "who_else": "manager",
+ "words": [
+  "актер",
+  "актриса",
+  "герой",
+  "спикер",
+  "эксперт",
+  "гость",
+  "модель",
+  "артист",
+  "talent",
+  "actor",
+  "model",
+  "speaker",
+  "guest"
+ ],
+ "does": "Человек в кадре",
+ "decides": [
+  "своё время, одежда, что готов говорить"
+ ],
+ "questions": [
+  {
+   "id": "talent.1",
+   "stage": "confirm",
+   "text": "Удобно приехать к этому времени?",
+   "fills": [
+    "personal_call"
+   ],
+   "needs": [
+    "shoot_date",
+    "address"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "talent.2",
+   "stage": "confirm",
+   "text": "Подпишите согласие на съёмку до приезда.",
+   "fills": [
+    "releases"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  },
+  {
+   "id": "talent.3",
+   "stage": "prep",
+   "text": "Что наденете? Лучше без мелкой полоски и логотипов.",
+   "fills": [
+    "looks"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Гонорар",
+  "дорога",
+  "грим"
+ ],
+ "makes": [],
+ "gets": [
+  "call_sheet"
+ ],
+ "mistakes": [
+  {
+   "text": "Гость не знал формата: ждал живую встречу, а был созвон",
+   "basis": "inference"
+  }
+ ],
+ "sources": []
+}

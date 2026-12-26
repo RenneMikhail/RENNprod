@@ -1,0 +1,83 @@
+{
+ "id": "screenwriter",
+ "name": "Сценарист, редактор",
+ "short": "Сценарист",
+ "legacy": "",
+ "department": "direction",
+ "from_scale": "small",
+ "who_else": "director",
+ "words": [
+  "сценарист",
+  "редактор",
+  "шеф-редактор",
+  "копирайтер",
+  "автор",
+  "screenwriter",
+  "writer",
+  "scriptwriter",
+  "editor-in-chief"
+ ],
+ "does": "Пишет сценарий, вопросы, подводки и закадровый текст",
+ "decides": [
+  "текст и порядок смыслов до утверждения режиссёром"
+ ],
+ "questions": [
+  {
+   "id": "screenwriter.1",
+   "stage": "script",
+   "text": "Есть сценарий или список вопросов? Пришлите последнюю версию.",
+   "fills": [
+    "script"
+   ],
+   "needs": [
+    "goal"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "screenwriter.2",
+   "stage": "script",
+   "text": "Сколько страниц или вопросов получилось?",
+   "fills": [
+    "script_pages"
+   ],
+   "needs": [
+    "script"
+   ],
+   "from_scale": "small"
+  },
+  {
+   "id": "screenwriter.3",
+   "stage": "script",
+   "text": "На каком языке говорят в кадре и нужен ли перевод?",
+   "fills": [
+    "languages"
+   ],
+   "needs": [],
+   "from_scale": "small"
+  }
+ ],
+ "estimate_lines": [
+  "Сценарий",
+  "редактура",
+  "проверка фактов"
+ ],
+ "makes": [
+  "script"
+ ],
+ "gets": [],
+ "mistakes": [
+  {
+   "text": "Тема слишком широкая для одного ролика",
+   "basis": "vimeo_course"
+  },
+  {
+   "text": "Съёмку начали с неготовым текстом",
+   "basis": "ytzolo"
+  }
+ ],
+ "sources": [
+  "vimeo_course",
+  "ytzolo"
+ ]
+}
