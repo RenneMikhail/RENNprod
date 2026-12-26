@@ -36,7 +36,7 @@ class BrandTests(unittest.TestCase):
             if method == 'setMyProfilePhoto' and b'"animated"' in payload:e = RuntimeError();e.code = 400;raise e
             return answer
         with patch.object(bot, 'call', call):brand.dress('TestRennprodbot', Path(self.tmp.name))
-        self.assertIn((brand.FILES / 'avatar.jpg').read_bytes(), self.sent[-3][1]);self.assertEqual(self.methods()[-1], 'setMyShortDescription')
+        self.assertIn((brand.FILES / 'avatar.jpg').read_bytes(), self.sent[-4][1]);self.assertEqual(self.methods()[-1], 'setMyCommands')
 
     def test_greeting_comes_once(self):
         hello = {'chat': {'id': 5, 'type': 'private'}, 'text': '/start'}

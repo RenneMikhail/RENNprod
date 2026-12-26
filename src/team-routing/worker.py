@@ -4,7 +4,7 @@ One company is one data folder. The graphics card is shared, so all companies on
 import fcntl, json, os, re, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, asks, bot, chats, config, core, edits, gcal, gear, kits, people, topics
+import agreements, ai, asks, bot, chain, chats, config, core, edits, flow, gcal, gear, kits, people, topics
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
@@ -132,6 +132,19 @@ def asks_next():
     return False  # the next question waits for an answer, so there is never a queue here
 
 
+def chain_next():
+    """Something unforeseen on a shoot: the model picks a written way out, a person decides."""
+    with core.connect() as c:
+        chats.schema(c);people.schema(c);job = None if _limit(c, 'llm') else chain.take(c)
+    if not job:return False
+    row, format, stage = job;way = None
+    try:
+        with Turn():began = time.time();way = flow.exception(format, stage, row['text']);_used('llm', time.time() - began)
+    except ai.BadAnswer:pass
+    with core.connect() as c:chain.propose(c, row, way)
+    return True
+
+
 def translate_next():
     """A client's remark into Russian for the manager. The original always stays next to it."""
     with core.connect() as c:
@@ -228,7 +241,7 @@ def outage(down):
 def step():
     """One round. Each part fails on its own."""
     busy = False;off = []
-    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('asks', asks_next), ('topics', topics.step), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
+    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('llm', chain_next), ('asks', asks_next), ('topics', topics.step), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
         try:
             result = part()
             if name in ('stt', 'llm', 'translate'):busy = busy or result
