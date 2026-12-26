@@ -10,10 +10,10 @@ COMMON = 'commercial'  # the fullest chain, for a shoot whose kind is not known 
 
 
 def schema(c):
-    c.executescript('''CREATE TABLE IF NOT EXISTS shoot_stage(event_id TEXT PRIMARY KEY,stage TEXT NOT NULL,at TEXT NOT NULL);
+    for one in '''CREATE TABLE IF NOT EXISTS shoot_stage(event_id TEXT PRIMARY KEY,stage TEXT NOT NULL,at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS shoot_fact(event_id TEXT NOT NULL,branch TEXT NOT NULL,yes INTEGER NOT NULL,PRIMARY KEY(event_id,branch));
     CREATE TABLE IF NOT EXISTS shoot_turn(id INTEGER PRIMARY KEY AUTOINCREMENT,event_id TEXT NOT NULL,order_id TEXT NOT NULL,chat_id INTEGER NOT NULL,by_tg INTEGER NOT NULL,text TEXT NOT NULL DEFAULT '',
-      way TEXT NOT NULL DEFAULT '{}',to_tg INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,at TEXT NOT NULL);''')
+      way TEXT NOT NULL DEFAULT '{}',to_tg INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,at TEXT NOT NULL)'''.split(';'):c.execute(one)  # executescript would commit the update that the bot is working on
 
 def _format(e):return asks._format(e) or COMMON
 

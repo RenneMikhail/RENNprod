@@ -68,4 +68,11 @@ class ChainTests(Topics):
 for name in [n for n in dir(Topics) if n.startswith('test_') and n not in vars(ChainTests)]:setattr(ChainTests, name, None)  # those run in test_topics
 del Topics
 
+class TransactionTests(unittest.TestCase):
+    def test_making_the_tables_does_not_commit(self):
+        import sqlite3, asks
+        c = sqlite3.connect(':memory:', isolation_level=None);c.execute('CREATE TABLE t(x)');c.execute('BEGIN');c.execute('INSERT INTO t VALUES(1)')
+        chain.schema(c);asks.schema(c);self.assertTrue(c.in_transaction);c.execute('ROLLBACK');self.assertEqual(c.execute('SELECT COUNT(*) FROM t').fetchone()[0], 0)
+
+
 if __name__ == '__main__':unittest.main()
