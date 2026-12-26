@@ -27,6 +27,14 @@ class KitTests(Base):
         for bad in ({'qty': -1}, {'qty': True}, {'price': 1.5}, {'currency': 'GBP'}, {'category': 'x'}, {'name': ''}):
             with self.subTest(bad), self.assertRaises(ValueError):kits._clean([{**line, **bad}])
 
+    def test_discount_is_for_equipment_only_and_is_remembered(self):
+        base = {'qty': 1, 'price': 1000, 'currency': 'RUB'};items = [{**base, 'category': 'camera', 'name': 'Камера'}, {**base, 'category': 'crew', 'name': 'Оператор'}]
+        d = self.run_(kits.save_estimate, self.mgr, self.event, 'podcast', 'Москва', items, False, 30);self.assertEqual((d['totals']['sums'][0]['min'], d['after_discount'][0]['min']), (2000, 1700))
+        with core.connect() as c:other = chats.add_event(c, -1, self.oid, {'kind': 'shoot', 'day': '2099-12-30', 'format': 'podcast'})
+        self.assertEqual(self.run_(kits.estimate, self.mgr, other)['discount'], 30)
+        for bad in (-1, 91, 1.5, True, '30'):
+            with self.subTest(bad), self.assertRaises(ValueError):self.run_(kits.save_estimate, self.mgr, self.event, 'podcast', 'Москва', items, False, bad)
+
     def test_template_is_kept_for_the_next_shoot(self):
         self.run_(kits.save_estimate, self.mgr, self.event, 'podcast', 'Москва', [{'category': 'camera', 'name': 'Наша камера', 'qty': 4}], True)
         with core.connect() as c:other = chats.add_event(c, -1, self.oid, {'kind': 'shoot', 'day': '2099-12-30', 'format': 'podcast'})

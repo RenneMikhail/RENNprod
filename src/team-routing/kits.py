@@ -33,9 +33,11 @@ def schema(c):
     c.executescript('''
     CREATE TABLE IF NOT EXISTS kit_template(format TEXT PRIMARY KEY,items TEXT NOT NULL,updated_at TEXT NOT NULL,updated_by TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS estimate(event_id TEXT PRIMARY KEY,format TEXT NOT NULL,city TEXT NOT NULL DEFAULT '',items TEXT NOT NULL,updated_at TEXT NOT NULL,updated_by TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS kit_setting(name TEXT PRIMARY KEY,value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS partner(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,name TEXT NOT NULL,kind TEXT NOT NULL,city TEXT NOT NULL,contact TEXT NOT NULL DEFAULT '',
       note TEXT NOT NULL DEFAULT '',language TEXT NOT NULL DEFAULT 'ru',body TEXT NOT NULL DEFAULT '',shared INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL);
     ''')
+    if 'discount' not in {r['name'] for r in c.execute('PRAGMA table_info(estimate)')}:c.execute('ALTER TABLE estimate ADD COLUMN discount INTEGER NOT NULL DEFAULT 0')
 
 
 def _text(value, field, limit, required=False):
@@ -93,6 +95,16 @@ def totals(items):
         s = sums.setdefault(i['currency'], [0, 0]);s[0] += i['price'] * i['qty'];s[1] += i['price_max'] * i['qty']
     return {'sums': [{'currency': k, 'min': v[0], 'max': v[1]} for k, v in sums.items()], 'unknown': unknown}
 
+def usual_discount(c):
+    """The discount rentals give this company, in percent. Kept in the database, because it is nobody else's business."""
+    row = c.execute("SELECT value FROM kit_setting WHERE name='discount'").fetchone()
+    return int(row['value']) if row else 0
+
+def after_discount(items, percent):
+    """The discount is for equipment. People's rates stay as they are."""
+    cut = [i if i['category'] == 'crew' or i['price'] is None else {**i, 'price': i['price'] * (100 - percent) / 100, 'price_max': i['price_max'] * (100 - percent) / 100} for i in items]
+    return [{**s, 'min': int(s['min'] + .5), 'max': int(s['max'] + .5)} for s in totals(cut)['sums']]
+
 def _city(c, e):
     city = (c.execute('SELECT city FROM orders WHERE id=?', (e['order_id'],)).fetchone() or {'city': ''})['city'] or ''
     return '' if city == 'Уточняется' else city
@@ -101,6 +113,7 @@ def estimate(c, actor, event_id, kind=None, city=None):
     """The saved estimate, or a fresh one from the template when none is saved or another format or city is chosen."""
     schema(c);e = _event(c, actor, event_id)
     saved = c.execute('SELECT * FROM estimate WHERE event_id=?', (event_id,)).fetchone()
+    discount = saved['discount'] if saved else usual_discount(c)
     if saved and kind is None and city is None:kind, city, items = saved['format'], saved['city'], json.loads(saved['items'])
     else:
         kind = e['format'] if kind is None else kind;city = _city(c, e) if city is None else _text(city, 'Город', 120)
@@ -108,16 +121,19 @@ def estimate(c, actor, event_id, kind=None, city=None):
         items = _lines(c, kind, city) if kind else []
     old = (date.today() - STALE).isoformat()
     for i in items:i['stale'] = i['price'] is not None and (not i['checked_at'] or i['checked_at'] < old)
-    return {'event': {'id': e['id'], 'title': e['title'], 'when': chats.when(e), 'place': e['place']}, 'format': kind, 'city': city, 'items': items, 'saved': bool(saved), 'totals': totals(items),
+    return {'event': {'id': e['id'], 'title': e['title'], 'when': chats.when(e), 'place': e['place']}, 'format': kind, 'city': city, 'items': items, 'saved': bool(saved), 'totals': totals(items), 'discount': discount, 'after_discount': after_discount(items, discount),
             'formats': chats.FORMATS, 'categories': CATEGORIES}
 
-def save_estimate(c, actor, event_id, kind, city, items, as_template=False):
+def save_estimate(c, actor, event_id, kind, city, items, as_template=False, discount=None):
     schema(c);_event(c, actor, event_id)
+    discount = usual_discount(c) if discount is None else discount
+    if type(discount) is not int or not 0 <= discount <= 90:raise ValueError('Скидка: целое число от 0 до 90')
     if kind not in chats.FORMATS:raise ValueError('Выберите формат съёмки')
     items, city = _clean(items), _text(city, 'Город', 120)
     c.execute('BEGIN IMMEDIATE')
-    c.execute('INSERT INTO estimate VALUES(?,?,?,?,?,?) ON CONFLICT(event_id) DO UPDATE SET format=excluded.format,city=excluded.city,items=excluded.items,updated_at=excluded.updated_at,updated_by=excluded.updated_by',
-              (event_id, kind, city, json.dumps(items, ensure_ascii=False), core.now(), actor['id']))
+    c.execute('INSERT INTO estimate(event_id,format,city,items,updated_at,updated_by,discount) VALUES(?,?,?,?,?,?,?) ON CONFLICT(event_id) DO UPDATE SET discount=excluded.discount,format=excluded.format,city=excluded.city,items=excluded.items,updated_at=excluded.updated_at,updated_by=excluded.updated_by',
+              (event_id, kind, city, json.dumps(items, ensure_ascii=False), core.now(), actor['id'], discount))
+    c.execute("INSERT INTO kit_setting VALUES('discount',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", (str(discount),))
     c.execute("UPDATE calendar_event SET format=? WHERE id=?", (kind, event_id))
     if as_template:
         kept = [{'category': i['category'], 'name': i['name'], 'qty_default': i['qty'], 'optional': not i['on'], 'note': i['note'],

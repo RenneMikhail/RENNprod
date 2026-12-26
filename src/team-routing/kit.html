@@ -75,10 +75,14 @@ async function estimate(change){
  if(!d.format)return;
  const list=el('div'),total=el('div');
  const count=()=>{dirty=true;sum()};
+ const discount=el('input');discount.type='number';discount.min=0;discount.max=90;discount.value=d.discount;discount.oninput=count;
  function sum(){
   const s={};let unknown=0;for(const i of items){if(!i.on||!i.qty)continue;if(i.price==null){unknown++;continue}const t=s[i.currency]??=[0,0];t[0]+=i.price*i.qty;t[1]+=(i.price_max??i.price)*i.qty}
   const parts=Object.entries(s).map(([c,v])=>range(v[0],v[1],c));
   total.replaceChildren(el('p',(unknown?'Уже известно: ':'Итого за смену: ')+(parts.join(' + ')||'пока нет цен'),'total'));
+  const off=parseInt(discount.value)||0;
+  if(off&&parts.length){const n={};for(const i of items){if(!i.on||!i.qty||i.price==null)continue;const k=i.category==='crew'?1:1-off/100,t=n[i.currency]??=[0,0];t[0]+=i.price*i.qty*k;t[1]+=(i.price_max??i.price)*i.qty*k}
+   total.append(el('p','Со скидкой '+off+'% на технику: '+Object.entries(n).map(([c,v])=>range(Math.round(v[0]),Math.round(v[1]),c)).join(' + '),'total'))}
   if(unknown)total.append(el('p','Это не вся смета. Без цены строк: '+unknown,'warn'));
  }
  function draw(){
@@ -98,10 +102,10 @@ async function estimate(change){
  const money=select({RUB:'₽ рубли',EUR:'€ евро',USD:'$ доллары'},items.find(i=>i.currency)?.currency||'RUB');
  const name=el('input'),where=select(d.categories,'other');name.placeholder='Например, петличка';
  const add=el('details');add.append(el('summary','Добавить строку'),field('Что',name),field('Раздел',where),button('Добавить',()=>{if(!name.value.trim())return;const item={category:where.value,name:name.value.trim(),qty:1,on:true,note:'',price:null,price_max:null,currency:'',source:'',checked_at:''};let at=items.findLastIndex(i=>i.category===item.category);items.splice(at<0?items.length:at+1,0,item);name.value='';draw();count()}));
- const save=async template=>{await api('/api/kit/save',{event:EVENT,format:kind.value,city:city.value,items,template});await estimate();status.textContent=template?'Сохранено. Новые съёмки этого формата начнутся с такого списка.':'Сохранено'};
+ const save=async template=>{await api('/api/kit/save',{event:EVENT,format:kind.value,city:city.value,items,template,discount:parseInt(discount.value)||0});await estimate();status.textContent=template?'Сохранено. Новые съёмки этого формата начнутся с такого списка.':'Сохранено'};
  draw();sum();
  const texts=el('div');
- view.append(list,total,field('Валюта для цен, которые вводите вы',money),add,button('Сохранить',()=>save(false),'primary'),button('Сохранить и как шаблон',()=>save(true)),
+ view.append(list,total,field('Скидка ренталов на технику, %',discount),field('Валюта для цен, которые вводите вы',money),add,button('Сохранить',()=>save(false),'primary'),button('Сохранить и как шаблон',()=>save(true)),
   el('h1','Сообщения партнёрам'),el('p','Скопируйте и отправьте сами. Бот никому не пишет.','muted'),button('Показать тексты',async()=>{if(dirty)await save(false);await messages(document.querySelector('#texts'))}),texts);
  texts.id='texts';
 }
