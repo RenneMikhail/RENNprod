@@ -140,6 +140,15 @@ class OutageTests(EditBase):
         self.say('Интервью 15 января без четверти два');self.analyze({'kind': 'deadline', 'format': 'interview', 'day_words': '15 января без четверти'});self.assertEqual(len(self.rows("SELECT 1 FROM calendar_event WHERE kind='shoot' AND day='2100-01-15' AND start_time='13:45'")), 1)
         self.say('Договорились, встречаемся');self.analyze({'kind': 'meeting', 'title': 'Встреча', 'day_words': 'в среду'});self.assertTrue(any('Какое это число' in r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')));self.assertEqual(self.rows("SELECT 1 FROM calendar_event WHERE kind='meeting'"), [])
 
+    def test_an_hour_given_as_a_day_and_a_place_in_one_word(self):
+        self.bind();self.say('Снимаем подкаст в понедельник в 12 на китайгороде');self.analyze({'day_words': 'в понедельник', 'time_words': 'в 12', 'place': 'Китай-город'})
+        event = lambda:self.rows('SELECT day,start_time,place FROM calendar_event')[0];self.assertEqual(event(), {'day': '2099-12-28', 'start_time': '12:00', 'place': 'Китай-город'})
+        for text, words, extra, want in (('нет, в 14', 'в 14', '', '14:00'), ('нет, в 15:00', 'в 15:00', 'в 15:00', '15:00'), ('нет, в два часа дня', 'в два часа дня', '', '14:00'), ('нет, в 16 часов', 'нет', 'в 16 часов', '16:00')):
+            with self.subTest(text):
+                card = self.rows("SELECT card_message_id FROM proposal WHERE status='pending'")[0]['card_message_id'];self.say(text, reply=card);self.analyze({'action': 'update', 'ref': 'E1', 'day_words': words, 'time_words': extra})
+                self.assertEqual((event()['day'], event()['start_time']), ('2099-12-28', want))
+        self.assertFalse(any('Какое это число' in r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')))
+
     def test_a_format_alone_makes_no_card(self):
         self.agreed();before = len(self.rows('SELECT 1 FROM proposal'));self.say('На подкаст беру две петлички');self.analyze({'action': 'update', 'ref': 'E1', 'format': 'podcast'})
         self.assertEqual(len(self.rows('SELECT 1 FROM proposal')), before);self.assertEqual(self.rows('SELECT format FROM calendar_event')[0]['format'], 'podcast')

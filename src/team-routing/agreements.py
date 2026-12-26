@@ -64,7 +64,8 @@ def _place(value, text):
         stem = w[:max(3, len(w) - 2)] if len(w) > 3 else w
         return any(x == w or len(w) > 3 and x.startswith(stem) for x in have)
     words = [w for w in _plain(value).split() if w not in SMALL]
-    return value if words and all(heard(w) for w in words) else ''
+    whole = ''.join(words);stem = whole[:max(6, len(whole) - 2)]  # speech recognition writes «на китайгороде» in one word
+    return value if words and (all(heard(w) for w in words) or len(whole) >= 6 and stem in ''.join(have)) else ''
 
 
 def _week_ahead(words, text):
@@ -131,6 +132,10 @@ def read(job):
     zone = ZoneInfo(job['chat']['tz']);events = {e['id']: e for e in job['events']};talk = ' '.join(m['text'] for m in everything);out = []
     for item in answer['items'][:6]:
         if not isinstance(item, dict) or not item.get('agreed'):continue
+        words = str(item.get('day_words') or '')
+        if _plain(words) in ('нет', 'не сказано', 'не указано'):item['day_words'] = ''
+        elif words and dates_ru.resolve_time(words)[0] and not dates_ru.resolve_date(words, date.today(), date.today()):  # «нет, в 14» is an hour, not a day
+            item['day_words'] = '';item['time_words'] = item.get('time_words') or words
         n = item.get('message');index = n - 1 if isinstance(n, int) and 1 <= n <= len(everything) else len(everything) - 1
         source = everything[index]
         day_words = item.get('day_words', '') if _said(item.get('day_words', ''), talk) else ''
