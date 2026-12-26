@@ -1,0 +1,377 @@
+{
+ "version": 1,
+ "basis": "Темы из рабочей группы на 21 человека (структура, без имён) и цеха из источников. «Бэки» прочитаны как бэкстейдж: вывод, не подтверждено.",
+ "rule": "Слова темы: основы в нижнем регистре, ё заменена на е. Совпадение с начала слова. Побеждает самая длинная основа. Не нашли: general.",
+ "departments": [
+  {
+   "id": "general",
+   "name": "Проект, общее",
+   "topic_words": [
+    "проект",
+    "общ",
+    "general",
+    "главн",
+    "важно",
+    "объявлен"
+   ],
+   "roles": [
+    "producer",
+    "manager",
+    "client"
+   ],
+   "kit_categories": [
+    "crew",
+    "other"
+   ],
+   "owns": "Решения, которые касаются всех: дата, место, время сбора, отмена"
+  },
+  {
+   "id": "production",
+   "name": "Продакшн",
+   "topic_words": [
+    "продакш",
+    "продюс",
+    "production",
+    "админ",
+    "организац",
+    "бюджет",
+    "смет",
+    "budget"
+   ],
+   "roles": [
+    "producer",
+    "line_producer",
+    "manager",
+    "admin",
+    "ad1",
+    "ad2",
+    "event"
+   ],
+   "kit_categories": [
+    "crew",
+    "other",
+    "consumable"
+   ],
+   "owns": "Смета, люди, договоры, вызывной лист, питание, расписание"
+  },
+  {
+   "id": "direction",
+   "name": "Режиссура",
+   "topic_words": [
+    "режисс",
+    "сценар",
+    "раскадр",
+    "director",
+    "script",
+    "storyboard",
+    "креатив",
+    "creative",
+    "редактур"
+   ],
+   "roles": [
+    "director",
+    "screenwriter",
+    "script_supervisor",
+    "story_producer",
+    "choreographer",
+    "host"
+   ],
+   "kit_categories": [],
+   "owns": "Сценарий, тритмент, раскадровка, список кадров, работа с героем"
+  },
+  {
+   "id": "camera",
+   "name": "Камера",
+   "topic_words": [
+    "камер",
+    "оператор",
+    "camera",
+    "dop",
+    "съемк",
+    "оптик"
+   ],
+   "roles": [
+    "dop",
+    "camera",
+    "ac1",
+    "ac2",
+    "dit",
+    "fpv"
+   ],
+   "kit_categories": [
+    "camera",
+    "lens",
+    "media",
+    "power",
+    "support",
+    "drone",
+    "video"
+   ],
+   "owns": "Камера, оптика, режим записи, карты, видеоконтроль"
+  },
+  {
+   "id": "light",
+   "name": "Свет",
+   "topic_words": [
+    "свет",
+    "light",
+    "гаф",
+    "осветит",
+    "электр",
+    "electric"
+   ],
+   "roles": [
+    "gaffer",
+    "lighting"
+   ],
+   "kit_categories": [
+    "light",
+    "electric",
+    "generator",
+    "consumable"
+   ],
+   "owns": "Приборы, стойки, модификаторы, питание и мощность"
+  },
+  {
+   "id": "grip",
+   "name": "Грип, механика",
+   "topic_words": [
+    "грип",
+    "grip",
+    "механик",
+    "тележк",
+    "кран"
+   ],
+   "roles": [
+    "grip"
+   ],
+   "kit_categories": [
+    "grip"
+   ],
+   "owns": "Тележки, рельсы, краны, автомобильные крепления, безопасность конструкций"
+  },
+  {
+   "id": "sound",
+   "name": "Звук на площадке",
+   "topic_words": [
+    "звук",
+    "sound",
+    "аудио",
+    "audio"
+   ],
+   "roles": [
+    "sound"
+   ],
+   "kit_categories": [
+    "audio"
+   ],
+   "owns": "Микрофоны, рекордер, каналы, тишина на площадке, тайм-код"
+  },
+  {
+   "id": "art",
+   "name": "Художники, реквизит",
+   "topic_words": [
+    "худож",
+    "реквизит",
+    "декорац",
+    "постановщик",
+    "props",
+    "art"
+   ],
+   "roles": [
+    "art",
+    "props",
+    "designer"
+   ],
+   "kit_categories": [
+    "art"
+   ],
+   "owns": "Декорации, реквизит, мебель, фон, дым"
+  },
+  {
+   "id": "style",
+   "name": "Стиль, костюм, грим",
+   "topic_words": [
+    "стил",
+    "костюм",
+    "грим",
+    "визаж",
+    "makeup",
+    "make-up",
+    "style",
+    "wardrobe",
+    "волос",
+    "hair"
+   ],
+   "roles": [
+    "stylist",
+    "costume",
+    "makeup"
+   ],
+   "kit_categories": [
+    "style"
+   ],
+   "owns": "Образы, одежда, грим, волосы, время подготовки героя"
+  },
+  {
+   "id": "casting",
+   "name": "Кастинг, герои",
+   "topic_words": [
+    "кастинг",
+    "casting",
+    "актер",
+    "геро",
+    "массовк",
+    "модел",
+    "спикер",
+    "гост"
+   ],
+   "roles": [
+    "casting",
+    "talent"
+   ],
+   "kit_categories": [],
+   "owns": "Кто в кадре, занятость, согласия, гонорары"
+  },
+  {
+   "id": "location",
+   "name": "Локации",
+   "topic_words": [
+    "локац",
+    "location",
+    "площадк",
+    "скаут",
+    "scout",
+    "адрес"
+   ],
+   "roles": [
+    "location"
+   ],
+   "kit_categories": [],
+   "owns": "Площадка, доступ, разрешения, парковка, электричество"
+  },
+  {
+   "id": "transport",
+   "name": "Транспорт, логистика",
+   "topic_words": [
+    "транспорт",
+    "логист",
+    "transport",
+    "машин",
+    "авто",
+    "доставк",
+    "поездк",
+    "travel"
+   ],
+   "roles": [
+    "logistics",
+    "driver"
+   ],
+   "kit_categories": [
+    "transport"
+   ],
+   "owns": "Машины, маршрут техники и людей, парковка, погрузка"
+  },
+  {
+   "id": "post",
+   "name": "Постпродакшн",
+   "topic_words": [
+    "пост",
+    "post",
+    "монтаж",
+    "edit",
+    "цвет",
+    "color",
+    "colour",
+    "музык",
+    "саунд"
+   ],
+   "roles": [
+    "editor",
+    "post_producer",
+    "colorist",
+    "sound_post",
+    "composer",
+    "publisher"
+   ],
+   "kit_categories": [],
+   "owns": "Исходники, монтаж, версии, правки, цвет, звук, выдача"
+  },
+  {
+   "id": "vfx",
+   "name": "Графика, CG, SFX",
+   "topic_words": [
+    "график",
+    "graphic",
+    "cg",
+    "vfx",
+    "sfx",
+    "моушн",
+    "motion",
+    "нейро",
+    "ai"
+   ],
+   "roles": [
+    "cg",
+    "generative",
+    "vfx_supervisor",
+    "sfx"
+   ],
+   "kit_categories": [
+    "sfx"
+   ],
+   "owns": "Кадры с графикой, трекинг, спецэффекты, генерация"
+  },
+  {
+   "id": "stream",
+   "name": "Трансляция",
+   "topic_words": [
+    "трансляц",
+    "стрим",
+    "stream",
+    "эфир",
+    "live"
+   ],
+   "roles": [
+    "stream_director",
+    "stream_tech"
+   ],
+   "kit_categories": [
+    "stream"
+   ],
+   "owns": "Пульт, кодер, интернет, графика эфира, резерв"
+  },
+  {
+   "id": "backstage",
+   "name": "Бэкстейдж",
+   "topic_words": [
+    "бэк",
+    "бек",
+    "backstage",
+    "bts"
+   ],
+   "roles": [
+    "bts"
+   ],
+   "kit_categories": [],
+   "owns": "Фото и видео о съёмке"
+  },
+  {
+   "id": "safety",
+   "name": "Безопасность, трюки",
+   "topic_words": [
+    "безопасн",
+    "safety",
+    "трюк",
+    "каскад",
+    "stunt",
+    "медиц"
+   ],
+   "roles": [
+    "safety"
+   ],
+   "kit_categories": [],
+   "owns": "Риски, трюки, пиротехника, медик, дети и животные"
+  }
+ ]
+}

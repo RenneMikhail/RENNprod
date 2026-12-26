@@ -1,0 +1,1276 @@
+{
+ "version": 1,
+ "rule": "asks: кого спросить первым. approves: кто утверждает. Роли нет на съёмке: идём по who_else этой роли, в конце manager. private: сумма видна только ролям из visible_to, в группу не пишем. Дату и время считает код.",
+ "fields": [
+  {
+   "id": "goal",
+   "label": "Зачем снимаем",
+   "type": "text",
+   "unit": "",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "client",
+   "visible_to": [
+    "producer",
+    "manager",
+    "director",
+    "screenwriter"
+   ],
+   "private": false
+  },
+  {
+   "id": "format",
+   "label": "Вид съёмки",
+   "type": "text",
+   "unit": "",
+   "stage": "brief",
+   "asks": "manager",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "audience",
+   "label": "Для кого",
+   "type": "text",
+   "unit": "",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "client",
+   "visible_to": [
+    "producer",
+    "manager",
+    "director",
+    "screenwriter",
+    "publisher"
+   ],
+   "private": false
+  },
+  {
+   "id": "platforms",
+   "label": "Где выйдет",
+   "type": "text",
+   "unit": "",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "client",
+   "visible_to": [
+    "producer",
+    "manager",
+    "director",
+    "dop",
+    "editor",
+    "publisher",
+    "post_producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "deliverables",
+   "label": "Что сдаём: сколько роликов, длина, стороны кадра",
+   "type": "text",
+   "unit": "",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "client",
+   "visible_to": [
+    "producer",
+    "manager",
+    "director",
+    "dop",
+    "editor",
+    "post_producer",
+    "publisher"
+   ],
+   "private": false
+  },
+  {
+   "id": "deadline",
+   "label": "Срок сдачи",
+   "type": "date",
+   "unit": "",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "client",
+   "visible_to": [
+    "producer",
+    "manager",
+    "editor",
+    "post_producer",
+    "director"
+   ],
+   "private": false
+  },
+  {
+   "id": "budget_limit",
+   "label": "Предел бюджета",
+   "type": "money",
+   "unit": "деньги",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "client",
+   "visible_to": [
+    "producer",
+    "line_producer",
+    "manager",
+    "client"
+   ],
+   "private": true
+  },
+  {
+   "id": "references",
+   "label": "Референсы",
+   "type": "text",
+   "unit": "",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "director",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "rights",
+   "label": "Права: территория, срок, площадки",
+   "type": "text",
+   "unit": "",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "client",
+   "visible_to": [
+    "producer",
+    "manager",
+    "editor",
+    "post_producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "script",
+   "label": "Сценарий или вопросы",
+   "type": "file",
+   "unit": "",
+   "stage": "script",
+   "asks": "screenwriter",
+   "approves": "director",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "script_pages",
+   "label": "Страниц сценария",
+   "type": "number",
+   "unit": "",
+   "stage": "script",
+   "asks": "screenwriter",
+   "approves": "director",
+   "visible_to": [
+    "producer",
+    "line_producer",
+    "ad1",
+    "director"
+   ],
+   "private": false
+  },
+  {
+   "id": "treatment",
+   "label": "Тритмент",
+   "type": "file",
+   "unit": "",
+   "stage": "script",
+   "asks": "director",
+   "approves": "client",
+   "visible_to": [
+    "client",
+    "producer",
+    "manager",
+    "director",
+    "dop",
+    "art",
+    "stylist"
+   ],
+   "private": false
+  },
+  {
+   "id": "storyboard",
+   "label": "Раскадровка",
+   "type": "file",
+   "unit": "",
+   "stage": "script",
+   "asks": "director",
+   "approves": "director",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "shot_list",
+   "label": "Список кадров",
+   "type": "list",
+   "unit": "",
+   "stage": "script",
+   "asks": "director",
+   "approves": "director",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "shot_count",
+   "label": "Кадров в смену",
+   "type": "number",
+   "unit": "кадр",
+   "stage": "prep",
+   "asks": "ad1",
+   "approves": "director",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "minutes_per_setup",
+   "label": "Минут на одну расстановку",
+   "type": "number",
+   "unit": "мин",
+   "stage": "prep",
+   "asks": "dop",
+   "approves": "ad1",
+   "visible_to": [
+    "ad1",
+    "dop",
+    "gaffer",
+    "director",
+    "producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "shoot_date",
+   "label": "Дата съёмки",
+   "type": "date",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "manager",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "shoot_days",
+   "label": "Съёмочных дней",
+   "type": "number",
+   "unit": "",
+   "stage": "prep",
+   "asks": "ad1",
+   "approves": "producer",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "call_time",
+   "label": "Время сбора",
+   "type": "time",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "ad1",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "start_time",
+   "label": "Начало съёмки (мотор)",
+   "type": "time",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "ad1",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "end_time",
+   "label": "Конец смены",
+   "type": "time",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "ad1",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "personal_call",
+   "label": "Личное время приезда",
+   "type": "time",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "ad1",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "schedule",
+   "label": "КПП, расписание дня",
+   "type": "file",
+   "unit": "",
+   "stage": "prep",
+   "asks": "ad1",
+   "approves": "producer",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "location",
+   "label": "Место",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "location",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "address",
+   "label": "Точный адрес и вход",
+   "type": "text",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "location",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "geo_point",
+   "label": "Точка на карте",
+   "type": "geo",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "location",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "location_window",
+   "label": "Часы доступа с монтажом и демонтажем",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "location",
+   "approves": "manager",
+   "visible_to": [
+    "producer",
+    "manager",
+    "ad1",
+    "gaffer",
+    "dop",
+    "art",
+    "logistics",
+    "location",
+    "sound"
+   ],
+   "private": false
+  },
+  {
+   "id": "location_permit",
+   "label": "Разрешение на съёмку",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "location",
+   "approves": "producer",
+   "visible_to": [
+    "producer",
+    "manager",
+    "location",
+    "ad1"
+   ],
+   "private": false
+  },
+  {
+   "id": "location_contact",
+   "label": "Кто встречает на месте",
+   "type": "contact",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "location",
+   "approves": "manager",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "power_available_w",
+   "label": "Сколько ватт даёт площадка",
+   "type": "number",
+   "unit": "Вт",
+   "stage": "prep",
+   "asks": "location",
+   "approves": "gaffer",
+   "visible_to": [
+    "gaffer",
+    "location",
+    "producer",
+    "manager"
+   ],
+   "private": false
+  },
+  {
+   "id": "parking",
+   "label": "Парковка и разгрузка",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "location",
+   "approves": "logistics",
+   "visible_to": [
+    "logistics",
+    "driver",
+    "location",
+    "gaffer",
+    "manager",
+    "admin"
+   ],
+   "private": false
+  },
+  {
+   "id": "noise",
+   "label": "Шум на площадке",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "sound",
+   "approves": "sound",
+   "visible_to": [
+    "sound",
+    "location",
+    "ad1",
+    "director"
+   ],
+   "private": false
+  },
+  {
+   "id": "weather_plan",
+   "label": "План на плохую погоду",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "ad1",
+   "approves": "producer",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "camera_model",
+   "label": "Камера",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "dop",
+   "approves": "dop",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "camera_count",
+   "label": "Сколько камер",
+   "type": "number",
+   "unit": "",
+   "stage": "prep",
+   "asks": "dop",
+   "approves": "producer",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "codec",
+   "label": "Кодек и режим записи",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "dop",
+   "approves": "post_producer",
+   "visible_to": [
+    "dop",
+    "camera",
+    "ac1",
+    "dit",
+    "editor",
+    "post_producer",
+    "colorist",
+    "vfx_supervisor"
+   ],
+   "private": false
+  },
+  {
+   "id": "resolution",
+   "label": "Разрешение записи",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "dop",
+   "approves": "post_producer",
+   "visible_to": [
+    "dop",
+    "camera",
+    "ac1",
+    "dit",
+    "editor",
+    "post_producer",
+    "colorist",
+    "vfx_supervisor"
+   ],
+   "private": false
+  },
+  {
+   "id": "fps",
+   "label": "Частота кадров",
+   "type": "number",
+   "unit": "",
+   "stage": "prep",
+   "asks": "dop",
+   "approves": "director",
+   "visible_to": [
+    "dop",
+    "camera",
+    "ac1",
+    "dit",
+    "sound",
+    "editor",
+    "post_producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "bitrate_mbps",
+   "label": "Поток, Мбит/с",
+   "type": "number",
+   "unit": "Мбит/с",
+   "stage": "prep",
+   "asks": "dop",
+   "approves": "dop",
+   "visible_to": [
+    "dop",
+    "camera",
+    "dit",
+    "editor",
+    "post_producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "final_minutes",
+   "label": "Длительность готового",
+   "type": "number",
+   "unit": "мин",
+   "stage": "brief",
+   "asks": "director",
+   "approves": "client",
+   "visible_to": [
+    "producer",
+    "director",
+    "editor",
+    "post_producer",
+    "dit"
+   ],
+   "private": false
+  },
+  {
+   "id": "shooting_ratio",
+   "label": "Во сколько раз снимаем больше",
+   "type": "number",
+   "unit": "раз",
+   "stage": "prep",
+   "asks": "director",
+   "approves": "director",
+   "visible_to": [
+    "director",
+    "dop",
+    "dit",
+    "editor",
+    "post_producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "record_minutes",
+   "label": "Минут записи на одну камеру",
+   "type": "number",
+   "unit": "мин",
+   "stage": "prep",
+   "asks": "ad1",
+   "approves": "director",
+   "visible_to": [
+    "ad1",
+    "dop",
+    "dit",
+    "editor",
+    "post_producer",
+    "sound"
+   ],
+   "private": false
+  },
+  {
+   "id": "card_gb",
+   "label": "Объём одной карты",
+   "type": "number",
+   "unit": "ГБ",
+   "stage": "prep",
+   "asks": "dit",
+   "approves": "dop",
+   "visible_to": [
+    "dop",
+    "ac1",
+    "dit",
+    "camera"
+   ],
+   "private": false
+  },
+  {
+   "id": "card_count",
+   "label": "Сколько карт",
+   "type": "number",
+   "unit": "",
+   "stage": "prep",
+   "asks": "dit",
+   "approves": "dop",
+   "visible_to": [
+    "dop",
+    "ac1",
+    "dit",
+    "camera"
+   ],
+   "private": false
+  },
+  {
+   "id": "footage_gb",
+   "label": "Объём исходников",
+   "type": "number",
+   "unit": "ГБ",
+   "stage": "prep",
+   "asks": "dit",
+   "approves": "post_producer",
+   "visible_to": [
+    "dit",
+    "editor",
+    "post_producer",
+    "producer",
+    "manager"
+   ],
+   "private": false
+  },
+  {
+   "id": "backup_drives",
+   "label": "Диски для копий",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "dit",
+   "approves": "producer",
+   "visible_to": [
+    "dit",
+    "editor",
+    "post_producer",
+    "producer",
+    "manager"
+   ],
+   "private": false
+  },
+  {
+   "id": "footage_status",
+   "label": "Материал: снят, скопирован, проверен, можно стереть",
+   "type": "text",
+   "unit": "",
+   "stage": "handover",
+   "asks": "dit",
+   "approves": "manager",
+   "visible_to": [
+    "dit",
+    "editor",
+    "post_producer",
+    "producer",
+    "manager",
+    "dop"
+   ],
+   "private": false
+  },
+  {
+   "id": "gear_list",
+   "label": "Список техники",
+   "type": "list",
+   "unit": "",
+   "stage": "prep",
+   "asks": "dop",
+   "approves": "producer",
+   "visible_to": [
+    "dop",
+    "camera",
+    "ac1",
+    "gaffer",
+    "grip",
+    "sound",
+    "producer",
+    "line_producer",
+    "manager",
+    "logistics",
+    "dit"
+   ],
+   "private": false
+  },
+  {
+   "id": "gear_cost",
+   "label": "Стоимость техники",
+   "type": "money",
+   "unit": "деньги",
+   "stage": "estimate",
+   "asks": "manager",
+   "approves": "producer",
+   "visible_to": [
+    "producer",
+    "line_producer",
+    "manager"
+   ],
+   "private": true
+  },
+  {
+   "id": "light_list",
+   "label": "Список света",
+   "type": "list",
+   "unit": "",
+   "stage": "prep",
+   "asks": "gaffer",
+   "approves": "dop",
+   "visible_to": [
+    "gaffer",
+    "lighting",
+    "dop",
+    "producer",
+    "manager",
+    "logistics"
+   ],
+   "private": false
+  },
+  {
+   "id": "light_power_w",
+   "label": "Мощность света",
+   "type": "number",
+   "unit": "Вт",
+   "stage": "prep",
+   "asks": "gaffer",
+   "approves": "gaffer",
+   "visible_to": [
+    "gaffer",
+    "dop",
+    "location",
+    "producer",
+    "manager"
+   ],
+   "private": false
+  },
+  {
+   "id": "sound_people",
+   "label": "Сколько людей говорит в кадре",
+   "type": "number",
+   "unit": "",
+   "stage": "prep",
+   "asks": "director",
+   "approves": "director",
+   "visible_to": [
+    "sound",
+    "director",
+    "ad1",
+    "producer",
+    "manager"
+   ],
+   "private": false
+  },
+  {
+   "id": "rental",
+   "label": "Рентал, привоз и вывоз",
+   "type": "text",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "manager",
+   "approves": "manager",
+   "visible_to": [
+    "manager",
+    "producer",
+    "logistics",
+    "dop",
+    "gaffer",
+    "sound",
+    "admin",
+    "ac1"
+   ],
+   "private": false
+  },
+  {
+   "id": "gear_volume",
+   "label": "Объём и вес техники",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "logistics",
+   "approves": "logistics",
+   "visible_to": [
+    "logistics",
+    "driver",
+    "manager",
+    "producer",
+    "admin"
+   ],
+   "private": false
+  },
+  {
+   "id": "vehicles",
+   "label": "Машины",
+   "type": "list",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "logistics",
+   "approves": "producer",
+   "visible_to": [
+    "logistics",
+    "driver",
+    "manager",
+    "producer",
+    "admin",
+    "location",
+    "ad1"
+   ],
+   "private": false
+  },
+  {
+   "id": "crew_count",
+   "label": "Людей на площадке",
+   "type": "number",
+   "unit": "",
+   "stage": "prep",
+   "asks": "line_producer",
+   "approves": "producer",
+   "visible_to": [
+    "producer",
+    "manager",
+    "admin",
+    "logistics",
+    "location",
+    "ad1"
+   ],
+   "private": false
+  },
+  {
+   "id": "crew_list",
+   "label": "Состав команды",
+   "type": "list",
+   "unit": "",
+   "stage": "prep",
+   "asks": "line_producer",
+   "approves": "producer",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "person_rate",
+   "label": "Ставка человека",
+   "type": "money",
+   "unit": "деньги",
+   "stage": "estimate",
+   "asks": "manager",
+   "approves": "producer",
+   "visible_to": [
+    "producer",
+    "line_producer",
+    "manager"
+   ],
+   "private": true
+  },
+  {
+   "id": "meals",
+   "label": "Питание и особенности",
+   "type": "text",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "admin",
+   "approves": "producer",
+   "visible_to": [
+    "admin",
+    "producer",
+    "manager",
+    "ad1"
+   ],
+   "private": false
+  },
+  {
+   "id": "cast_list",
+   "label": "Кто в кадре",
+   "type": "list",
+   "unit": "",
+   "stage": "prep",
+   "asks": "casting",
+   "approves": "director",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "releases",
+   "label": "Согласия на съёмку",
+   "type": "text",
+   "unit": "",
+   "stage": "confirm",
+   "asks": "casting",
+   "approves": "producer",
+   "visible_to": [
+    "producer",
+    "manager",
+    "casting",
+    "admin"
+   ],
+   "private": false
+  },
+  {
+   "id": "looks",
+   "label": "Образы и одежда",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "stylist",
+   "approves": "director",
+   "visible_to": [
+    "stylist",
+    "costume",
+    "makeup",
+    "director",
+    "dop",
+    "talent",
+    "art"
+   ],
+   "private": false
+  },
+  {
+   "id": "makeup_minutes",
+   "label": "Время грима на человека",
+   "type": "number",
+   "unit": "мин",
+   "stage": "prep",
+   "asks": "makeup",
+   "approves": "ad1",
+   "visible_to": [
+    "makeup",
+    "stylist",
+    "ad1",
+    "talent",
+    "manager"
+   ],
+   "private": false
+  },
+  {
+   "id": "sets",
+   "label": "Декорации и объекты",
+   "type": "list",
+   "unit": "",
+   "stage": "prep",
+   "asks": "art",
+   "approves": "director",
+   "visible_to": [
+    "art",
+    "props",
+    "director",
+    "dop",
+    "producer",
+    "ad1",
+    "gaffer"
+   ],
+   "private": false
+  },
+  {
+   "id": "props",
+   "label": "Реквизит",
+   "type": "list",
+   "unit": "",
+   "stage": "prep",
+   "asks": "props",
+   "approves": "art",
+   "visible_to": [
+    "art",
+    "props",
+    "director",
+    "ad1",
+    "producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "art_budget",
+   "label": "Смета художников",
+   "type": "money",
+   "unit": "деньги",
+   "stage": "estimate",
+   "asks": "art",
+   "approves": "producer",
+   "visible_to": [
+    "art",
+    "producer",
+    "line_producer",
+    "manager"
+   ],
+   "private": true
+  },
+  {
+   "id": "vfx_shots",
+   "label": "Кадры с графикой",
+   "type": "list",
+   "unit": "",
+   "stage": "prep",
+   "asks": "vfx_supervisor",
+   "approves": "director",
+   "visible_to": [
+    "vfx_supervisor",
+    "cg",
+    "generative",
+    "director",
+    "dop",
+    "editor",
+    "post_producer",
+    "producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "vfx_budget",
+   "label": "Смета графики",
+   "type": "money",
+   "unit": "деньги",
+   "stage": "estimate",
+   "asks": "vfx_supervisor",
+   "approves": "producer",
+   "visible_to": [
+    "vfx_supervisor",
+    "post_producer",
+    "producer",
+    "line_producer",
+    "manager"
+   ],
+   "private": true
+  },
+  {
+   "id": "risks",
+   "label": "Риски: высота, вода, трюки, дети, животные, дрон",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "ad1",
+   "approves": "producer",
+   "visible_to": "all",
+   "private": false
+  },
+  {
+   "id": "insurance",
+   "label": "Страховка",
+   "type": "text",
+   "unit": "",
+   "stage": "prep",
+   "asks": "producer",
+   "approves": "producer",
+   "visible_to": [
+    "producer",
+    "manager",
+    "location",
+    "line_producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "edit_days",
+   "label": "Дней на монтаж",
+   "type": "number",
+   "unit": "дн.",
+   "stage": "estimate",
+   "asks": "editor",
+   "approves": "post_producer",
+   "visible_to": [
+    "editor",
+    "post_producer",
+    "producer",
+    "manager"
+   ],
+   "private": false
+  },
+  {
+   "id": "review_rounds",
+   "label": "Кругов правок",
+   "type": "number",
+   "unit": "",
+   "stage": "estimate",
+   "asks": "manager",
+   "approves": "client",
+   "visible_to": [
+    "client",
+    "manager",
+    "producer",
+    "editor",
+    "post_producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "music",
+   "label": "Музыка и права",
+   "type": "text",
+   "unit": "",
+   "stage": "edit",
+   "asks": "director",
+   "approves": "producer",
+   "visible_to": [
+    "director",
+    "editor",
+    "producer",
+    "manager",
+    "composer",
+    "sound_post"
+   ],
+   "private": false
+  },
+  {
+   "id": "languages",
+   "label": "Языки и субтитры",
+   "type": "text",
+   "unit": "",
+   "stage": "brief",
+   "asks": "client",
+   "approves": "client",
+   "visible_to": [
+    "client",
+    "producer",
+    "manager",
+    "editor",
+    "post_producer",
+    "publisher"
+   ],
+   "private": false
+  },
+  {
+   "id": "export_spec",
+   "label": "Формат выдачи",
+   "type": "text",
+   "unit": "",
+   "stage": "edit",
+   "asks": "post_producer",
+   "approves": "client",
+   "visible_to": [
+    "editor",
+    "post_producer",
+    "colorist",
+    "sound_post",
+    "publisher",
+    "client",
+    "manager"
+   ],
+   "private": false
+  },
+  {
+   "id": "publish_date",
+   "label": "Дата выхода",
+   "type": "date",
+   "unit": "",
+   "stage": "deliver",
+   "asks": "publisher",
+   "approves": "client",
+   "visible_to": [
+    "client",
+    "manager",
+    "producer",
+    "publisher",
+    "editor"
+   ],
+   "private": false
+  },
+  {
+   "id": "archive_until",
+   "label": "До какого числа храним исходники",
+   "type": "date",
+   "unit": "",
+   "stage": "deliver",
+   "asks": "post_producer",
+   "approves": "client",
+   "visible_to": [
+    "client",
+    "manager",
+    "producer",
+    "post_producer",
+    "dit"
+   ],
+   "private": false
+  },
+  {
+   "id": "estimate_total",
+   "label": "Общая смета",
+   "type": "money",
+   "unit": "деньги",
+   "stage": "estimate",
+   "asks": "manager",
+   "approves": "client",
+   "visible_to": [
+    "client",
+    "producer",
+    "line_producer",
+    "manager"
+   ],
+   "private": true
+  },
+  {
+   "id": "payment_terms",
+   "label": "Аванс, остаток, срок",
+   "type": "text",
+   "unit": "деньги",
+   "stage": "estimate",
+   "asks": "manager",
+   "approves": "client",
+   "visible_to": [
+    "client",
+    "producer",
+    "line_producer",
+    "manager"
+   ],
+   "private": true
+  },
+  {
+   "id": "internet_mbps",
+   "label": "Интернет на отдачу",
+   "type": "number",
+   "unit": "Мбит/с",
+   "stage": "prep",
+   "asks": "stream_tech",
+   "approves": "stream_tech",
+   "visible_to": [
+    "stream_tech",
+    "stream_director",
+    "location",
+    "manager",
+    "producer"
+   ],
+   "private": false
+  },
+  {
+   "id": "run_of_show",
+   "label": "Поминутный план события",
+   "type": "file",
+   "unit": "",
+   "stage": "prep",
+   "asks": "event",
+   "approves": "client",
+   "visible_to": [
+    "event",
+    "stream_director",
+    "stream_tech",
+    "director",
+    "dop",
+    "camera",
+    "sound",
+    "manager",
+    "client",
+    "producer",
+    "host"
+   ],
+   "private": false
+  }
+ ]
+}

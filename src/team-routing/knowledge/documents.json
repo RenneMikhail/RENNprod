@@ -1,0 +1,435 @@
+{
+ "version": 1,
+ "first": [
+  "gear_full",
+  "gear_light",
+  "gear_transport"
+ ],
+ "rule": "show_prices=false: цены, ставки и скидки вырезает код, не модель. can_edit=true: правка получателя становится предложением, утверждает sent_after_ok_by. recipient crew_list: все участники съёмки.",
+ "documents": [
+  {
+   "id": "gear_full",
+   "name": "Полный список техники",
+   "recipient": [
+    "producer",
+    "line_producer",
+    "manager"
+   ],
+   "departments": "all",
+   "show_prices": true,
+   "can_edit": true,
+   "fields": [
+    "gear_list",
+    "gear_cost",
+    "rental",
+    "gear_volume",
+    "shoot_date",
+    "address",
+    "location_window"
+   ],
+   "ready_when": [
+    "gear_list"
+   ],
+   "sent_after_ok_by": "producer",
+   "note": "Источник для остальных двух. Меняется он: пересобираем свет и транспорт, прошлую версию помечаем старой."
+  },
+  {
+   "id": "gear_light",
+   "name": "Свет для гафера",
+   "recipient": [
+    "gaffer"
+   ],
+   "departments": [
+    "light",
+    "grip"
+   ],
+   "show_prices": false,
+   "can_edit": true,
+   "fields": [
+    "light_list",
+    "light_power_w",
+    "power_available_w",
+    "gear_list",
+    "shoot_date",
+    "address",
+    "location_window",
+    "parking"
+   ],
+   "ready_when": [
+    "gear_list"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": "Гафер добавляет стойки, фрост, кабель, расходники. Добавленное возвращается в полный список как предложение продюсеру."
+  },
+  {
+   "id": "gear_transport",
+   "name": "Транспорт для логиста",
+   "recipient": [
+    "logistics",
+    "driver",
+    "admin"
+   ],
+   "departments": "all",
+   "show_prices": false,
+   "can_edit": true,
+   "fields": [
+    "gear_volume",
+    "vehicles",
+    "rental",
+    "address",
+    "geo_point",
+    "location_window",
+    "parking",
+    "crew_count",
+    "shoot_date",
+    "call_time"
+   ],
+   "ready_when": [
+    "gear_list",
+    "address"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": "Без названий приборов достаточно: мест, вес, габариты, откуда и куда, к какому часу. Вес неизвестен: спросить рентал, не угадывать."
+  },
+  {
+   "id": "gear_camera",
+   "name": "Камера для ассистента",
+   "recipient": [
+    "ac1",
+    "camera",
+    "dit"
+   ],
+   "departments": [
+    "camera"
+   ],
+   "show_prices": false,
+   "can_edit": true,
+   "fields": [
+    "gear_list",
+    "camera_model",
+    "codec",
+    "resolution",
+    "fps",
+    "card_count",
+    "card_gb"
+   ],
+   "ready_when": [
+    "gear_list",
+    "camera_model"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": "Проверка техники в рентале до съёмки"
+  },
+  {
+   "id": "gear_sound",
+   "name": "Звук",
+   "recipient": [
+    "sound"
+   ],
+   "departments": [
+    "sound"
+   ],
+   "show_prices": false,
+   "can_edit": true,
+   "fields": [
+    "gear_list",
+    "sound_people",
+    "fps",
+    "noise",
+    "record_minutes"
+   ],
+   "ready_when": [
+    "sound_people"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": ""
+  },
+  {
+   "id": "call_sheet",
+   "name": "Вызывной лист",
+   "recipient": [
+    "crew_list"
+   ],
+   "departments": "all",
+   "show_prices": false,
+   "can_edit": false,
+   "fields": [
+    "shoot_date",
+    "call_time",
+    "start_time",
+    "end_time",
+    "personal_call",
+    "address",
+    "geo_point",
+    "parking",
+    "location_contact",
+    "schedule",
+    "crew_list",
+    "meals",
+    "weather_plan",
+    "risks"
+   ],
+   "ready_when": [
+    "shoot_date",
+    "call_time",
+    "address"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": "Каждому первой строкой его время и место. Телефоны только тех, с кем человек работает в этот день."
+  },
+  {
+   "id": "schedule_doc",
+   "name": "КПП",
+   "recipient": [
+    "ad1",
+    "producer",
+    "director",
+    "dop"
+   ],
+   "departments": "all",
+   "show_prices": false,
+   "can_edit": true,
+   "fields": [
+    "schedule",
+    "shot_list",
+    "shot_count",
+    "minutes_per_setup",
+    "makeup_minutes",
+    "location_window",
+    "shoot_days"
+   ],
+   "ready_when": [
+    "shot_list",
+    "shoot_date"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": ""
+  },
+  {
+   "id": "footage_plan",
+   "name": "Объём исходников и диски",
+   "recipient": [
+    "dit",
+    "editor",
+    "post_producer"
+   ],
+   "departments": [
+    "camera",
+    "post"
+   ],
+   "show_prices": false,
+   "can_edit": true,
+   "fields": [
+    "camera_model",
+    "codec",
+    "resolution",
+    "fps",
+    "bitrate_mbps",
+    "camera_count",
+    "record_minutes",
+    "footage_gb",
+    "backup_drives",
+    "card_count",
+    "final_minutes"
+   ],
+   "ready_when": [
+    "camera_model",
+    "codec",
+    "camera_count",
+    "record_minutes"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": "Считает calc.py. Пока режим записи не подтверждён, пишем «предварительно»."
+  },
+  {
+   "id": "art_first",
+   "name": "Предварительная смета художников",
+   "recipient": [
+    "art",
+    "producer"
+   ],
+   "departments": [
+    "art",
+    "style"
+   ],
+   "show_prices": true,
+   "can_edit": true,
+   "fields": [
+    "script",
+    "sets",
+    "props",
+    "storyboard",
+    "location",
+    "art_budget"
+   ],
+   "ready_when": [
+    "script",
+    "location"
+   ],
+   "sent_after_ok_by": "art",
+   "note": "Черновик: строки без цен, цены ставит художник. Продюсер видит после художника."
+  },
+  {
+   "id": "vfx_first",
+   "name": "Список кадров с графикой",
+   "recipient": [
+    "vfx_supervisor",
+    "post_producer",
+    "producer"
+   ],
+   "departments": [
+    "vfx",
+    "post"
+   ],
+   "show_prices": true,
+   "can_edit": true,
+   "fields": [
+    "vfx_shots",
+    "storyboard",
+    "resolution",
+    "fps",
+    "codec",
+    "vfx_budget"
+   ],
+   "ready_when": [
+    "storyboard"
+   ],
+   "sent_after_ok_by": "vfx_supervisor",
+   "note": "Черновик: какие кадры и какая работа, цены ставит исполнитель."
+  },
+  {
+   "id": "location_request",
+   "name": "Запрос площадке",
+   "recipient": [
+    "location",
+    "manager"
+   ],
+   "departments": [
+    "location"
+   ],
+   "show_prices": false,
+   "can_edit": true,
+   "fields": [
+    "shoot_date",
+    "location_window",
+    "crew_count",
+    "gear_list",
+    "power_available_w",
+    "parking",
+    "noise",
+    "insurance",
+    "location_permit"
+   ],
+   "ready_when": [
+    "location",
+    "shoot_date"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": "Список людей и техники для пропусков. Фамилии только если площадка просит."
+  },
+  {
+   "id": "estimate",
+   "name": "Смета для заказчика",
+   "recipient": [
+    "client"
+   ],
+   "departments": "all",
+   "show_prices": true,
+   "can_edit": false,
+   "fields": [
+    "estimate_total",
+    "payment_terms",
+    "deliverables",
+    "review_rounds",
+    "shoot_days",
+    "deadline",
+    "rights"
+   ],
+   "ready_when": [
+    "estimate_total"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": "Заказчик видит итоги разделов, не ставки людей и не скидку рентала."
+  },
+  {
+   "id": "edit_brief",
+   "name": "Задание монтажёру",
+   "recipient": [
+    "editor"
+   ],
+   "departments": [
+    "post"
+   ],
+   "show_prices": false,
+   "can_edit": true,
+   "fields": [
+    "goal",
+    "deliverables",
+    "final_minutes",
+    "references",
+    "script",
+    "footage_gb",
+    "footage_status",
+    "music",
+    "languages",
+    "export_spec",
+    "review_rounds",
+    "deadline"
+   ],
+   "ready_when": [
+    "footage_status",
+    "deliverables"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": ""
+  },
+  {
+   "id": "release_pack",
+   "name": "Согласия героев",
+   "recipient": [
+    "casting",
+    "admin",
+    "manager"
+   ],
+   "departments": [
+    "casting"
+   ],
+   "show_prices": false,
+   "can_edit": false,
+   "fields": [
+    "cast_list",
+    "releases",
+    "rights"
+   ],
+   "ready_when": [
+    "cast_list"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": "Текст согласия проверяет юрист: законы стран разные."
+  },
+  {
+   "id": "delivery",
+   "name": "Выдача и архив",
+   "recipient": [
+    "client",
+    "publisher"
+   ],
+   "departments": [
+    "post"
+   ],
+   "show_prices": false,
+   "can_edit": false,
+   "fields": [
+    "export_spec",
+    "publish_date",
+    "archive_until",
+    "languages"
+   ],
+   "ready_when": [
+    "export_spec"
+   ],
+   "sent_after_ok_by": "manager",
+   "note": ""
+  }
+ ]
+}
