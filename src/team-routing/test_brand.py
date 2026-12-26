@@ -41,11 +41,23 @@ class BrandTests(unittest.TestCase):
     def test_greeting_comes_once(self):
         hello = {'chat': {'id': 5, 'type': 'private'}, 'text': '/start'}
         brand.greet(hello);brand.greet(hello);self.assertEqual(self.methods(), ['sendAnimation'])
-        brand.greet({**hello, 'text': 'привет'});brand.greet({**hello, 'text': '/look'});self.assertEqual(self.methods(), ['sendAnimation', 'sendMediaGroup'])
+        brand.greet({**hello, 'text': 'привет'});brand.greet({**hello, 'text': '/look'});self.assertEqual(self.methods(), ['sendAnimation', 'sendMediaGroup', 'sendMessage']);self.assertIn(b'filename="RENN-Prod.tgios-theme"', self.sent[1][1]);self.assertLess(len(brand.LOOK), 4096)
 
     def test_lost_picture_does_not_stop_the_bot(self):
         with patch.object(bot, 'call', side_effect=RuntimeError):brand.greet({'chat': {'id': 5}, 'text': '/start'})
         brand.greet({'chat': {'id': 5}, 'text': '/start'});self.assertEqual(self.methods(), ['sendAnimation'])
+
+    def test_buttons_take_the_colour_only_after_a_yes(self):
+        import chats
+        card = {'chat_id': 5, 'reply_markup': {'inline_keyboard': [[{'text': 'Да'}, {'text': 'Нет'}]]}};menu = {'chat_id': 5, 'reply_markup': bot.MENU}
+        tap = lambda data, chat=5:{'from': {'id': 5}, 'data': data, 'message': {'chat': {'id': chat}}}
+        self.assertEqual(brand.paint(card), card)
+        with core.connect() as c:chats.schema(c);self.assertIn('недоступна', brand.press(c, tap('lk:on', -7)));brand.press(c, tap('lk:on'))
+        self.assertEqual([b.get('style') for b in brand.paint(card)['reply_markup']['inline_keyboard'][0]], ['primary', None])
+        self.assertEqual({b.get('style') for row in brand.paint(menu)['reply_markup']['keyboard'] for b in row}, {'primary'});self.assertNotIn('style', str(bot.MENU))
+        self.assertEqual(brand.paint({**card, 'chat_id': 6}), {**card, 'chat_id': 6});self.assertEqual(brand.paint(b'bytes'), b'bytes')
+        with core.connect() as c:brand.press(c, tap('lk:off'))
+        self.assertEqual(brand.paint(card), card)
 
     def test_topics(self):
         self.assertEqual(brand.topic_look(True)['icon_custom_emoji_id'], '22');self.assertEqual(brand.topic_look(False), {'icon_color': brand.AMBER, 'icon_custom_emoji_id': '11'})

@@ -34,6 +34,8 @@ def send_file(chat_id,name,raw,caption,thread=None):
     return call('sendDocument',body,'multipart/form-data; boundary='+mark)
 
 def call(method,payload=None,kind='application/json'):
+    import brand
+    payload=brand.paint(payload)
     req=urllib.request.Request(api()+'/bot'+token()+'/'+method,data=payload if isinstance(payload,bytes) else json.dumps(payload or {}).encode(),headers={'Content-Type':kind})
     try:
         with urllib.request.urlopen(req,timeout=40) as r:j=json.load(r)
@@ -419,6 +421,9 @@ def process_update(update):
         elif query and str(query.get('data','')).startswith('aq:'):
             import asks
             reply={'answer':asks.press(c,query)}
+        elif query and str(query.get('data','')).startswith('lk:'):
+            import brand
+            reply={'answer':brand.press(c,query)}
         elif query and str(query.get('data','')).startswith('fl:'):
             import chain
             reply={'answer':chain.press(c,query)}

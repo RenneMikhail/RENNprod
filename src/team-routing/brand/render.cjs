@@ -1,4 +1,4 @@
-// Draws the pictures and films of the bot from the eye mark, the camera and the colours of the site: node render.cjs
+// Draws the pictures and films of the bot from the eye mark, the camera and the colours of the site: node render.cjs, or only some of them: node render.cjs wallpaper
 // Needs playwright, ffmpeg and the JetBrains Mono font. Films are drawn frame by frame, so every run gives the same result.
 const {chromium}=require('playwright');const fs=require('fs');const {spawn}=require('child_process');
 const FPS=30;
@@ -8,11 +8,12 @@ const eye=(w,s=3)=>`<svg class="eye" viewBox="0 0 100 60" width="${w}" style="di
 const name=(k,css='')=>`<div class="name" style="position:absolute;display:flex;align-items:center;gap:${18*k}px;font-size:${44*k}px;font-weight:800;white-space:pre;${css}">${eye(84*k)}<span>${[...'RENN '].map(c=>`<b>${c}</b>`).join('')}${[...'Prod'].map(c=>`<b class="p">${c}</b>`).join('')}</span></div>`;
 const nameCss='.name b{display:inline-block;font-weight:800}.name .p{font-weight:500;color:#ffad29}';
 
-// The camera stands in the middle; above and below its own smoke and light go on, stretched and blurred.
+// The camera stands in the middle, a little out of focus and darker to the edges, as with the iris closed down, so the messages stay readable.
+// Above and below its own smoke and light go on, stretched and blurred.
 const wall=(w,h)=>{const tall=h>w,cw=tall?w*1.22:h*1.12,ch=cw*.968,top=tall?h*.5-ch*.52:h*.5-ch/2,left=tall?-w*.13:w-cw;
- return base(w,h,nameCss+`.far{left:-12%;top:-8%;width:124%;height:116%;object-fit:fill;filter:blur(${Math.min(w,h)*.075}px) brightness(.62) saturate(1.05)${tall?'':';transform:scaleX(-1)'}}
- .cam{left:${left}px;top:${top}px;width:${cw}px;filter:blur(${Math.min(w,h)*.0022}px) brightness(.72);-webkit-mask-image:${tall?'linear-gradient(transparent 1%,#000 24%,#000 76%,transparent 99%)':'linear-gradient(90deg,transparent 2%,#000 34%)'}}
- .dim{inset:0;background:linear-gradient(#0b0c0dcc,#0b0c0d22 30%,#0b0c0d22 68%,#0b0c0dcc)}`)+`<img class="far" src="${hero}"><img class="cam" src="${hero}"><i class="dim"></i>${name(tall?1.75:1.2,tall?'left:50%;top:15.5%;transform:translateX(-50%)':'left:5%;top:9%')}`};
+ return base(w,h,nameCss+`.far{left:-12%;top:-8%;width:124%;height:116%;object-fit:fill;filter:blur(${Math.min(w,h)*.075}px) brightness(.5) saturate(1.05)${tall?'':';transform:scaleX(-1)'}}
+ .cam{left:${left}px;top:${top}px;width:${cw}px;filter:blur(${Math.min(w,h)*.0045}px) brightness(.76);-webkit-mask-image:${tall?'linear-gradient(transparent 1%,#000 24%,#000 76%,transparent 99%)':'linear-gradient(90deg,transparent 2%,#000 34%)'}}
+ .dim{inset:0;background:radial-gradient(ellipse 72% 52% at ${tall?'46% 47%':'66% 50%'},transparent 35%,#0b0c0d99),linear-gradient(#0b0c0dcc,#0b0c0d22 30%,#0b0c0d22 68%,#0b0c0dcc)}`)+`<img class="far" src="${hero}"><img class="cam" src="${hero}"><i class="dim"></i>${name(tall?1.75:1.2,tall?'left:50%;top:15.5%;transform:translateX(-50%)':'left:5%;top:9%')}`};
 
 const pictures={
  'wallpaper-phone':[1290,2796,wall(1290,2796)],'wallpaper-desktop':[2560,1440,wall(2560,1440)],
@@ -29,7 +30,7 @@ const pose=([t,seconds])=>{const all=s=>document.querySelectorAll(s),near=(at,wi
  const wave=(1-Math.cos(t*2*Math.PI))/2;for(const e of all('.glow'))e.style.opacity=.55*wave;for(const e of all('.cam'))if(document.querySelector('.glow'))e.style.transform=`scale(${1+.035*wave})`};
 
 (async()=>{const browser=await chromium.launch();
- for(const [file,[width,height,html]] of Object.entries(pictures)){
+ for(const [file,[width,height,html]] of Object.entries(pictures).filter(([f])=>f.startsWith(process.argv[2]||''))){
   const page=await browser.newPage({viewport:{width,height}});await page.setContent(html);await page.evaluate(()=>Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode())]));
   if(films[file])await page.evaluate(pose,[0,films[file]]);
   await page.screenshot({path:`${__dirname}/${file}.jpg`,type:'jpeg',quality:92});
