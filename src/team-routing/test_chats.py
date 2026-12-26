@@ -36,14 +36,18 @@ class Base(unittest.TestCase):
     def update(self, **what):
         self.n += 1;return bot.process_update({'update_id': self.n, **what})
 
-    def say(self, text=None, user=50, reply=None, chat=GROUP, **extra):
-        message = {'message_id': 100 + self.n, 'date': int(SENT.timestamp()) + self.n, 'chat': {'id': chat, 'type': 'supergroup', 'title': 'Группа'}, 'from': {'id': user, 'first_name': f'U{user}'}, **extra}
+    def say(self, text=None, user=None, reply=None, chat=GROUP, **extra):
+        """In the group; a reply goes to the bot in the private chat of the one who decides."""
+        user = user or (2 if reply else 50)
+        message = {'message_id': 100 + self.n, 'date': int(SENT.timestamp()) + self.n, 'chat': {'id': user, 'type': 'private'} if reply else {'id': chat, 'type': 'supergroup', 'title': 'Группа'}, 'from': {'id': user, 'first_name': f'U{user}'}, **extra}
         if text is not None:message['text'] = text
         if reply:message['reply_to_message'] = {'message_id': reply}
         self.update(message=message);return message['message_id']
 
-    def press(self, data, user, chat=GROUP):
-        return self.update(callback_query={'id': 'q', 'from': {'id': user, 'first_name': f'U{user}'}, 'data': data, 'message': {'message_id': 9, 'chat': {'id': chat, 'type': 'supergroup', 'title': 'Группа'}}})['answer']
+    def press(self, data, user, chat=None):
+        """Cards are in the private chat of account 2, the menu of projects may still be in a group."""
+        chat = chat or (2 if data[:5] in ('ag:y:', 'ag:n:', 'ag:c:') else GROUP)
+        return self.update(callback_query={'id': 'q', 'from': {'id': user, 'first_name': f'U{user}'}, 'data': data, 'message': {'message_id': 9, 'chat': {'id': chat, 'type': 'supergroup' if chat < 0 else 'private', 'title': 'Группа'}}})['answer']
 
     def bind(self):self.assertEqual(self.press('ag:b:' + self.oid, 2), 'Готово')
 
@@ -78,7 +82,7 @@ class GroupTests(Base):
         worker.flush();self.assertIn('не знаю, кто меня добавил', self.sent[-1][1]['text'])
         link = telegram_link.issue(self.mgr);self.assertTrue(link['url'].startswith('https://t.me/demo_bot?start='))
         self.assertIn('привязан', self.update(message={'message_id': 1, 'chat': {'id': 2, 'type': 'private'}, 'from': {'id': 2, 'first_name': 'M'}, 'text': '/start ' + link['code']})['text'])
-        worker.flush();self.assertIn('К какому проекту', self.sent[-1][1]['text']);self.assertEqual(self.sent[-1][1]['chat_id'], GROUP)
+        worker.flush();self.assertIn('К какому проекту', self.sent[-1][1]['text']);self.assertEqual(self.sent[-1][1]['chat_id'], 2)
         self.bind();worker.flush();self.assertNotIn('⚠️', str(self.sent[-1][1]))
 
     def test_bot_added_by_a_manager_offers_projects_and_can_make_one(self):
@@ -130,13 +134,48 @@ class AgreementTests(Base):
         for part in ('пн, 28 декабря', '12:00', 'Китай-город', 'Подтвердите'):self.assertIn(part, card['text'])
         self.assertIn('Подтверждает', self.press('ag:y:' + p['id'], 4))
         self.assertIn('привяжите', self.press('ag:y:' + p['id'], 50))
-        self.assertIn('другой группы', self.press('ag:y:' + p['id'], 2, chat=-5))
+        self.assertIn('другого чата', self.press('ag:y:' + p['id'], 2, chat=-5))
         self.assertEqual(self.press('ag:y:' + p['id'], 3), 'Подтверждено')
         self.assertIn('уже есть решение', self.press('ag:n:' + p['id'], 2))
         self.assertEqual(self.rows('SELECT status FROM calendar_event')[0]['status'], 'confirmed')
-        worker.flush();method, card = self.sent[-1]
+        worker.flush();method, card = self.sent[-2]
+        self.assertEqual((self.sent[-1][0], self.sent[-1][1]['chat_id']), ('setMessageReaction', GROUP))
         self.assertEqual((method, card['message_id']), ('editMessageText', self.rows('SELECT card_message_id FROM proposal')[0]['card_message_id']))
         self.assertIn('calendar.google.com', card['reply_markup']['inline_keyboard'][0][0]['url'])
+
+    def test_the_group_stays_quiet(self):
+        p = self.agreed();self.press('ag:y:' + p['id'], 2);self.say('/roles', user=50);self.say('Договорились, созвон');self.analyze({'kind': 'call', 'title': 'Созвон', 'day_words': 'в среду'})
+        public = [(m, x) for m, x in self.sent if x['chat_id'] == GROUP and m != 'editMessageText']  # the edit is the menu pressed in the group
+        self.assertEqual([m for m, _ in public], ['sendMessage', 'setMessageReaction', 'sendMessage'])
+        self.assertIn('Веду эту группу', public[0][1]['text']);self.assertEqual(public[2][1]['ephemeral_message_parameters'], {'receiver_user_id': 50})
+        card = next(x for m, x in self.sent if x['chat_id'] == 2 and 'Подтвердите' in x.get('text', ''));self.assertTrue(card['text'].startswith('Группа «Группа»'))
+
+    def test_an_answer_in_the_private_chat_needs_no_reply_button_and_stays_private(self):
+        self.agreed();private = {'message_id': 9000, 'date': int(SENT.timestamp()) + 90, 'chat': {'id': 2, 'type': 'private'}, 'from': {'id': 2, 'first_name': 'U2'}, 'text': 'нет, в 14'}
+        self.assertIsNone(self.update(message=private));self.analyze({'action': 'update', 'ref': 'E1', 'time_words': 'в 14'})
+        self.assertEqual(self.rows('SELECT start_time FROM calendar_event')[0]['start_time'], '14:00')
+        with core.connect() as c:self.assertEqual([m['text'] for m in chats.transcript(c, self.mgr, GROUP)['messages']], ['Снимаем в понедельник в 12 на Китай-городе'])
+        stranger = {**private, 'chat': {'id': 4, 'type': 'private'}, 'from': {'id': 4, 'first_name': 'U4'}};self.update(message=stranger)
+        self.assertEqual(len(self.rows('SELECT 1 FROM tg_message')), 2)
+
+    def test_an_old_telegram_answers_a_command_in_the_private_chat(self):
+        self.bind();worker.flush();self.say('/events', user=2)
+        def old(method, payload=None):
+            if 'ephemeral_message_parameters' in payload:raise urllib.error.HTTPError('u', 400, 'x', None, None)
+            return self.telegram(method, payload)
+        with patch.object(bot, 'call', old):worker.flush();worker.flush()
+        self.assertEqual((self.sent[-1][1]['chat_id'], self.sent[-1][1]['text']), (2, 'Ближайших событий нет.'))
+
+    def test_the_menu_in_the_private_chat_connects_the_group(self):
+        self.say('/bind', user=2);worker.flush();menu = next(x for _, x in self.sent if x['chat_id'] == 2)
+        data = menu['reply_markup']['inline_keyboard'][0][0]['callback_data'];self.assertLessEqual(len(data.encode()), 64)
+        self.assertEqual(self.press(data[:-5] + '-9999', 2, chat=2), 'Меня нет в этой группе.');self.assertEqual(self.press(data, 2, chat=2), 'Готово')
+        self.assertEqual(self.rows('SELECT chat_id,order_id,title FROM tg_chat'), [{'chat_id': GROUP, 'order_id': self.oid, 'title': 'Группа'}])
+
+    def test_the_topic_of_a_message_is_known_to_the_model(self):
+        self.bind();root = {'message_id': 7, 'forum_topic_created': {'name': 'СВЕТ'}}
+        self.say('Свет привезём в понедельник', is_topic_message=True, message_thread_id=7, reply_to_message=root)
+        ask = self.analyze();self.assertIn('[тема «СВЕТ»]', ask.call_args[0][1]);self.assertIsNone(self.rows('SELECT reply_to FROM tg_message')[0]['reply_to'])
 
     def test_city_is_asked_after_the_first_confirmed_shoot(self):
         p = self.agreed();core_city = lambda:self.rows('SELECT city FROM orders WHERE id=?', self.oid)[0]['city']
@@ -224,7 +263,7 @@ class AgreementTests(Base):
         self.assertIn('Какое это число', self.sent[-1][1]['text']);self.assertEqual(self.rows('SELECT * FROM calendar_event'), [])
 
     def test_add_by_hand_is_read_at_once(self):
-        self.bind();mid = self.say('ну чё, в среду тогда');self.say('/add', reply=mid);self.say('/add')
+        self.bind();mid = self.say('ну чё, в среду тогда');self.say('/add', reply_to_message={'message_id': mid});self.say('/add')
         with patch.object(ai, 'ask_json', return_value={'items': [{'action': 'create', 'ref': '', 'kind': 'shoot', 'title': 'Съёмка', 'day_words': 'в среду', 'time_words': '', 'place': '', 'format': '', 'agreed': True, 'message': 2}]}):
             self.assertTrue(worker.analyze_next())
         self.assertEqual(self.rows('SELECT day FROM calendar_event')[0]['day'], '2099-12-30')

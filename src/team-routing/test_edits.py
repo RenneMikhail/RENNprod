@@ -155,11 +155,11 @@ class OutageTests(EditBase):
         for text, words in (('Давайте я подъеду в 15', 'в 15'), ('Опоздаю, буду в 13:30', 'в 13:30')):
             with self.subTest(text):
                 before = len(texts());self.say(text);self.analyze({'action': 'update', 'ref': 'E1', 'time_words': words}, {'time_words': words, 'day_words': 'сегодня'})
-                self.assertEqual(pending(), []);self.assertEqual(len(texts()), before + 1);self.assertIn('это время приезда', texts()[-1])
+                self.assertEqual(pending(), []);self.assertEqual(len(texts()), before + 1);self.assertIn('время приезда', texts()[-1])
         before = len(texts());self.say('Я приеду в 11');self.analyze({'action': 'update', 'ref': 'E1', 'time_words': 'в 11'});self.assertEqual((pending(), len(texts())), ([], before))
         self.say('Я приеду в 15, давайте перенесём съёмку');self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'сегодня', 'time_words': 'в 15'})
         self.assertEqual(json.loads(pending()[0]['payload'])['start_time'], '15:00');self.assertFalse(any('Какое это число' in t for t in texts()))
-        with core.connect() as c:self.assertIn('Предлагает: U50. Решает менеджер.', chats.card(c, c.execute("SELECT * FROM proposal WHERE status='pending'").fetchone())[0])
+        with core.connect() as c:self.assertIn('Предлагает: U50. Решаете вы.', chats.card(c, c.execute("SELECT * FROM proposal WHERE status='pending'").fetchone())[0])
 
     def test_an_address_in_a_map_link_is_read_and_survives_an_arrival(self):
         import agreements
@@ -171,7 +171,7 @@ class OutageTests(EditBase):
         self.say('Ко скольки сможешь подъехать? Адрес изменился ' + link, user=2);self.say('в 15')
         self.analyze({'action': 'update', 'ref': 'E1', 'day_words': 'послезавтра', 'time_words': 'в 15', 'place': 'Примерная улица, 16к2'})
         waiting = self.rows("SELECT payload FROM proposal WHERE status='pending'");self.assertEqual([json.loads(w['payload']) for w in waiting], [{'place': 'Примерная улица, 16к2'}])
-        texts = [r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')];self.assertTrue(any('это время приезда' in t for t in texts));self.assertFalse(any('Какое это число' in t for t in texts))
+        texts = [r['payload'] for r in self.rows('SELECT payload FROM chat_outbox')];self.assertTrue(any('время приезда' in t for t in texts));self.assertFalse(any('Какое это число' in t for t in texts))
 
     def test_roles_are_shown_in_the_group(self):
         self.bind();self.say('Привет');self.say('Привет', user=3);self.say('/roles', user=2);text = self.rows('SELECT payload FROM chat_outbox ORDER BY id DESC LIMIT 1')[0]['payload']

@@ -77,6 +77,9 @@ def handle(message,connection=None):
     with (core.nullcontext(connection) if connection else core.connect()) as c:
         shoot_reply=shoot_message(message,c)
         if shoot_reply is not None:return shoot_reply
+        import chats
+        busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
+        if (message.get('reply_to_message') or not busy_form and raw not in BUTTONS) and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and chats.private_message(c,message):return None
         if not text:return 'Отправьте текстовый ответ или нажмите «Анкета».'
         if text in ('Съёмки','/shoots'):return shoot_list(ident,c)
         in_draft=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone() is not None
@@ -372,6 +375,9 @@ def process_group_update(update):
         return reply
 
 def process_update(update):
+    with core.connect() as c:
+        import chats
+        chats.schema(c)
     if group_update(update):return process_group_update(update)
     if not update.get('message') and not update.get('callback_query'):return None  # edits and membership changes in private chats
     with core.connect() as c:
@@ -384,7 +390,10 @@ def process_update(update):
             return again
         query=update.get('callback_query');msg=update.get('message',{});ident=(query or msg).get('from',{}).get('id')
         before=c.execute('SELECT step FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-        reply=callback(query,c) if query else handle(msg,c)
+        if query and str(query.get('data','')).startswith('ag:'):
+            import chats
+            reply={'answer':chats._callback(c,query)}
+        else:reply=callback(query,c) if query else handle(msg,c)
         after=c.execute('SELECT * FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
         if after and (not before or before['step']!=after['step'] or msg.get('text','').split(' ')[0]=='/start'):
             p=json.loads(after['payload'])
@@ -433,7 +442,9 @@ def main():
                 reply=process_update(u)
                 query=u.get('callback_query');msg=query.get('message',{}) if query else u.get('message',{})
                 ident=(query or u.get('message',{})).get('from',{}).get('id')
-                if query:answer_button(query)
+                quiet=isinstance(reply,dict) and 'answer' in reply
+                if query:answer_button(query,reply if quiet else None)
+                if quiet:offset=saved_offset(u);continue
                 with core.connect() as c:ui=prompt(ident,c)
                 if reply and msg.get('chat',{}).get('type')=='private' and msg['chat'].get('id')==ident:
                     payload={'chat_id':msg['chat']['id'],**(reply if isinstance(reply,dict) else ui or {'text':reply})}

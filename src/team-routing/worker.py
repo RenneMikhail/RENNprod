@@ -59,9 +59,9 @@ def transcribe_next():
 
 
 def due_chat(c):
-    """A group whose talk has paused. A reply to the bot's card is read at once."""
+    """A group whose talk has paused. An answer to the bot is read at once."""
     return c.execute('''SELECT t.* FROM tg_chat t JOIN tg_message m ON m.chat_id=t.chat_id AND m.analyzed=0 AND m.stt!='queued' WHERE t.active=1 GROUP BY t.chat_id
-      HAVING MAX(m.received_at)<? OR MIN(m.received_at)<? OR COUNT(*)>=? OR SUM(m.reply_to IN (SELECT card_message_id FROM proposal p WHERE p.chat_id=t.chat_id))>0
+      HAVING MAX(m.received_at)<? OR MIN(m.received_at)<? OR COUNT(*)>=? OR SUM(m.private=1 OR m.reply_to IN (SELECT card_message_id FROM proposal p WHERE p.chat_id=t.chat_id AND p.to_chat IN (0,t.chat_id)))>0
       ORDER BY MIN(m.received_at) LIMIT 1''', (_ago(PAUSE), _ago(LONGEST_WAIT), agreements.BATCH)).fetchone()
 
 def analyze_next():
@@ -103,7 +103,7 @@ def remind(c):
     for p in c.execute("SELECT p.*,e.title,e.day,e.tz FROM proposal p JOIN calendar_event e ON e.id=p.event_id JOIN tg_chat t ON t.chat_id=p.chat_id AND t.active=1 WHERE p.status='pending' AND p.reminded=0 AND p.card_message_id IS NOT NULL AND p.created_at<?", (old,)).fetchall():
         c.execute('UPDATE proposal SET reminded=1 WHERE id=?', (p['id'],))
         if p['day'] >= chats._today(p['tz']):
-            chats.queue(c, p['chat_id'], 'text', text=f"Ещё не подтверждено: {p['title']}. Нажмите кнопку на карточке выше.", reply_parameters={'message_id': p['card_message_id'], 'allow_sending_without_reply': True})
+            chats.queue(c, chats._where(p), 'text', text=f"Ещё не подтверждено: {p['title']}. Нажмите кнопку на карточке выше.", reply_parameters={'message_id': p['card_message_id'], 'allow_sending_without_reply': True})
 
 
 def flush():
@@ -114,7 +114,7 @@ def flush():
     sent = 0;blocked = set()
     for row in rows:
         if row['chat_id'] in blocked:continue  # keep the order inside a group
-        method, payload = 'sendMessage', json.loads(row['payload'])
+        method, payload = 'sendMessage', json.loads(row['payload']);note = payload.pop('_note', None)
         if row['kind'] in ('card', 'edit'):
             with core.connect() as c:
                 p = c.execute('SELECT * FROM proposal WHERE id=?', (row['ref'],)).fetchone()
@@ -122,19 +122,24 @@ def flush():
                 if skip:c.execute('UPDATE chat_outbox SET sent=-1 WHERE id=?', (row['id'],))
                 else:text, keyboard = chats.card(c, p)
             if skip:continue
+            note = {'chat': p['chat_id'], 'event': p['event_id']}
             payload = {'text': text[:4000], 'reply_markup': {'inline_keyboard': keyboard}}
             if row['kind'] == 'edit':method = 'editMessageText';payload['message_id'] = p['card_message_id']
         elif row['kind'] == 'replace':method = 'editMessageText';payload['message_id'] = int(row['ref'])
-        payload['link_preview_options'] = {'is_disabled': True}
+        elif row['kind'] == 'react':method = 'setMessageReaction';payload['message_id'] = int(row['ref'])
+        elif row['kind'] == 'whisper':payload['ephemeral_message_parameters'] = {'receiver_user_id': int(row['ref'])}
+        if method != 'setMessageReaction':payload['link_preview_options'] = {'is_disabled': True}
         try:result = bot.call(method, {'chat_id': row['chat_id'], **payload})
         except Exception as e:
             dead = getattr(e, 'code', None) in (400, 403)
             with core.connect() as c:
                 c.execute('UPDATE chat_outbox SET attempts=attempts+1,after=?,sent=? WHERE id=?', ((datetime.now(timezone.utc) + timedelta(seconds=5 * 2 ** row['attempts'])).isoformat(), -1 if dead else 0, row['id']))
+                if dead and row['kind'] == 'whisper':chats.queue(c, int(row['ref']), 'text', text=payload['text'])  # an older Telegram server: answer in the private chat
             if not dead:blocked.add(row['chat_id'])
             continue
         with core.connect() as c:
             c.execute('UPDATE chat_outbox SET sent=1 WHERE id=?', (row['id'],))
+            if note and method == 'sendMessage' and row['chat_id'] > 0 and isinstance(result, dict):c.execute('INSERT OR REPLACE INTO private_note VALUES(?,?,?,?,?)', (row['chat_id'], result['message_id'], note['chat'], note['event'], core.now()))
             if row['kind'] == 'card':
                 c.execute('UPDATE proposal SET card_message_id=? WHERE id=?', (result.get('message_id') if isinstance(result, dict) else None, row['ref']))
                 if c.execute('SELECT status FROM proposal WHERE id=?', (row['ref'],)).fetchone()['status'] != 'pending':chats.queue(c, row['chat_id'], 'edit', row['ref'])
@@ -143,7 +148,7 @@ def flush():
 
 
 def outage(down):
-    """The model machine is off: the site, the calendar and the buttons go on, and each waiting group is told once."""
+    """The model machine is off: the site, the calendar and the buttons go on, and the person who decides hears about each waiting group once."""
     with core.connect() as c:
         c.execute('CREATE TABLE IF NOT EXISTS ai_outage(since TEXT NOT NULL,told TEXT NOT NULL DEFAULT \'[]\')')
         row = c.execute('SELECT * FROM ai_outage').fetchone()
@@ -153,9 +158,9 @@ def outage(down):
         if not row:c.execute('INSERT INTO ai_outage(since) VALUES(?)', (core.now(),));return
         if row['since'] > _ago(OUTAGE_AFTER):return
         told = json.loads(row['told'])
-        fresh = [r['chat_id'] for r in c.execute("SELECT DISTINCT m.chat_id FROM tg_message m JOIN tg_chat t ON t.chat_id=m.chat_id AND t.active=1 WHERE m.analyzed=0 OR m.stt='queued'") if r['chat_id'] not in told]
-        for chat_id in fresh:chats.queue(c, chat_id, 'text', text='Разбор сообщений временно не работает. Я всё сохраняю и разберу, когда он вернётся. Календарь и кнопки работают.')
-        if fresh:c.execute('UPDATE ai_outage SET told=?', (json.dumps(told + fresh),))
+        fresh = [(r['chat_id'], r['order_id']) for r in c.execute("SELECT DISTINCT m.chat_id,t.order_id FROM tg_message m JOIN tg_chat t ON t.chat_id=m.chat_id AND t.active=1 WHERE m.analyzed=0 OR m.stt='queued'") if r['chat_id'] not in told]
+        for chat_id, order_id in fresh:chats.tell(c, chat_id, order_id, 'Разбор сообщений временно не работает. Я всё сохраняю и разберу, когда он вернётся. Календарь и кнопки работают.')
+        if fresh:c.execute('UPDATE ai_outage SET told=?', (json.dumps(told + [x for x, _ in fresh]),))
 
 
 def step():

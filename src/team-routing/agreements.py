@@ -114,26 +114,29 @@ def take(c, chat):
     old = c.execute('SELECT * FROM tg_message WHERE chat_id=? AND id<? AND text!=\'\' ORDER BY id DESC LIMIT ?', (chat['chat_id'], ready[0]['id'], CONTEXT)).fetchall()[::-1]
     events = c.execute("SELECT * FROM calendar_event WHERE order_id=? AND status!='cancelled' AND day>=? ORDER BY day,start_time LIMIT 12", (chat['order_id'], chats._today(chat['tz']))).fetchall()
     cards = {}
+    topics = {r['thread_id']: r['name'] for r in c.execute('SELECT * FROM tg_topic WHERE chat_id=?', (chat['chat_id'],))}
     for m in ready:
         if m['reply_to']:
-            p = c.execute('SELECT event_id FROM proposal WHERE chat_id=? AND card_message_id=?', (chat['chat_id'], m['reply_to'])).fetchone()
+            if m['private']:p = c.execute("SELECT event_id FROM private_note WHERE tg_id=? AND message_id=? AND event_id!=''", (m['author_tg'], m['reply_to'])).fetchone()
+            else:p = c.execute('SELECT event_id FROM proposal WHERE chat_id=? AND card_message_id=? AND to_chat IN (0,chat_id)', (chat['chat_id'], m['reply_to'])).fetchone()
             if p:cards[m['id']] = p['event_id']
     known = {e['id'] for e in events}
     for event_id in set(cards.values()) - known:
         e = chats._event(c, event_id)
         if e and e['status'] != 'cancelled':events.append(e)
-    return {'chat': dict(chat), 'new': [dict(m) for m in ready], 'old': [dict(m) for m in old], 'events': [dict(e) for e in events], 'cards': cards}
+    return {'chat': dict(chat), 'new': [dict(m) for m in ready], 'old': [dict(m) for m in old], 'events': [dict(e) for e in events], 'cards': cards, 'topics': topics}
 
 
 def prompt(job):
     zone = ZoneInfo(job['chat']['tz'])
     refs = {e['id']: f'E{i}' for i, e in enumerate(job['events'], 1)}
+    topics = job.get('topics') or {}
     lines = ['Известные события:']
     lines += [f"{refs[e['id']]}: {e['title']}, {chats.when(e)}" + (f", {e['place']}" if e['place'] else '') for e in job['events']] or ['нет']
     def row(i, m):
         at = datetime.fromisoformat(m['sent_at']).astimezone(zone)
         event = refs.get(job['cards'].get(m['id']))
-        return f"[{i}] {chats.WEEKDAYS[at.weekday()]} {at:%d.%m %H:%M} {m['author_name']}" + (' (голосовое)' if m['kind'] == 'voice' else '') + (f' (ответ на карточку {event})' if event else '') + ': ' + ' '.join(m['text'].split())[:2500]
+        return f"[{i}] {chats.WEEKDAYS[at.weekday()]} {at:%d.%m %H:%M} {m['author_name']}" + (' (голосовое)' if m['kind'] == 'voice' else '') + (f' (ответ на карточку {event})' if event else ' (ответ на вопрос секретаря)' if m.get('private') else '') + (f" [тема «{topics[m['thread_id']]}»]" if m.get('thread_id') in topics else '') + ': ' + ' '.join(m['text'].split())[:2500]
     everything = job['old'] + job['new']
     if job['old']:lines += ['', 'Раньше, для понимания:'] + [row(i, m) for i, m in enumerate(job['old'], 1)]
     lines += ['', 'Новые сообщения:'] + [row(i, m) for i, m in enumerate(job['new'], len(job['old']) + 1)]
@@ -217,6 +220,8 @@ def read(job):
     return [o for o in out if o['do'] != 'ask' or o['source'][0] not in carded]  # never a question and a card about the same message
 
 
+def _heard(m):return '' if m['private'] else f"\n\nИз разговора, {m['author_name']}: «{' '.join(m['text'].split())[:220]}»"
+
 def _clean(value, limit):return ' '.join(str(value or '').split()).strip(' .,«»"')[:limit]
 
 
@@ -236,13 +241,11 @@ def save(c, job, changes):
             v, args = ch['values'], {'quote': ch['quote'] + (f" (время не понял: «{ch['unclear']}», уточните)" if ch.get('unclear') else '') + (' (новое число не понял, дату не менял)' if ch.get('no_day') else ''), 'source': ch['source'], 'model': model}
             if ch['do'] == 'ask':
                 m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
-                chats.queue(c, chat['chat_id'], 'text', text=f"Похоже, вы договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «28 декабря в 12».",
-                            reply_parameters={'message_id': m['tg_message_id'], 'allow_sending_without_reply': True})
+                chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, в группе договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «28 декабря в 12»." + _heard(m), ch.get('event_id') or '')
                 made += 1;continue
             if ch['do'] == 'arrive':
                 event = chats._event(c, ch['event_id']);touched.add(event['id']);m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
-                chats.queue(c, chat['chat_id'], 'text', text=f"Понял так: это время приезда, {v['start_time']}. {event['title']} остаётся в {event['start_time']}, время не меняю. Если переносите для всех, напишите: «переносим на {v['start_time']}».",
-                            reply_parameters={'message_id': m['tg_message_id'], 'allow_sending_without_reply': True})
+                chats.tell(c, chat['chat_id'], chat['order_id'], f"{m['author_name']}: время приезда {v['start_time']}. {event['title']} остаётся в {event['start_time']}, время не меняю. Если переносите для всех, напишите: «переносим на {v['start_time']}»." + _heard(m), event['id'])
                 made += 1;continue
             if ch['do'] == 'create':
                 same = _same(c, chat['order_id'], v)
@@ -264,7 +267,7 @@ def save(c, job, changes):
                     actor, open_ = chats.can_confirm(c, m['author_tg'], chat['order_id']), chats._pending(c, event_id)
                     if actor and open_:chats.decide(c, actor, open_['id'], True, m['author_name'])
                 elif len(_plain(m['text']).split()) > 1:
-                    chats.queue(c, chat['chat_id'], 'text', text='Не понял, что поправить. Скажите, например: «послезавтра в 12 на Китай-городе».', reply_parameters={'message_id': m['tg_message_id'], 'allow_sending_without_reply': True})
+                    chats.tell(c, chat['chat_id'], chat['order_id'], 'Не понял, что поправить. Скажите, например: «послезавтра в 12 на Китай-городе».', event_id)
         c.executemany('UPDATE tg_message SET analyzed=1 WHERE id=? AND text=?', [(m['id'], m['text']) for m in job['new']])  # an edit made meanwhile is read again
         c.execute('COMMIT')
     except Exception:

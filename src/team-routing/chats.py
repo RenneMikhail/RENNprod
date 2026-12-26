@@ -1,11 +1,12 @@
 """Project groups in Telegram: the bot keeps the conversation, turns voices into text, and stores what the local model noticed.
 
-message -> (voice -> text) -> agreement found by the model -> tentative event in the calendar + a card in the group
+message -> (voice -> text) -> agreement found by the model -> tentative event in the calendar + a card to the person who decides, in the private chat
         -> «Подтвердить» makes it final, «Убрать» removes it, a reply by text or voice corrects it.
 
 The model only suggests (see agreements.py). Only the owner, the manager or the producer of the project can confirm.
+The group stays quiet: questions go to one person (decider), answers to commands are seen only by the one who asked, a confirmed agreement gets a small reaction.
 Nothing here talks to the network: messages to Telegram go through chat_outbox, see worker.py."""
-import json
+import json, sqlite3
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
@@ -40,7 +41,19 @@ def schema(c):
     CREATE UNIQUE INDEX IF NOT EXISTS one_open_proposal ON proposal(event_id) WHERE status='pending';
     CREATE TABLE IF NOT EXISTS chat_outbox(id INTEGER PRIMARY KEY AUTOINCREMENT,chat_id INTEGER NOT NULL,kind TEXT NOT NULL,ref TEXT NOT NULL DEFAULT '',
       payload TEXT NOT NULL DEFAULT '{}',attempts INTEGER NOT NULL DEFAULT 0,sent INTEGER NOT NULL DEFAULT 0,after TEXT NOT NULL DEFAULT '');
+    CREATE TABLE IF NOT EXISTS private_note(tg_id INTEGER NOT NULL,message_id INTEGER NOT NULL,chat_id INTEGER NOT NULL,event_id TEXT NOT NULL DEFAULT '',sent_at TEXT NOT NULL,PRIMARY KEY(tg_id,message_id));
+    CREATE TABLE IF NOT EXISTS tg_topic(chat_id INTEGER NOT NULL,thread_id INTEGER NOT NULL,name TEXT NOT NULL,PRIMARY KEY(chat_id,thread_id));
     ''')
+    _columns(c, 'proposal', to_chat='INTEGER NOT NULL DEFAULT 0')  # where the card is; 0: in the group, as before December 2026
+    _columns(c, 'tg_message', private='INTEGER NOT NULL DEFAULT 0', thread_id='INTEGER NOT NULL DEFAULT 0')
+
+def _columns(c, table, **new):
+    have = {r['name'] for r in c.execute(f'PRAGMA table_info({table})')}
+    for name, kind in new.items():
+        if name in have:continue
+        try:c.execute(f'ALTER TABLE {table} ADD COLUMN {name} {kind}')
+        except sqlite3.OperationalError as e:  # another process added it a moment ago
+            if 'duplicate' not in str(e):raise
 
 
 def forget_project(c, order_id):
@@ -49,6 +62,8 @@ def forget_project(c, order_id):
     c.execute('DELETE FROM chat_outbox WHERE chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)', (order_id,))
     c.execute("UPDATE calendar_event SET status='cancelled',gcal='dirty',gcal_attempts=0 WHERE order_id=?", (order_id,))
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='estimate'").fetchone():c.execute('DELETE FROM estimate WHERE event_id IN (SELECT id FROM calendar_event WHERE order_id=?)', (order_id,))
+    c.execute("DELETE FROM chat_outbox WHERE kind IN ('card','edit') AND ref IN (SELECT id FROM proposal WHERE order_id=?)", (order_id,))
+    c.execute('DELETE FROM private_note WHERE chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)', (order_id,))
     for table in ('proposal', 'tg_message', 'tg_chat'):c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
 
 
@@ -70,29 +85,54 @@ def can_confirm(c, telegram_id, order_id):
     actor = _principal(c, telegram_id)
     return actor if actor and projects.access_level(c, actor, order_id) in CONFIRMERS else None
 
+def decider(c, order_id, chat_id):
+    """Telegram id of the one person who gets the questions of this group: who connected it, else a manager, the owner, the producer."""
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE name='telegram_account'").fetchone():return None
+    bound = chat_row(c, chat_id);best = None
+    for r in c.execute('SELECT telegram_id,account_id FROM telegram_account').fetchall():
+        level = projects.access_level(c, _principal(c, r['telegram_id']), order_id)
+        if level not in CONFIRMERS:continue
+        rank = (not bound or r['account_id'] != bound['bound_by'], ('manager', 'owner', 'producer').index(level), r['telegram_id'])
+        if best is None or rank < best:best = rank
+    return best[-1] if best else None
+
+def tell(c, chat_id, order_id, text, event_id='', **payload):
+    """Something about a group for the one who decides. The group itself hears it only when nobody else can."""
+    to = decider(c, order_id, chat_id)
+    if to:text = _from_group(c, chat_id) + text
+    queue(c, to or chat_id, 'text', text=text, _note={'chat': chat_id, 'event': event_id}, **payload)
+
+def _from_group(c, chat_id):
+    row = c.execute('SELECT title FROM tg_chat WHERE chat_id=?', (chat_id,)).fetchone()
+    return f"Группа «{row['title']}»\n\n" if row and row['title'] else ''
+
+def _where(p):return p['to_chat'] or p['chat_id']
+
 
 # ---------- binding a group ----------
 
 def chat_row(c, chat_id):
     return c.execute('SELECT * FROM tg_chat WHERE chat_id=? AND active=1', (chat_id,)).fetchone()
 
-def bind_menu(c, actor):
+def bind_menu(c, actor, chat):
     rows = [p for p in projects.listing(c, actor) if p['level'] in ('owner', 'manager')][:8]
-    keyboard = [[{'text': p['title'][:60], 'callback_data': 'ag:b:' + p['id']}] for p in rows]
-    keyboard.append([{'text': '➕ Новый проект с названием группы', 'callback_data': 'ag:new'}])
-    return {'text': 'К какому проекту относится эта группа? Выберите, и я начну вести переписку и календарь.', 'reply_markup': {'inline_keyboard': keyboard}}
+    keyboard = [[{'text': p['title'][:60], 'callback_data': f"ag:b:{p['id']}:{chat['id']}"}] for p in rows]
+    keyboard.append([{'text': '➕ Новый проект с названием группы', 'callback_data': f"ag:new:{chat['id']}"}])
+    return {'text': f"К какому проекту относится группа «{chat.get('title') or 'без названия'}»? Выберите, и я начну вести переписку и календарь.", 'reply_markup': {'inline_keyboard': keyboard}}
 
 def _waiting_groups(c):
     c.execute('CREATE TABLE IF NOT EXISTS tg_group_seen(chat_id INTEGER PRIMARY KEY,added_by INTEGER,admin INTEGER NOT NULL DEFAULT 0)')
+    _columns(c, 'tg_group_seen', title="TEXT NOT NULL DEFAULT ''")
 
 def after_link(c, telegram_id):
-    """The person linked Telegram after adding the bot: ask about the project now, in the groups they added it to."""
+    """The person linked Telegram after adding the bot: ask about the project of each waiting group now."""
     # No schema(c) here: it would commit the caller's transaction. Without the table no group has ever been seen.
     if not c.execute("SELECT 1 FROM sqlite_master WHERE name='tg_group_seen'").fetchone():return
     actor = _principal(c, telegram_id)
     if not actor or actor['role'] not in ('owner', 'manager'):return
-    for r in c.execute('SELECT chat_id FROM tg_group_seen WHERE added_by=?', (telegram_id,)).fetchall():
-        if not chat_row(c, r['chat_id']):queue(c, r['chat_id'], 'text', **bind_menu(c, actor))
+    _waiting_groups(c)
+    for r in c.execute('SELECT chat_id,title FROM tg_group_seen WHERE added_by=?', (telegram_id,)).fetchall():
+        if not chat_row(c, r['chat_id']):queue(c, telegram_id, 'text', **bind_menu(c, actor, {'id': r['chat_id'], 'title': r['title']}))
 
 def bind(c, actor, chat, order_id):
     projects._need(c, actor, order_id, ('owner', 'manager'))
@@ -105,8 +145,10 @@ def bind(c, actor, chat, order_id):
               (chat['id'], order_id, str(chat.get('title') or '')[:160], DEFAULT_TZ, actor['id'], core.now()))
     title = c.execute('SELECT title FROM orders WHERE id=?', (order_id,)).fetchone()['title']
     tz = chat_row(c, chat['id'])['tz']
-    text = (f'Группа ведётся в проекте «{title}».\n\nТеперь я сохраняю сообщения этой группы и перевожу голосовые в текст. Их видят на сайте владелец и менеджер проекта, а продюсер, если менеджер это включил. '
-            'Когда вы договоритесь о съёмке или встрече, я сразу поставлю её в календарь и попрошу подтвердить. Если ошибусь, ответьте на карточку голосом или текстом, как правильно.\n\n'
+    # The people of the group must know that it is kept. This is the only message the bot writes there by itself.
+    queue(c, chat['id'], 'text', text=f'Веду эту группу для проекта «{title}»: сохраняю сообщения и перевожу голосовые в текст, чтобы договорённости не терялись. Их видят владелец и менеджер проекта, а продюсер, если менеджер это включил. Вопросы задаю лично тому, кто решает, здесь мешать не буду.')
+    text = (f'Группа «{chat.get("title") or title}» ведётся в проекте «{title}».\n\n'
+            'Когда в ней договорятся о съёмке или встрече, я сразу поставлю её в календарь и попрошу вас подтвердить здесь, в личном чате. Если ошибусь, ответьте мне голосом или текстом, как правильно.\n\nКоманды пишите в группе, ответ увидите только вы. '
             f'Время считаю по поясу {tz}. Сменить: /tz Europe/Madrid. Ближайшие события: /events. Кто в какой роли: /roles. Если я что-то пропустил, ответьте на то сообщение командой /add. Перестать вести группу: /unbind.')
     seen = c.execute("SELECT value FROM bot_meta WHERE key='reads_groups'").fetchone()
     _waiting_groups(c);here = c.execute('SELECT admin FROM tg_group_seen WHERE chat_id=?', (chat['id'],)).fetchone()
@@ -122,7 +164,7 @@ def _ask_city(c, chat_id, order_id):
     row = c.execute('SELECT city FROM orders WHERE id=?', (order_id,)).fetchone()
     if not row or row['city'] != NO_CITY:return
     keys = [{'text': name, 'callback_data': f'ag:c:{order_id}:{i}'} for i, name in enumerate(CITIES)]
-    queue(c, chat_id, 'text', text='В каком городе съёмка? По городу я подберу цены и ренталы. Другой город можно вписать на странице сметы.',
+    tell(c, chat_id, order_id, 'В каком городе съёмка? По городу я подберу цены и ренталы. Другой город можно вписать на странице сметы.',
           reply_markup={'inline_keyboard': [keys[i:i + 2] for i in range(0, len(keys), 2)]})
 
 def _new_project(c, actor, chat):
@@ -162,10 +204,10 @@ def _membership(c, event):
         c.execute('DELETE FROM tg_group_seen WHERE chat_id=?', (chat.get('id'),))
         c.execute('UPDATE tg_chat SET active=0 WHERE chat_id=?', (chat.get('id'),));return None
     was = (event.get('old_chat_member') or {}).get('status')
-    c.execute('INSERT INTO tg_group_seen VALUES(?,?,?) ON CONFLICT(chat_id) DO UPDATE SET admin=excluded.admin', (chat.get('id'), (event.get('from') or {}).get('id'), int(status == 'administrator')))
+    c.execute('INSERT INTO tg_group_seen(chat_id,added_by,admin,title) VALUES(?,?,?,?) ON CONFLICT(chat_id) DO UPDATE SET admin=excluded.admin,title=excluded.title', (chat.get('id'), (event.get('from') or {}).get('id'), int(status == 'administrator'), str(chat.get('title') or '')[:160]))
     if status in ('member', 'administrator') and was in (None, 'left', 'kicked') and not chat_row(c, chat.get('id')):
         actor = _principal(c, (event.get('from') or {}).get('id'))
-        if actor and actor['role'] in ('owner', 'manager'):queue(c, chat['id'], 'text', **bind_menu(c, actor))
+        if actor and actor['role'] in ('owner', 'manager'):queue(c, event['from']['id'], 'text', **bind_menu(c, actor, chat))
         elif not actor:queue(c, chat['id'], 'text', text='Я пока не знаю, кто меня добавил, поэтому ничего не читаю и не сохраняю. Владелец или менеджер RENN Prod привязывает Telegram в своём кабинете, и я сразу спрошу, к какому проекту относится группа.')
     return None
 
@@ -177,11 +219,13 @@ def _command(c, message, user, text):
     me = c.execute("SELECT value FROM bot_meta WHERE key='username'").fetchone()
     if target and me and target.lower() != me['value'].lower():return True  # for another bot
     if name not in ('/bind', '/unbind', '/events', '/tz', '/add', '/roles'):return False
-    say = lambda t:queue(c, chat['id'], 'text', text=t)
+    say = lambda t:_whisper(c, message, t)
     actor, bound = _principal(c, user['id']), chat_row(c, chat['id'])
     if name == '/bind':
         if not actor or actor['role'] not in ('owner', 'manager'):say('Подключить группу может владелец или менеджер RENN Prod. Сначала привяжите Telegram в кабинете на сайте.')
-        else:queue(c, chat['id'], 'text', **bind_menu(c, actor))
+        else:
+            _waiting_groups(c);c.execute('INSERT INTO tg_group_seen(chat_id,added_by,title) VALUES(?,?,?) ON CONFLICT(chat_id) DO UPDATE SET title=excluded.title', (chat['id'], user['id'], str(chat.get('title') or '')[:160]))
+            queue(c, user['id'], 'text', **bind_menu(c, actor, chat));say('Написал вам в личный чат: выберите проект там.')
         return True
     if not bound:say('Группа ещё не подключена к проекту. Команда /bind.');return True
     if name == '/add':return _add(c, bound, message, rest.strip())
@@ -200,6 +244,24 @@ def _command(c, message, user, text):
         else:say('Не знаю такой пояс. Примеры: /tz Europe/Moscow, /tz Europe/Madrid, /tz America/Los_Angeles')
     return True
 
+def _whisper(c, message, text):
+    """An answer in the group that only the person who asked can see (Telegram «ephemeral message»). They are online: they have just written."""
+    queue(c, message['chat']['id'], 'whisper', str(message['from']['id']), text=text, **({'message_thread_id': message['message_thread_id']} if message.get('is_topic_message') else {}))
+
+def private_message(c, message):
+    """An answer to the bot in the private chat: text or voice, as a reply or simply next after the question. True when it was one."""
+    user = message.get('from') or {};replied = (message.get('reply_to_message') or {}).get('message_id')
+    if not (message.get('text') or message.get('voice')) or (message.get('text') or '').startswith('/'):return False
+    if replied:note = c.execute('SELECT * FROM private_note WHERE tg_id=? AND message_id=?', (user.get('id'), replied)).fetchone()
+    else:note = c.execute('SELECT * FROM private_note WHERE tg_id=? AND sent_at>? ORDER BY message_id DESC LIMIT 1', (user.get('id'), (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat())).fetchone()
+    bound = chat_row(c, note['chat_id']) if note else None
+    if not bound or not can_confirm(c, user['id'], bound['order_id']):return False
+    low = c.execute('SELECT MIN(tg_message_id) FROM tg_message WHERE chat_id=?', (bound['chat_id'],)).fetchone()[0] or 0
+    number = min(low, 0) - 1  # own numbers, they never meet the numbers of the group
+    _store(c, bound, {**message, 'message_id': number, 'reply_to_message': {'message_id': note['message_id']}}, edited=False)
+    c.execute('UPDATE tg_message SET private=1 WHERE chat_id=? AND tg_message_id=?', (bound['chat_id'], number))
+    return True
+
 def roles_text(c, bound, asking=None):
     """Who is who for the bot. Telegram does not list members to a bot, so these are the people who wrote here."""
     people = {r['author_tg']: r['author_name'] for r in c.execute('SELECT author_tg,author_name FROM tg_message WHERE chat_id=? ORDER BY id', (bound['chat_id'],)) if r['author_tg']}
@@ -213,11 +275,14 @@ def roles_text(c, bound, asking=None):
         lines.append(f'• {name}: {role}')
     return 'Кто есть кто в этой группе:\n\n' + '\n'.join(lines) + '\n\nВ списке те, кто здесь уже писал.'
 
+def _source(c, p):
+    ids = json.loads(p['source'] or '[]')
+    return c.execute('SELECT * FROM tg_message WHERE id=?', (ids[0],)).fetchone() if ids else None
+
 def _proposer(c, p):
     """A line for the card when the words came from somebody who may not decide."""
-    ids = json.loads(p['source'] or '[]')
-    m = c.execute('SELECT author_tg,author_name FROM tg_message WHERE id=?', (ids[0],)).fetchone() if ids else None
-    return f"\n\nПредлагает: {m['author_name']}. Решает менеджер." if m and not can_confirm(c, m['author_tg'], p['order_id']) else ''
+    m = _source(c, p)
+    return f"\n\nПредлагает: {m['author_name']}. Решаете вы." if m and not can_confirm(c, m['author_tg'], p['order_id']) else ''
 
 def _add(c, bound, message, words):
     """The manual way when the model missed something: «/add съёмка завтра в 12», or /add in reply to a message."""
@@ -227,13 +292,22 @@ def _add(c, bound, message, words):
         kept = c.execute('SELECT text FROM tg_message WHERE chat_id=? AND tg_message_id=?', (bound['chat_id'], about['message_id'])).fetchone()
         words = kept['text'] if kept else about.get('text') or about.get('caption') or ''
     if not words:
-        queue(c, bound['chat_id'], 'text', text='Напишите, что добавить: «/add съёмка в понедельник в 12 на Китай-городе». Или отправьте /add ответом на сообщение с договорённостью.')
+        _whisper(c, message, 'Напишите, что добавить: «/add съёмка в понедельник в 12 на Китай-городе». Или отправьте /add ответом на сообщение с договорённостью.')
         return True
     _store(c, bound, {'message_id': message['message_id'], 'date': about.get('date') or message.get('date'), 'from': message['from'], 'text': 'Договорились: ' + words}, edited=False)
     c.execute("UPDATE tg_message SET received_at='' WHERE chat_id=? AND tg_message_id=?", (bound['chat_id'], message['message_id']))  # read it now, without a pause
     return True
 
+def _topic(c, chat_id, m):
+    """Remember the name of a forum topic. Telegram tells it when the topic is made or renamed, and in the first message each message of the topic points to."""
+    root = m.get('reply_to_message') or {};thread = m.get('message_thread_id')
+    name = next((x['name'] for x in (m.get('forum_topic_edited'), m.get('forum_topic_created')) if x and x.get('name')), None)
+    seen = not name and (root.get('forum_topic_created') or {}).get('name')
+    if thread and name:c.execute('INSERT INTO tg_topic VALUES(?,?,?) ON CONFLICT(chat_id,thread_id) DO UPDATE SET name=excluded.name', (chat_id, thread, name[:128]))
+    elif thread and seen:c.execute('INSERT OR IGNORE INTO tg_topic VALUES(?,?,?)', (chat_id, thread, seen[:128]))  # the name it was made with; a later one is better
+
 def _store(c, bound, m, edited):
+    _topic(c, bound['chat_id'], m)
     kind, file, text = 'text', {}, m.get('text') or m.get('caption') or ''
     for name, label in (('voice', 'voice'), ('video_note', 'voice'), ('audio', 'voice'), ('photo', 'photo'), ('video', 'video'), ('document', 'document')):
         if m.get(name):
@@ -251,10 +325,10 @@ def _store(c, bound, m, edited):
         return
     stt = ''
     if kind == 'voice':stt = 'toobig' if (file.get('file_size') or 0) > MAX_VOICE else 'queued'
-    c.execute('''INSERT OR IGNORE INTO tg_message(chat_id,tg_message_id,order_id,author_tg,author_name,kind,text,file_id,duration,reply_to,sent_at,received_at,stt,analyzed)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+    c.execute('''INSERT OR IGNORE INTO tg_message(chat_id,tg_message_id,order_id,author_tg,author_name,kind,text,file_id,duration,reply_to,sent_at,received_at,stt,analyzed,thread_id)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
               (bound['chat_id'], m['message_id'], bound['order_id'], m['from']['id'], _name(m['from']), kind, text, str(file.get('file_id') or '')[:250], int(file.get('duration') or 0),
-               (m.get('reply_to_message') or {}).get('message_id'), sent, core.now(), stt, int(not text and stt != 'queued')))
+               None if 'forum_topic_created' in (m.get('reply_to_message') or {}) else (m.get('reply_to_message') or {}).get('message_id'), sent, core.now(), stt, int(not text and stt != 'queued'), m.get('message_thread_id') or 0 if m.get('is_topic_message') else 0))
 
 
 # ---------- events and proposals ----------
@@ -277,16 +351,15 @@ def _event(c, event_id):return c.execute('SELECT * FROM calendar_event WHERE id=
 def _pending(c, event_id):return c.execute("SELECT * FROM proposal WHERE event_id=? AND status='pending'", (event_id,)).fetchone()
 
 def _propose(c, event, chat_id, intent, payload, quote, source, model, supersedes=None):
-    ident = core.uid()
-    c.execute('INSERT INTO proposal(id,order_id,chat_id,event_id,intent,payload,quote,source,supersedes_id,model,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-              (ident, event['order_id'], chat_id, event['id'], intent, json.dumps(payload, ensure_ascii=False), quote[:500], json.dumps(source), supersedes, model, core.now()))
-    queue(c, chat_id, 'card', ident)
+    ident = core.uid();to = decider(c, event['order_id'], chat_id) or chat_id
+    c.execute('INSERT INTO proposal(id,order_id,chat_id,event_id,intent,payload,quote,source,supersedes_id,model,created_at,to_chat) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+              (ident, event['order_id'], chat_id, event['id'], intent, json.dumps(payload, ensure_ascii=False), quote[:500], json.dumps(source), supersedes, model, core.now(), to))
+    queue(c, to, 'card', ident)
     return ident
 
 def _retire(c, proposal_id, status):
     c.execute("UPDATE proposal SET status=?,decided_at=? WHERE id=? AND status='pending'", (status, core.now(), proposal_id))
-    row = c.execute('SELECT chat_id FROM proposal WHERE id=?', (proposal_id,)).fetchone()
-    queue(c, row['chat_id'], 'edit', proposal_id)
+    queue(c, _where(c.execute('SELECT * FROM proposal WHERE id=?', (proposal_id,)).fetchone()), 'edit', proposal_id)
 
 def _apply(c, event_id, values, status=None):
     values = {k: v for k, v in values.items() if k in FIELDS}
@@ -332,7 +405,9 @@ def decide(c, actor, proposal_id, yes, name=''):
     done = c.execute("UPDATE proposal SET status=?,decided_at=?,decided_by=?,decided_name=? WHERE id=? AND status='pending'",
                      ('confirmed' if yes else 'rejected', core.now(), actor['id'], (name or actor.get('username') or '')[:80], proposal_id))
     if not done.rowcount:raise ValueError('Событие уже поправили, смотрите новую карточку' if p['status'] == 'corrected' else 'По этой карточке уже есть решение')
-    queue(c, p['chat_id'], 'edit', proposal_id)
+    queue(c, _where(p), 'edit', proposal_id)
+    said = _source(c, p)
+    if yes and said and not said['private'] and p['to_chat'] != p['chat_id']:queue(c, p['chat_id'], 'react', str(said['tg_message_id']), reaction=[{'type': 'emoji', 'emoji': '✍'}])  # «written down», without a message
     e = _event(c, p['event_id'])
     if p['intent'] == 'create':
         _apply(c, e['id'], {}, 'confirmed' if yes else 'cancelled')
@@ -354,21 +429,25 @@ def _callback(c, query):
     try:
         if parts[1] in ('b', 'new'):
             if actor['role'] not in ('owner', 'manager'):return 'Подключить группу может владелец или менеджер.'
+            group = parts[-1] if len(parts) == (3 if parts[1] == 'new' else 4) else ''
+            if group:
+                seen = c.execute('SELECT chat_id,title FROM tg_group_seen WHERE chat_id=?', (int(group),)).fetchone() if c.execute("SELECT 1 FROM sqlite_master WHERE name='tg_group_seen'").fetchone() else None
+                if not seen:return 'Меня нет в этой группе.'
+                here, chat = chat, {'id': seen['chat_id'], 'title': seen['title']}
+            else:here = chat
             if parts[1] == 'new' and chat_row(c, chat['id']):return 'Группа уже подключена. Другой проект можно выбрать через /bind.'
             text = bind(c, actor, chat, parts[2] if parts[1] == 'b' else _new_project(c, actor, chat))
-            queue(c, chat['id'], 'replace', str(message.get('message_id')), text=text)
+            queue(c, here['id'], 'replace', str(message.get('message_id')), text=text)
             return 'Готово'
         if parts[1] == 'c' and len(parts) == 4 and parts[3].isdigit() and int(parts[3]) < len(CITIES):
-            bound = chat_row(c, chat.get('id'))
-            if not bound or bound['order_id'] != parts[2]:return 'Эта группа ведётся в другом проекте.'
             if projects.access_level(c, actor, parts[2]) not in ('owner', 'manager'):return 'Город выбирает владелец или менеджер проекта.'
             city = CITIES[int(parts[3])]
             c.execute('UPDATE orders SET city=? WHERE id=?', (city, parts[2]))
             queue(c, chat['id'], 'replace', str(message.get('message_id')), text=f'Город проекта: {city}. Цены в смете считаю по нему.')
             return 'Записал: ' + city
         if parts[1] in ('y', 'n') and len(parts) == 3:
-            row = c.execute('SELECT chat_id FROM proposal WHERE id=?', (parts[2],)).fetchone()
-            if not row or row['chat_id'] != chat.get('id'):return 'Карточка из другой группы.'
+            row = c.execute('SELECT * FROM proposal WHERE id=?', (parts[2],)).fetchone()
+            if not row or _where(row) != chat.get('id'):return 'Карточка из другого чата.'
             return decide(c, actor, parts[2], parts[1] == 'y', _name(user))
     except (ValueError, PermissionError) as e:return str(e)
     return 'Кнопка недоступна.'
@@ -391,7 +470,14 @@ def utc_span(e):
     return start, at(e['end_time']) if e['end_time'] else start + timedelta(hours=4 if e['kind'] == 'shoot' else 1)
 
 def card(c, p):
-    """(text, keyboard) of a proposal in its present state."""
+    """(text, keyboard) of a proposal in its present state. In the private chat it says which group it is about and leads to the message there."""
+    text, keyboard = _card(c, p)
+    if _where(p) == p['chat_id']:return text, keyboard
+    m = _source(c, p)
+    if m and not m['private'] and str(p['chat_id']).startswith('-100') and p['status'] == 'pending':keyboard = keyboard + [[{'text': 'Открыть в группе', 'url': f"https://t.me/c/{str(p['chat_id'])[4:]}/{m['tg_message_id']}"}]]
+    return _from_group(c, p['chat_id']) + text, keyboard
+
+def _card(c, p):
     e = _event(c, p['event_id']);who = p['decided_name'] or 'менеджер'
     shown = {**dict(e), **(json.loads(p['payload']) if p['intent'] in ('create', 'update') else {})}
     quote = f"\n\nИз разговора: «{p['quote']}»" if p['quote'] else ''
@@ -442,7 +528,7 @@ def transcript(c, actor, chat_id, before=None):
     schema(c);names = _visible(c, actor)
     chat = c.execute('SELECT * FROM tg_chat WHERE chat_id=?', (chat_id,)).fetchone()
     if not chat or chat['order_id'] not in names or not _reads_chat(c, actor, chat['order_id']):raise PermissionError('Нет доступа к этой переписке')
-    rows = c.execute('SELECT * FROM tg_message WHERE chat_id=? AND order_id=? AND id<? ORDER BY id DESC LIMIT 100', (chat_id, chat['order_id'], int(before or 2 ** 62))).fetchall()
+    rows = c.execute('SELECT * FROM tg_message WHERE chat_id=? AND order_id=? AND private=0 AND id<? ORDER BY id DESC LIMIT 100', (chat_id, chat['order_id'], int(before or 2 ** 62))).fetchall()
     zone = ZoneInfo(chat['tz'])
     return {'title': chat['title'], 'messages': [{'id': r['id'], 'author': r['author_name'], 'kind': r['kind'], 'text': r['text'], 'stt': r['stt'], 'duration': r['duration'],
             'at': datetime.fromisoformat(r['sent_at']).astimezone(zone).strftime('%d.%m %H:%M'), 'edited': bool(r['edited'])} for r in reversed(rows)]}
