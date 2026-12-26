@@ -81,6 +81,10 @@ def handle(message,connection=None):
         if text in ('Съёмки','/shoots'):return shoot_list(ident,c)
         in_draft=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone() is not None
         if not in_draft or raw=='Отмена':text=BUTTONS.get(raw,raw)  # inside a questionnaire, button labels are answers
+        code=text.partition(' ')[2].strip() if text.split(' ')[0]=='/start' else ''
+        if len(code)>=20:  # t.me/bot?start=CODE: the same button links a cabinet or accepts an invitation
+            import telegram_link
+            text=('/link ' if telegram_link.known(code,c) else '/invite ')+code
         if text.split(' ')[0]=='/invite':
             import auth,telegram_link
             try:
@@ -88,6 +92,10 @@ def handle(message,connection=None):
                 if c.execute('SELECT 1 FROM telegram_account WHERE telegram_id=?',(ident,)).fetchone():
                     return 'Приглашение не принято: этот Telegram уже привязан к аккаунту.'
                 person=c.execute('SELECT id FROM specialist WHERE telegram_id=?',(ident,)).fetchone()
+                if code and not person and auth.invite_role(code)=='employee':  # the link is enough to start; the questionnaire can wait
+                    who=message['from'];name=' '.join(x for x in (who.get('first_name'),who.get('last_name')) if x)[:120] or 'Специалист'
+                    person={'id':core.uid()}
+                    c.execute('INSERT INTO specialist(id,name,profile,verified,telegram_id,created_at) VALUES(?,?,?,0,?,?)',(person['id'],name,json.dumps({'name':name,'telegram':'@'+who['username'] if who.get('username') else ''},ensure_ascii=False),ident,core.now()))
                 made=auth.consume_invite(text.partition(' ')[2].strip(),ident,(message.get('from',{}).get('username') or ''),specialist_id=person['id'] if person else None)
                 try:
                     c.execute('INSERT INTO telegram_account VALUES(?,?)',(made['id'],ident))
@@ -104,7 +112,7 @@ def handle(message,connection=None):
             try:return 'Напоминание будет приходить в '+reminders.set_time(c,actor,text.partition(' ')[2])['time']+' (по Москве). Повторные заявки и проекты без роли — в списке.'
             except PermissionError:return 'Напоминания доступны привязанному менеджеру.'
             except ValueError as e:return str(e)
-        if text.split(' ')[0]=='/link' or (text.split(' ')[0]=='/start' and len(text.partition(' ')[2].strip())>=20):  # t.me/bot?start=CODE
+        if text.split(' ')[0]=='/link':
             import telegram_link,chats
             try:
                 telegram_link.consume(text.partition(' ')[2].strip(),ident,c)

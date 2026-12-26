@@ -42,6 +42,10 @@ def status(actor):
   row=c.execute('SELECT 1 FROM telegram_account WHERE account_id=?',(actor['id'],)).fetchone()
  return {'linked':bool(row)}
 
+def known(code,c):
+ schema(c)
+ return c.execute('SELECT 1 FROM telegram_link_code WHERE digest=?',(hashlib.sha256(code.encode()).hexdigest(),)).fetchone() is not None
+
 def consume(code,ident,c):
  if not isinstance(code,str) or not 20<=len(code)<=80 or type(ident) is not int or ident<=0:raise ValueError('Invalid binding')
  with atomic(c):

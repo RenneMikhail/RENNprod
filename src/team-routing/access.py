@@ -366,7 +366,10 @@ class AccessMixin:
       elif route=='/api/owner/account/deactivate':result=owner_admin.deactivate_account(user,p['id'])
       elif route=='/api/owner/role':result=owner_admin.add_role_slot(c,user,p['order'],p.get('role'),p.get('skills',[]),p.get('budget'))
       elif route=='/api/owner/economics/summary':result=owner_admin.economics_summary(c)
-      elif route=='/api/owner/invite':result=auth.create_invite(user,p.get('role'),p.get('permissions',[]))
+      elif route=='/api/owner/invite':
+       result=auth.create_invite(user,p.get('role'),p.get('permissions',[]))
+       with core.connect() as c:me=c.execute("SELECT value FROM bot_meta WHERE key='username'").fetchone()
+       result['url']=f"https://t.me/{me['value']}?start={result['code']}" if me else ''
       elif route=='/api/owner/account/reset-password':result=auth.reset_temp_password(user,p['id'])
       else:return self.send({'error':'Not found'},404)
      failed=[]

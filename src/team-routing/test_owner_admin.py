@@ -1,7 +1,7 @@
 import unittest,tempfile,pathlib,threading,http.client,json,socket,io
 from unittest.mock import patch
 from http.server import ThreadingHTTPServer
-import core,auth,server,intake_delivery
+import bot,core,auth,server,intake_delivery
 class OwnerAdminTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();r=pathlib.Path(self.tmp.name);self.patches=[patch.object(core,'DB',r/'core.sqlite'),patch.object(auth,'DB',r/'auth.sqlite')]
@@ -131,6 +131,15 @@ class OwnerAdminTests(unittest.TestCase):
   self.assertEqual(self.request('/api/owner/invite',{'role':'owner'},cookie=owner)[0],400)
   self.assertEqual(self.request('/api/owner/invite',{'role':'manager','permissions':['*']},cookie=owner)[0],400)
 
+ def test_invite_link_makes_an_executor_with_one_tap(self):
+  owner=self.login('owner')
+  with core.connect() as c:c.execute("INSERT OR REPLACE INTO bot_meta VALUES('username','demo_bot')")
+  made=json.loads(self.request('/api/owner/invite',{'role':'employee'},cookie=owner)[1]);self.assertEqual(made['url'],'https://t.me/demo_bot?start='+made['code'])
+  start=lambda n,ident:bot.process_update({'update_id':n,'message':{'chat':{'id':ident,'type':'private'},'from':{'id':ident,'first_name':'Анна'},'text':'/start '+made['code']}})
+  self.assertIn('Приглашение принято',start(91101,881)['text']);self.assertIn('не принято',str(start(91102,882)))
+  with core.connect() as c:
+   self.assertEqual(c.execute('SELECT name FROM specialist WHERE telegram_id=881').fetchone()['name'],'Анна');self.assertIsNone(c.execute('SELECT 1 FROM specialist WHERE telegram_id=882').fetchone())
+   import telegram_link;self.assertEqual(telegram_link.principal(881,c)['role'],'employee')
  def test_employee_invite_requires_questionnaire_first(self):
   owner=self.login('owner')
   code=json.loads(self.request('/api/owner/invite',{'role':'employee'},cookie=owner)[1])['code']
