@@ -32,7 +32,9 @@ def issue(actor):
   schema(c)
   c.execute('DELETE FROM telegram_link_code WHERE account_id=? OR expires<?',(actor['id'],time.time()))
   c.execute('INSERT INTO telegram_link_code VALUES(?,?,?)',(hashlib.sha256(code.encode()).hexdigest(),actor['id'],expires))
- return {'code':code,'expires_at':expires,'command':'/link '+code}
+  c.execute('CREATE TABLE IF NOT EXISTS bot_meta(key TEXT PRIMARY KEY,value TEXT)')
+  me=c.execute("SELECT value FROM bot_meta WHERE key='username'").fetchone()
+ return {'code':code,'expires_at':expires,'command':'/link '+code,'url':f"https://t.me/{me['value']}?start={code}" if me else ''}
 
 def status(actor):
  with core.connect() as c:

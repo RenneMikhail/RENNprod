@@ -72,6 +72,15 @@ class GroupTests(Base):
         self.bind();self.say('после')
         self.assertEqual([m['text'] for m in self.rows('SELECT text FROM tg_message')], ['после'])
 
+    def test_bot_added_before_linking_asks_for_the_project_after_the_link(self):
+        with core.connect() as c:c.execute('DELETE FROM telegram_account WHERE account_id=?', (self.mgr['id'],));c.execute("INSERT OR REPLACE INTO bot_meta VALUES('username','demo_bot')");c.execute("INSERT OR REPLACE INTO bot_meta VALUES('reads_groups','0')")
+        self.update(my_chat_member={'chat': {'id': GROUP, 'type': 'supergroup', 'title': 'Группа'}, 'from': {'id': 2, 'first_name': 'M'}, 'old_chat_member': {'status': 'left'}, 'new_chat_member': {'status': 'administrator'}})
+        worker.flush();self.assertIn('не знаю, кто меня добавил', self.sent[-1][1]['text'])
+        link = telegram_link.issue(self.mgr);self.assertTrue(link['url'].startswith('https://t.me/demo_bot?start='))
+        self.assertIn('привязан', self.update(message={'message_id': 1, 'chat': {'id': 2, 'type': 'private'}, 'from': {'id': 2, 'first_name': 'M'}, 'text': '/start ' + link['code']})['text'])
+        worker.flush();self.assertIn('К какому проекту', self.sent[-1][1]['text']);self.assertEqual(self.sent[-1][1]['chat_id'], GROUP)
+        self.bind();worker.flush();self.assertNotIn('⚠️', str(self.sent[-1][1]))
+
     def test_bot_added_by_a_manager_offers_projects_and_can_make_one(self):
         self.update(my_chat_member={'chat': {'id': GROUP, 'type': 'group', 'title': 'Новый ролик'}, 'from': {'id': 2}, 'old_chat_member': {'status': 'left'}, 'new_chat_member': {'status': 'member'}})
         worker.flush()
@@ -82,9 +91,9 @@ class GroupTests(Base):
         self.update(my_chat_member={'chat': {'id': GROUP, 'type': 'group'}, 'from': {'id': 2}, 'new_chat_member': {'status': 'kicked'}})
         self.assertEqual(self.rows('SELECT active FROM tg_chat')[0]['active'], 0)
 
-    def test_stranger_adding_the_bot_gets_nothing(self):
+    def test_stranger_adding_the_bot_gets_only_a_hint(self):
         self.update(my_chat_member={'chat': {'id': GROUP, 'type': 'group'}, 'from': {'id': 77}, 'old_chat_member': {'status': 'left'}, 'new_chat_member': {'status': 'member'}})
-        self.assertEqual(self.rows('SELECT * FROM chat_outbox'), [])
+        hint = self.rows('SELECT payload FROM chat_outbox');self.assertEqual(len(hint), 1);self.assertNotIn('reply_markup', hint[0]['payload'])  # a stranger gets one hint and no list of projects
 
     def test_messages_edits_and_duplicates(self):
         self.bind();mid = self.say('в среду')

@@ -82,6 +82,18 @@ def bind_menu(c, actor):
     keyboard.append([{'text': '➕ Новый проект с названием группы', 'callback_data': 'ag:new'}])
     return {'text': 'К какому проекту относится эта группа? Выберите, и я начну вести переписку и календарь.', 'reply_markup': {'inline_keyboard': keyboard}}
 
+def _waiting_groups(c):
+    c.execute('CREATE TABLE IF NOT EXISTS tg_group_seen(chat_id INTEGER PRIMARY KEY,added_by INTEGER,admin INTEGER NOT NULL DEFAULT 0)')
+
+def after_link(c, telegram_id):
+    """The person linked Telegram after adding the bot: ask about the project now, in the groups they added it to."""
+    # No schema(c) here: it would commit the caller's transaction. Without the table no group has ever been seen.
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE name='tg_group_seen'").fetchone():return
+    actor = _principal(c, telegram_id)
+    if not actor or actor['role'] not in ('owner', 'manager'):return
+    for r in c.execute('SELECT chat_id FROM tg_group_seen WHERE added_by=?', (telegram_id,)).fetchall():
+        if not chat_row(c, r['chat_id']):queue(c, r['chat_id'], 'text', **bind_menu(c, actor))
+
 def bind(c, actor, chat, order_id):
     projects._need(c, actor, order_id, ('owner', 'manager'))
     old = c.execute('SELECT * FROM tg_chat WHERE chat_id=?', (chat['id'],)).fetchone()
@@ -97,8 +109,9 @@ def bind(c, actor, chat, order_id):
             'Когда вы договоритесь о съёмке или встрече, я сразу поставлю её в календарь и попрошу подтвердить. Если ошибусь, ответьте на карточку голосом или текстом, как правильно.\n\n'
             f'Время считаю по поясу {tz}. Сменить: /tz Europe/Madrid. Ближайшие события: /events. Если я что-то пропустил, ответьте на то сообщение командой /add. Перестать вести группу: /unbind.')
     seen = c.execute("SELECT value FROM bot_meta WHERE key='reads_groups'").fetchone()
-    if seen and seen['value'] == '0':
-        text += '\n\n⚠️ Сейчас Telegram не показывает мне обычные сообщения. Сделайте меня администратором группы или выключите режим приватности в @BotFather (/setprivacy → Disable) и добавьте меня заново.'
+    _waiting_groups(c);here = c.execute('SELECT admin FROM tg_group_seen WHERE chat_id=?', (chat['id'],)).fetchone()
+    if seen and seen['value'] == '0' and not (here and here['admin']):  # an administrator sees everything
+        text += '\n\n⚠️ Если я не администратор группы, Telegram не показывает мне обычные сообщения. Сделайте меня администратором группы или выключите режим приватности в @BotFather (/setprivacy → Disable) и добавьте меня заново.'
     return text
 
 def _new_project(c, actor, chat):
@@ -133,12 +146,16 @@ def handle_update(c, update):
 
 def _membership(c, event):
     chat, status = event.get('chat') or {}, (event.get('new_chat_member') or {}).get('status')
+    _waiting_groups(c)
     if status in ('left', 'kicked'):
+        c.execute('DELETE FROM tg_group_seen WHERE chat_id=?', (chat.get('id'),))
         c.execute('UPDATE tg_chat SET active=0 WHERE chat_id=?', (chat.get('id'),));return None
     was = (event.get('old_chat_member') or {}).get('status')
+    c.execute('INSERT INTO tg_group_seen VALUES(?,?,?) ON CONFLICT(chat_id) DO UPDATE SET admin=excluded.admin', (chat.get('id'), (event.get('from') or {}).get('id'), int(status == 'administrator')))
     if status in ('member', 'administrator') and was in (None, 'left', 'kicked') and not chat_row(c, chat.get('id')):
         actor = _principal(c, (event.get('from') or {}).get('id'))
         if actor and actor['role'] in ('owner', 'manager'):queue(c, chat['id'], 'text', **bind_menu(c, actor))
+        elif not actor:queue(c, chat['id'], 'text', text='Я пока не знаю, кто меня добавил, поэтому ничего не читаю и не сохраняю. Владелец или менеджер RENN Prod привязывает Telegram в своём кабинете, и я сразу спрошу, к какому проекту относится группа.')
     return None
 
 def _command(c, message, user, text):

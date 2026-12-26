@@ -104,11 +104,12 @@ def handle(message,connection=None):
             try:return 'Напоминание будет приходить в '+reminders.set_time(c,actor,text.partition(' ')[2])['time']+' (по Москве). Повторные заявки и проекты без роли — в списке.'
             except PermissionError:return 'Напоминания доступны привязанному менеджеру.'
             except ValueError as e:return str(e)
-        if text.split(' ')[0]=='/link':
-            import telegram_link
+        if text.split(' ')[0]=='/link' or (text.split(' ')[0]=='/start' and len(text.partition(' ')[2].strip())>=20):  # t.me/bot?start=CODE
+            import telegram_link,chats
             try:
                 telegram_link.consume(text.partition(' ')[2].strip(),ident,c)
-                return {'text':'Telegram привязан к вашему кабинету. Кнопка «Предложения» покажет отклики.'}
+                chats.after_link(c,ident)
+                return {'text':'Telegram привязан к вашему кабинету. Если я уже в вашей группе, выберите там проект. Кнопка «Предложения» покажет отклики.'}
             except (ValueError, sqlite3.IntegrityError):
                 # Never echo the bearer code or database exception to the chat.
                 return {'text':'Привязка не выполнена. Получите новый код в своём кабинете; проверьте существующую привязку.'}
