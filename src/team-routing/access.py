@@ -65,10 +65,10 @@ class AccessMixin:
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    body=(core.ROOT/'projects.html').read_text().replace('__SESSION__',self.session_value()).encode('utf-8')
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
-  if route=='/calendar':
+  if route in ('/calendar','/kit'):
    if not p or p['role'] not in ('owner','manager'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
-   return self.send((core.ROOT/'calendar.html').read_text().replace('__SESSION__',self.session_value()),200,'text/html')
+   return self.send((core.ROOT/(route[1:]+'.html')).read_text().replace('__SESSION__',self.session_value()),200,'text/html')
   if route=='/shoots/print':
    if not p or p['role'] not in ('owner','manager'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
@@ -215,6 +215,25 @@ class AccessMixin:
        '/api/shoots/timing':lambda:shoots.set_timing_norms(c,user,g('order'),g('timing')),
        '/api/shoots/schedule':lambda:shoots.set_schedule(c,user,g('id'),g('schedule')),
        '/api/shoots/print':lambda:shoots.print_pack(c,user,g('order'))}
+      if route not in handlers:return self.send({'error':'Not found'},404)
+      result=handlers[route]()
+     return self.send(result)
+    except PermissionError as e:return self.send({'error':str(e)},403)
+    except (ValueError,KeyError,TypeError) as e:return self.send({'error':str(e) or 'Запрос отклонён'},400)
+   if route.startswith('/api/kit/'):
+    if user['role'] not in ('owner','manager'):return self.send({'error':'Нет доступа'},403)
+    import kits
+    try:
+     p=self.body();g=p.get
+     with core.connect() as c:
+      kits.schema(c)
+      handlers={
+       '/api/kit/get':lambda:kits.estimate(c,user,g('event'),g('format'),g('city')),
+       '/api/kit/save':lambda:kits.save_estimate(c,user,g('event'),g('format'),g('city'),g('items'),g('template') is True),
+       '/api/kit/messages':lambda:{'messages':kits.messages(c,user,g('event'))},
+       '/api/kit/partners':lambda:{'partners':kits.partners(c,user),'kinds':kits.PARTNER_KINDS,'languages':kits.LANGUAGES},
+       '/api/kit/partner/save':lambda:kits.save_partner(c,user,p),
+       '/api/kit/partner/remove':lambda:kits.remove_partner(c,user,g('id'))}
       if route not in handlers:return self.send({'error':'Not found'},404)
       result=handlers[route]()
      return self.send(result)

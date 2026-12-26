@@ -1,0 +1,68 @@
+{
+ "podcast": [
+  {"category": "camera", "name": "Камера уровня Sony FX3", "qty_min": 2, "qty_default": 3, "qty_max": 3, "optional": false, "price": {"min": 4285, "max": 4300, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "synchro.rent и zoom-prokat.ru, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "lens", "name": "Объектив", "qty_min": 2, "qty_default": 3, "qty_max": 3, "optional": false},
+  {"category": "media", "name": "Карта памяти", "qty_min": 4, "qty_default": 6, "qty_max": 6, "optional": false, "price": {"min": 985, "max": 1385, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, карта CFexpress A 240–480 ГБ, 26.12.2026", "checked_at": "2026-12-26"}, "note": "Вторая карта на камеру для подмены"},
+  {"category": "power", "name": "Аккумулятор", "qty_min": 4, "qty_default": 9, "qty_max": 9, "optional": false, "price": {"min": 235, "max": 235, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, NP-FZ100, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "grip", "name": "Штатив", "qty_min": 2, "qty_default": 3, "qty_max": 3, "optional": false},
+  {"category": "light", "name": "Прибор света", "qty_min": 3, "qty_default": 4, "qty_max": 4, "optional": false},
+  {"category": "light", "name": "Стойка", "qty_min": 3, "qty_default": 4, "qty_max": 4, "optional": false},
+  {"category": "audio", "name": "Микрофон, по одному на человека", "qty_min": 2, "qty_default": 2, "qty_max": 4, "optional": false},
+  {"category": "audio", "name": "Рекордер или микшер", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "crew", "name": "Оператор", "qty_min": 1, "qty_default": 1, "qty_max": 2, "optional": false},
+  {"category": "crew", "name": "Звукорежиссёр", "qty_min": 0, "qty_default": 1, "qty_max": 1, "optional": true}
+ ],
+ "interview": [
+  {"category": "camera", "name": "Камера уровня Sony FX3", "qty_min": 2, "qty_default": 2, "qty_max": 2, "optional": false, "price": {"min": 4285, "max": 4300, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "synchro.rent и zoom-prokat.ru, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "lens", "name": "Объектив", "qty_min": 2, "qty_default": 2, "qty_max": 2, "optional": false},
+  {"category": "media", "name": "Карта памяти", "qty_min": 4, "qty_default": 4, "qty_max": 4, "optional": false, "price": {"min": 985, "max": 1385, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, карта CFexpress A 240–480 ГБ, 26.12.2026", "checked_at": "2026-12-26"}, "note": "Вторая карта на камеру для подмены"},
+  {"category": "power", "name": "Аккумулятор", "qty_min": 4, "qty_default": 6, "qty_max": 6, "optional": false, "price": {"min": 235, "max": 235, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, NP-FZ100, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "grip", "name": "Штатив", "qty_min": 2, "qty_default": 2, "qty_max": 2, "optional": false},
+  {"category": "light", "name": "Ключевой прибор с софтбоксом и сотами", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "light", "name": "Контровой прибор", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "light", "name": "Заполнение или флаг", "qty_min": 0, "qty_default": 1, "qty_max": 1, "optional": true},
+  {"category": "audio", "name": "Петличка с внутренней записью", "qty_min": 1, "qty_default": 2, "qty_max": 2, "optional": false},
+  {"category": "audio", "name": "Пушка, запасной звук", "qty_min": 0, "qty_default": 1, "qty_max": 1, "optional": true},
+  {"category": "grip", "name": "Монитор", "qty_min": 0, "qty_default": 1, "qty_max": 1, "optional": true},
+  {"category": "crew", "name": "Оператор", "qty_min": 1, "qty_default": 1, "qty_max": 2, "optional": false},
+  {"category": "crew", "name": "Ассистент по свету", "qty_min": 0, "qty_default": 1, "qty_max": 1, "optional": true}
+ ],
+ "report": [
+  {"category": "camera", "name": "Камера уровня Sony FX3", "qty_min": 1, "qty_default": 1, "qty_max": 2, "optional": false, "price": {"min": 4285, "max": 4300, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "synchro.rent и zoom-prokat.ru, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "lens", "name": "Объектив", "qty_min": 1, "qty_default": 1, "qty_max": 2, "optional": false},
+  {"category": "media", "name": "Карта памяти", "qty_min": 2, "qty_default": 2, "qty_max": 4, "optional": false, "price": {"min": 985, "max": 1385, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, карта CFexpress A 240–480 ГБ, 26.12.2026", "checked_at": "2026-12-26"}, "note": "Вторая карта на камеру для подмены"},
+  {"category": "power", "name": "Аккумулятор", "qty_min": 2, "qty_default": 3, "qty_max": 6, "optional": false, "price": {"min": 235, "max": 235, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, NP-FZ100, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "grip", "name": "Стабилизатор", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "light", "name": "Накамерный свет", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "audio", "name": "Накамерная пушка", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "audio", "name": "Петличка", "qty_min": 0, "qty_default": 1, "qty_max": 2, "optional": true},
+  {"category": "crew", "name": "Оператор", "qty_min": 1, "qty_default": 1, "qty_max": 2, "optional": false}
+ ],
+ "commercial": [
+  {"category": "camera", "name": "Камера уровня Sony FX3", "qty_min": 1, "qty_default": 2, "qty_max": 3, "optional": false, "price": {"min": 4285, "max": 4300, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "synchro.rent и zoom-prokat.ru, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "lens", "name": "Объектив", "qty_min": 1, "qty_default": 2, "qty_max": 3, "optional": false},
+  {"category": "media", "name": "Карта памяти", "qty_min": 2, "qty_default": 4, "qty_max": 6, "optional": false, "price": {"min": 985, "max": 1385, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, карта CFexpress A 240–480 ГБ, 26.12.2026", "checked_at": "2026-12-26"}, "note": "Вторая карта на камеру для подмены"},
+  {"category": "power", "name": "Аккумулятор", "qty_min": 2, "qty_default": 6, "qty_max": 9, "optional": false, "price": {"min": 235, "max": 235, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, NP-FZ100, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "grip", "name": "Штатив", "qty_min": 1, "qty_default": 2, "qty_max": 3, "optional": false},
+  {"category": "grip", "name": "Стабилизатор или слайдер", "qty_min": 0, "qty_default": 1, "qty_max": 1, "optional": true},
+  {"category": "light", "name": "Прибор света", "qty_min": 3, "qty_default": 5, "qty_max": 8, "optional": false},
+  {"category": "grip", "name": "Монитор режиссёра", "qty_min": 1, "qty_default": 1, "qty_max": 2, "optional": false},
+  {"category": "audio", "name": "Петличка", "qty_min": 0, "qty_default": 1, "qty_max": 2, "optional": true},
+  {"category": "crew", "name": "Режиссёр", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "crew", "name": "Оператор", "qty_min": 1, "qty_default": 1, "qty_max": 2, "optional": false},
+  {"category": "crew", "name": "Осветитель", "qty_min": 1, "qty_default": 1, "qty_max": 2, "optional": false},
+  {"category": "crew", "name": "Гримёр", "qty_min": 0, "qty_default": 1, "qty_max": 1, "optional": true}
+ ],
+ "event": [
+  {"category": "camera", "name": "Камера уровня Sony FX3", "qty_min": 2, "qty_default": 2, "qty_max": 3, "optional": false, "price": {"min": 4285, "max": 4300, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "synchro.rent и zoom-prokat.ru, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "lens", "name": "Объектив", "qty_min": 2, "qty_default": 2, "qty_max": 3, "optional": false},
+  {"category": "media", "name": "Карта памяти", "qty_min": 4, "qty_default": 4, "qty_max": 6, "optional": false, "price": {"min": 985, "max": 1385, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, карта CFexpress A 240–480 ГБ, 26.12.2026", "checked_at": "2026-12-26"}, "note": "Вторая карта на камеру для подмены"},
+  {"category": "power", "name": "Аккумулятор", "qty_min": 4, "qty_default": 6, "qty_max": 9, "optional": false, "price": {"min": 235, "max": 235, "currency": "RUB", "unit": "смена", "city": "Москва", "source": "zoom-prokat.ru, NP-FZ100, 26.12.2026", "checked_at": "2026-12-26"}},
+  {"category": "grip", "name": "Штатив или монопод", "qty_min": 1, "qty_default": 2, "qty_max": 3, "optional": false},
+  {"category": "grip", "name": "Стабилизатор", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "audio", "name": "Запись с пульта", "qty_min": 1, "qty_default": 1, "qty_max": 1, "optional": false},
+  {"category": "audio", "name": "Петличка для коротких интервью", "qty_min": 0, "qty_default": 1, "qty_max": 2, "optional": true},
+  {"category": "light", "name": "Накамерный свет", "qty_min": 1, "qty_default": 2, "qty_max": 2, "optional": false},
+  {"category": "crew", "name": "Оператор", "qty_min": 2, "qty_default": 2, "qty_max": 3, "optional": false}
+ ]
+}

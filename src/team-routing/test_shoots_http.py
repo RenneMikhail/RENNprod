@@ -40,6 +40,11 @@ class ShootHTTPTests(unittest.TestCase):
   self.assertEqual(self.request('/api/calendar/decide',{'id':e['waiting']['id'],'yes':True},cookie=mgr)[0],200)
   self.assertEqual(self.request('/api/calendar/decide',{'id':e['waiting']['id'],'yes':True},cookie=mgr)[0],400)
   self.assertEqual(json.loads(self.request('/api/calendar/list',{},cookie=mgr)[1])['events'][0]['status'],'confirmed')
+ def test_kit_routes(self):
+  op=self.login('op');mgr=self.login('manager')
+  self.assertEqual(self.request('/kit',cookie=mgr)[0],200);self.assertEqual(self.request('/api/kit/partners',{},cookie=op)[0],403)
+  self.assertEqual(self.request('/api/kit/partner/save',{'name':'A','kind':'rental','city':'B'},cookie=mgr)[0],200);self.assertEqual(self.request('/api/kit/partner/save',{'name':''},cookie=mgr)[0],400)
+  self.assertEqual(len(json.loads(self.request('/api/kit/partners',{},cookie=mgr)[1])['partners']),1);self.assertEqual(self.request('/api/kit/get',{'event':'нет'},cookie=mgr)[0],400)
  def test_operator_routes(self):
   op=self.login('op');other=self.login('other');mgr=self.login('manager')
   self.assertEqual(self.request('/api/shoots/get',{'id':self.sid})[0],401)

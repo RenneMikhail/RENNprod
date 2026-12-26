@@ -4,7 +4,7 @@ One company is one data folder. The graphics card is shared, so all companies on
 import fcntl, json, os, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, bot, chats, config, core, gcal
+import agreements, ai, bot, chats, config, core, gcal, kits
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
@@ -92,7 +92,7 @@ def remind(c):
 def flush():
     """Send queued cards and texts. At most 8 tries with growing pauses."""
     with core.connect() as c:
-        chats.schema(c);remind(c)
+        kits.schema(c);remind(c)
         rows = c.execute('SELECT * FROM chat_outbox WHERE sent=0 AND attempts<8 AND after<=? ORDER BY id LIMIT 20', (core.now(),)).fetchall()
     sent = 0;blocked = set()
     for row in rows:

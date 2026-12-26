@@ -48,6 +48,7 @@ def forget_project(c, order_id):
     schema(c)
     c.execute('DELETE FROM chat_outbox WHERE chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)', (order_id,))
     c.execute("UPDATE calendar_event SET status='cancelled',gcal='dirty',gcal_attempts=0 WHERE order_id=?", (order_id,))
+    if c.execute("SELECT 1 FROM sqlite_master WHERE name='estimate'").fetchone():c.execute('DELETE FROM estimate WHERE event_id IN (SELECT id FROM calendar_event WHERE order_id=?)', (order_id,))
     for table in ('proposal', 'tg_message', 'tg_chat'):c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
 
 
@@ -337,7 +338,9 @@ def card(c, p):
     if p['status'] == 'corrected':return 'Исправлено, новая карточка ниже.\n\n' + describe(shown), []
     if p['status'] == 'confirmed':
         if p['intent'] == 'cancel':return f'✖️ Отменено · {who}\n\n' + describe(shown), []
-        return f"✅ {'Подтверждено' if p['intent'] == 'create' else 'Изменено'} · {who}\n\n" + describe(shown), [[{'text': 'Добавить в свой Google Календарь', 'url': google_link(shown)}]]
+        import kits
+        gear = kits.gear_text(c, e)
+        return f"✅ {'Подтверждено' if p['intent'] == 'create' else 'Изменено'} · {who}\n\n" + describe(shown) + (f'\n\nТехника, черновик:\n{gear}' if gear else ''), [[{'text': 'Добавить в свой Google Календарь', 'url': google_link(shown)}]]
     if p['status'] == 'rejected':
         return {'create': f'✖️ Убрано из календаря · {who}', 'update': f'Оставили как было · {who}', 'cancel': f'Событие остаётся · {who}'}[p['intent']] + '\n\n' + describe(e), []
     hint = '\n\nНеверно? Ответьте на это сообщение голосом или текстом, как правильно.'
@@ -371,7 +374,7 @@ def calendar(c, actor, since=None):
             after = {**dict(e), **json.loads(p['payload'])} if p['intent'] == 'update' else None
             waiting = {'id': p['id'], 'intent': p['intent'], 'quote': p['quote'], 'after': ({'when': when(after), 'place': after['place']} if after else None)}
         out.append({'id': e['id'], 'project': names[e['order_id']], 'order_id': e['order_id'], 'kind': KINDS[e['kind']], 'title': e['title'], 'day': e['day'], 'when': when(e),
-                    'start': e['start_time'], 'end': e['end_time'], 'tz': e['tz'], 'place': e['place'], 'format': FORMATS.get(e['format'], ''), 'status': e['status'], 'waiting': waiting, 'google': google_link(e)})
+                    'start': e['start_time'], 'end': e['end_time'], 'tz': e['tz'], 'place': e['place'], 'format': FORMATS.get(e['format'], ''), 'status': e['status'], 'waiting': waiting, 'kit': e['kind'] == 'shoot' and projects.access_level(c, actor, e['order_id']) in ('owner', 'manager'), 'google': google_link(e)})
     chats = [dict(r, project=names[r['order_id']]) for r in c.execute('SELECT chat_id,order_id,title,tz FROM tg_chat WHERE active=1 ORDER BY title') if r['order_id'] in names and _reads_chat(c, actor, r['order_id'])]
     return {'events': out, 'chats': chats}
 
