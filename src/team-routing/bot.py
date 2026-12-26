@@ -400,7 +400,7 @@ def saved_offset(update):
     return offset
 
 def main():
-    core.init();lock=open(core.ROOT/'data'/'bot.lock','w')
+    core.init();core.DB.parent.mkdir(parents=True,exist_ok=True);lock=open(core.DB.parent/'bot.lock','w')
     try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError:print('STOP: another local poller holds lock');return 2
     info=call('getWebhookInfo')

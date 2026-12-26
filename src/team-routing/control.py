@@ -1,15 +1,15 @@
 """Local runtime start/stop/status, no launch agent. All logs/PIDs stay here."""
 import subprocess,sys,os,signal,time,json,urllib.request
 from pathlib import Path
-import core
-DATA=core.ROOT/'data'
+import config,core
+DATA=config.data_dir()
 def alive(pid):
     try:os.kill(pid,0);return True
     except PermissionError:return True
     except ProcessLookupError:return False
     except OSError:return False
 def main():
-    DATA.mkdir(exist_ok=True);action=sys.argv[1] if len(sys.argv)>1 else 'status'
+    DATA.mkdir(parents=True,exist_ok=True);action=sys.argv[1] if len(sys.argv)>1 else 'status'
     for name in ['server','bot','worker']:
         file=DATA/(name+'.pid');pid=int(file.read_text()) if file.exists() else None
         if action=='stop':

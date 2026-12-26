@@ -2,13 +2,13 @@
 import io,json,html,sqlite3,os
 from http.cookies import SimpleCookie
 from urllib.parse import urlparse,parse_qs,urlencode
-import auth,core,intake_delivery,telegram_link,question_delivery,documents,projects,shoots
+import auth,config,core,intake_delivery,telegram_link,question_delivery,documents,projects,shoots
 LOGIN='''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RENN Prod · Вход</title><style>body{background:#111315;color:#eee;font:18px/1.5 system-ui;max-width:420px;margin:10vh auto;padding:20px}input,button{box-sizing:border-box;display:block;width:100%;padding:14px;margin:12px 0;font:inherit}button{background:#ffad29;border:0}a{color:#ffad29}</style><h1>Вход в RENN Prod</h1><form><label>Имя пользователя<input name="username" autocomplete="username" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button>Войти</button></form><p role="status" id="status"></p><script>document.querySelector('form').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});const j=await r.json();if(!r.ok)throw Error(j.error);location.assign(j.role==='employee'?'/employee':'/crm/')}catch(e){document.querySelector('#status').textContent=e.message}}</script></html>'''
-SECURE=os.environ.get('RENN_SECURE')=='1'  # set behind an HTTPS reverse proxy
+SECURE=config.get('RENN_SECURE')=='1'  # set behind an HTTPS reverse proxy
 SCHEME='https' if SECURE else 'http'
 def allowed_hosts(port):
  """Loopback by default; RENN_ALLOWED_HOSTS='host[:port],...' adds public names."""
- extra=[h.strip() for h in os.environ.get('RENN_ALLOWED_HOSTS','').split(',') if h.strip()]
+ extra=[h.strip() for h in config.get('RENN_ALLOWED_HOSTS','').split(',') if h.strip()]
  return {'127.0.0.1:'+str(port),*extra}
 def secure_cookie(cookie):return cookie+('; Secure' if SECURE else '')
 class AccessMixin:

@@ -25,6 +25,7 @@ def matches(got, want, events):
     known = {e['id']: e for e in events}
     for g in got:  # repeating what the event already has changes nothing
         g['values'] = {k: '' if g['do'] == 'update' and v == known[g['event_id']].get(k) else v for k, v in g['values'].items()}
+    got = [g for g in got if g['do'] != 'update' or any(g['values'].values())]
     if len(got) != len(want):return False
     left = list(got)
     for w in want:

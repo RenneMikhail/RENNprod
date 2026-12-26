@@ -2,7 +2,7 @@ import json, secrets, argparse, threading, time, os
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse,parse_qs
 from pathlib import Path
-import core,auth,privacy,intake_delivery,staff_delivery,question_delivery
+import config,core,auth,privacy,intake_delivery,staff_delivery,question_delivery
 import access
 from access import AccessMixin
 SESSION=secrets.token_urlsafe(24)
@@ -137,5 +137,5 @@ def notification_clock():
         except Exception:pass  # No personal details or transport secrets in logs.
         time.sleep(30)
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8766);args=parser.parse_args();auth.init();core.init();core.seed();threading.Thread(target=notification_clock,daemon=True).start();print(f'Ren Prod local: http://127.0.0.1:{args.port}',flush=True);ThreadingHTTPServer((os.environ.get('RENN_BIND','127.0.0.1'),args.port),Handler).serve_forever()
+    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8766);args=parser.parse_args();auth.init();core.init();core.seed();threading.Thread(target=notification_clock,daemon=True).start();print(f'Ren Prod local: http://127.0.0.1:{args.port}',flush=True);ThreadingHTTPServer((config.get('RENN_BIND','127.0.0.1'),args.port),Handler).serve_forever()
 if __name__=='__main__':main()

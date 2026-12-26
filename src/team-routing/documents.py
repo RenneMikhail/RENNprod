@@ -3,11 +3,11 @@ Files live in data/documents with random names; metadata lives in the routing DB
 Only the owner and managers with tasks:approve can read or write."""
 import base64, hashlib, json, uuid, os
 from pathlib import Path
-import core
+import config, core
 
 KINDS = ('contract', 'appendix', 'act', 'invoice', 'kpp', 'call_sheet', 'other')
 MAX_BYTES = 10 * 1024 * 1024
-STORE = (Path(os.environ['RENN_DATA_DIR']) if os.environ.get('RENN_DATA_DIR') else core.ROOT / 'data') / 'documents'
+STORE = config.data_dir() / 'documents'
 
 def _allowed(actor):
     # Managers handle the paperwork; employees never see documents.

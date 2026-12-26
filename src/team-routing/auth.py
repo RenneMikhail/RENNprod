@@ -1,7 +1,8 @@
 """Local accounts and opaque revocable sessions. Never publish data/."""
 import argparse,contextlib,getpass,hashlib,hmac,json,os,secrets,sqlite3,time,uuid
 from pathlib import Path
-DB=Path(os.environ['RENN_DATA_DIR'])/'auth.sqlite' if os.environ.get('RENN_DATA_DIR') else Path(__file__).parent/'data'/'auth.sqlite'
+import config
+DB=config.data_dir()/'auth.sqlite'
 BASE={'owner':{'*'},'manager':{'dashboard:read','employees:read','employees:update','tasks:read'},'employee':{'self:read','self:update','offers:respond','availability:self'}}
 DELEGATE={'employees:approve','employees:add','tasks:approve','finances:read','contacts:read'}
 @contextlib.contextmanager

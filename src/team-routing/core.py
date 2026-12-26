@@ -4,8 +4,9 @@ from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
+import config
 ROOT = Path(__file__).resolve().parent
-DB = Path(os.environ['RENN_DATA_DIR']) / 'routing.sqlite3' if os.environ.get('RENN_DATA_DIR') else ROOT / 'data' / 'routing.sqlite3'
+DB = config.data_dir() / 'routing.sqlite3'
 ROLE_LABELS = {'camera': 'Оператор', 'editor': 'Монтажёр', 'sound': 'Звукорежиссёр', 'manager': 'Менеджер', 'generative': 'AI-генератор', 'event': 'Организатор', 'cg': 'CG-специалист', 'fpv': 'FPV-дронщик', 'designer': 'Дизайнер', 'gaffer': 'Гаффер', 'lighting': 'Осветитель', 'driver': 'Водитель', 'costume': 'Костюмер', 'makeup': 'Гримёр'}
 ROLES = list(ROLE_LABELS)
 SKILLS = ['interview','multicam','color','sound','editing','generation','coordination','cg','fpv']
@@ -21,7 +22,7 @@ def connect(path=None):
     c=sqlite3.connect(str(path or DB),timeout=20,isolation_level=None,factory=Connection)
     c.row_factory=sqlite3.Row;c.execute('PRAGMA foreign_keys=ON');c.execute('PRAGMA journal_mode=WAL');return c
 def init(path=None):
-    (ROOT/'data').mkdir(exist_ok=True)
+    Path(path or DB).parent.mkdir(parents=True,exist_ok=True)
     with connect(path) as c: c.executescript('''
     CREATE TABLE IF NOT EXISTS specialist(id TEXT PRIMARY KEY,name TEXT NOT NULL,profile TEXT NOT NULL,verified INTEGER NOT NULL DEFAULT 0,telegram_id INTEGER UNIQUE,created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS skill(code TEXT PRIMARY KEY);

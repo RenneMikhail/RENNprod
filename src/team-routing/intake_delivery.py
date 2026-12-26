@@ -1,14 +1,14 @@
 """Transactional intake/outbox; Telegram transport uses environment variables only."""
 import json,os,urllib.request,threading
 _flush_lock=threading.Lock()
-import core,auth
+import config,core,auth
 
 def schema(c):
     c.execute('CREATE TABLE IF NOT EXISTS intake_request(key TEXT PRIMARY KEY,intake_id TEXT NOT NULL)')
     c.execute("CREATE TABLE IF NOT EXISTS intake_outbox(intake_id TEXT PRIMARY KEY,status TEXT NOT NULL DEFAULT 'queued',attempts INTEGER NOT NULL DEFAULT 0)")
 
 def recipients(c):
-    chat=os.environ.get("RENN_MANAGER_CHAT_ID")
+    chat=config.get("RENN_MANAGER_CHAT_ID")
     if chat:return [str(chat)]
     if not c.execute("SELECT 1 FROM sqlite_master WHERE name='telegram_account'").fetchone() or not auth.DB.exists():return []
     with auth.connect() as accounts:
@@ -18,7 +18,7 @@ def recipients(c):
 def delivery_status(c):
     schema(c)
     counts=c.execute("SELECT COALESCE(SUM(status='queued' AND attempts<10),0),COALESCE(SUM(status='queued' AND attempts>=10),0),COALESCE(SUM(status='sent'),0) FROM intake_outbox").fetchone()
-    return dict(configured=bool(os.environ.get('TELEGRAM_BOT_TOKEN') and recipients(c)),queued=counts[0],retry_exhausted=counts[1],sent=counts[2])
+    return dict(configured=bool(config.get('TELEGRAM_BOT_TOKEN') and recipients(c)),queued=counts[0],retry_exhausted=counts[1],sent=counts[2])
 
 def retry_delivery(c,ident):
     if not isinstance(ident,str) or not 1<=len(ident)<=100:raise ValueError('Invalid intake id')
@@ -103,7 +103,7 @@ def flush():
     finally:_flush_lock.release()
 
 def _flush():
-    token=os.environ.get('TELEGRAM_BOT_TOKEN')
+    token=config.get('TELEGRAM_BOT_TOKEN')
     if not token:return {'status':'unconfigured','sent':0}
     sent=0
     with core.connect() as c:

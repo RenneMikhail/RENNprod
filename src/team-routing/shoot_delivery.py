@@ -3,12 +3,12 @@ setup photos to the manager (with «Принято / Поправить»), the 
 At most 10 attempts; transport runs without a database write lock; the sent message id is kept
 so a Telegram reply to the notice lands in the right shoot."""
 import json, os, threading
-import core, bot, shoots
+import config, core, bot, shoots
 _lock = threading.Lock()
 
 
 def origin():
-    return os.environ.get('RENN_PUBLIC_ORIGIN', '').rstrip('/')
+    return config.get('RENN_PUBLIC_ORIGIN', '').rstrip('/')
 
 
 def link(shoot_id):
