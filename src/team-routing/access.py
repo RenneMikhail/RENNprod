@@ -65,6 +65,10 @@ class AccessMixin:
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
    body=(core.ROOT/'projects.html').read_text().replace('__SESSION__',self.session_value()).encode('utf-8')
    self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store, private');self.end_headers();self.wfile.write(body);return
+  if route=='/calendar':
+   if not p or p['role'] not in ('owner','manager'):
+    self.send_response(303);self.send_header('Location','/login');self.end_headers();return
+   return self.send((core.ROOT/'calendar.html').read_text().replace('__SESSION__',self.session_value()),200,'text/html')
   if route=='/shoots/print':
    if not p or p['role'] not in ('owner','manager'):
     self.send_response(303);self.send_header('Location','/login');self.end_headers();return
@@ -213,6 +217,23 @@ class AccessMixin:
        '/api/shoots/print':lambda:shoots.print_pack(c,user,g('order'))}
       if route not in handlers:return self.send({'error':'Not found'},404)
       result=handlers[route]()
+     return self.send(result)
+    except PermissionError as e:return self.send({'error':str(e)},403)
+    except (ValueError,KeyError,TypeError) as e:return self.send({'error':str(e) or 'Запрос отклонён'},400)
+   if route.startswith('/api/calendar/'):
+    if user['role'] not in ('owner','manager'):return self.send({'error':'Нет доступа'},403)
+    import chats
+    try:
+     p=self.body()
+     with core.connect() as c:
+      chats.schema(c)
+      if route=='/api/calendar/list':result=chats.calendar(c,user,p.get('since'))
+      elif route=='/api/calendar/transcript':result=chats.transcript(c,user,p.get('chat'),p.get('before'))
+      elif route=='/api/calendar/decide':
+       c.execute('BEGIN IMMEDIATE')  # closing the connection without COMMIT rolls back
+       result={'message':chats.decide(c,user,p.get('id'),p.get('yes') is True,auth.profile(user).get('display_name') or user['username'])}
+       c.execute('COMMIT')
+      else:return self.send({'error':'Not found'},404)
      return self.send(result)
     except PermissionError as e:return self.send({'error':str(e)},403)
     except (ValueError,KeyError,TypeError) as e:return self.send({'error':str(e) or 'Запрос отклонён'},400)

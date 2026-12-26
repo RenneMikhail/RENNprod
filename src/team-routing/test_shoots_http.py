@@ -27,6 +27,19 @@ class ShootHTTPTests(unittest.TestCase):
   c.request('POST' if body is not None else 'GET',path,json.dumps(body) if body is not None else None,headers);r=c.getresponse();out=(r.status,r.read(),r.getheader('Set-Cookie'));c.close();return out
  def login(self,name):
   return self.request('/api/login',{'username':name,'password':'test-password-long'},csrf=False)[2].split(';')[0]
+ def test_calendar_routes(self):
+  op=self.login('op');mgr=self.login('manager')
+  self.assertEqual(self.request('/api/calendar/list',{})[0],401);self.assertEqual(self.request('/api/calendar/list',{},cookie=op)[0],403)
+  self.assertEqual(self.request('/api/calendar/list',{},cookie=mgr,csrf=False)[0],403)
+  self.assertEqual(self.request('/calendar',cookie=op)[0],303);self.assertEqual(self.request('/calendar',cookie=mgr)[0],200)
+  import chats
+  with core.connect() as c:
+   chats.schema(c);chats.add_event(c,-1,c.execute('SELECT id FROM orders').fetchone()[0],{'kind':'shoot','day':'2099-12-28','start_time':'12:00'})
+  e=json.loads(self.request('/api/calendar/list',{},cookie=mgr)[1])['events'][0]
+  self.assertEqual(self.request('/api/calendar/decide',{'id':e['waiting']['id'],'yes':True},cookie=op)[0],403)
+  self.assertEqual(self.request('/api/calendar/decide',{'id':e['waiting']['id'],'yes':True},cookie=mgr)[0],200)
+  self.assertEqual(self.request('/api/calendar/decide',{'id':e['waiting']['id'],'yes':True},cookie=mgr)[0],400)
+  self.assertEqual(json.loads(self.request('/api/calendar/list',{},cookie=mgr)[1])['events'][0]['status'],'confirmed')
  def test_operator_routes(self):
   op=self.login('op');other=self.login('other');mgr=self.login('manager')
   self.assertEqual(self.request('/api/shoots/get',{'id':self.sid})[0],401)

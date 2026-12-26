@@ -128,6 +128,8 @@ def delete_order(c, actor, order_id):
     intake_delivery.list_intakes(c)  # creates the intake_project link table if missing
     c.execute('DELETE FROM intake_project WHERE order_id=?', (order_id,))
     c.execute('DELETE FROM role_slot WHERE order_id=?', (order_id,))
+    import chats
+    chats.forget_project(c, order_id)
     c.execute('DELETE FROM orders WHERE id=?', (order_id,))
     return {'status': 'deleted', 'order_id': order_id}
 

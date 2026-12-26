@@ -98,13 +98,5 @@ def _flush():
 
 def telegram_file(file_id):
     """Bytes of a photo the operator sent to the bot (for the cabinet). The token never leaves this process."""
-    import urllib.request
     info = bot.call('getFile', {'file_id': file_id})
-    path = info.get('file_path') if isinstance(info, dict) else None
-    if not path or '..' in path:raise RuntimeError('Telegram file unavailable')
-    try:
-        with urllib.request.urlopen('https://api.telegram.org/file/bot' + bot.token() + '/' + path, timeout=30) as r:
-            raw = r.read(10 * 1024 * 1024 + 1)
-    except Exception:raise RuntimeError('Telegram file unavailable') from None
-    if len(raw) > 10 * 1024 * 1024:raise RuntimeError('Telegram file too large')
-    return raw
+    return bot.download(info.get('file_path') if isinstance(info, dict) else None, 10 * 1024 * 1024)

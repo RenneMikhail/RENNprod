@@ -1,4 +1,4 @@
-"""Outbound polling only; only responds to inbound private user messages. Token never logged."""
+"""Outbound polling only. Private messages: questionnaire, offers, shoots. Project groups: see chats.py. Token never logged."""
 import math, json, os, sys, time, urllib.request, urllib.error, fcntl, secrets, sqlite3
 import core
 def token():
@@ -14,8 +14,22 @@ def token():
     except OSError:pass
     raise RuntimeError('Telegram credentials unavailable. Set TELEGRAM_BOT_TOKEN or RENN_PROD_ENV_FILE outside the repository; never commit secrets.')
 
+def api():
+    """Another address is needed where Telegram is not reachable directly (own Bot API server or a relay)."""
+    import config
+    return config.get('RENN_TELEGRAM_API','https://api.telegram.org').rstrip('/')
+
+def download(file_path,limit):
+    """Bytes of a file named by getFile. The token stays inside this process."""
+    if not file_path or '..' in file_path:raise RuntimeError('Telegram file unavailable')
+    try:
+        with urllib.request.urlopen(api()+'/file/bot'+token()+'/'+file_path,timeout=60) as r:raw=r.read(limit+1)
+    except Exception:raise RuntimeError('Telegram file unavailable') from None
+    if len(raw)>limit:raise RuntimeError('Telegram file too large')
+    return raw
+
 def call(method,payload=None):
-    req=urllib.request.Request('https://api.telegram.org/bot'+token()+'/'+method,data=json.dumps(payload or {}).encode(),headers={'Content-Type':'application/json'})
+    req=urllib.request.Request(api()+'/bot'+token()+'/'+method,data=json.dumps(payload or {}).encode(),headers={'Content-Type':'application/json'})
     try:
         with urllib.request.urlopen(req,timeout=40) as r:j=json.load(r)
         if not j.get('ok'):raise RuntimeError('Telegram API rejected request')
@@ -330,7 +344,27 @@ def callback(query,c):
         if not action.isdigit() or int(action)>=len(xs):return 'Неизвестный вариант.'
         text=xs[int(action)]
     return handle({'chat':msg['chat'],'from':sender,'text':text},c)
+def group_update(update):
+    """True for anything that happened in a group, including buttons under our cards there."""
+    query=update.get('callback_query')
+    source=(query or {}).get('message') if query else update.get('message') or update.get('edited_message') or update.get('my_chat_member')
+    return ((source or {}).get('chat') or {}).get('type') in ('group','supergroup')
+
+def process_group_update(update):
+    """Stored once per update id. Replies go through the outbox in worker.py; only the button answer returns here."""
+    import chats
+    with core.connect() as c:
+        chats.schema(c)
+        c.execute('BEGIN IMMEDIATE');event='tg-update:'+str(update['update_id'])
+        cached=c.execute('SELECT result FROM command WHERE id=?',(event,)).fetchone()
+        if cached:return json.loads(cached[0])
+        reply=chats.handle_update(c,update)
+        c.execute('INSERT INTO command VALUES(?,?)',(event,json.dumps(reply,ensure_ascii=False)));c.commit()
+        return reply
+
 def process_update(update):
+    if group_update(update):return process_group_update(update)
+    if not update.get('message') and not update.get('callback_query'):return None  # edits and membership changes in private chats
     with core.connect() as c:
         c.execute('BEGIN IMMEDIATE');event='tg-update:'+str(update['update_id'])
         cached=c.execute('SELECT result FROM command WHERE id=?',(event,)).fetchone()
@@ -355,24 +389,42 @@ def process_update(update):
             if order:core.route(order[0])
         return reply
 
+def answer_button(query,reply=None):
+    text=(reply or {}).get('answer') if isinstance(reply,dict) else None
+    try:call('answerCallbackQuery',{'callback_query_id':query['id'],**({'text':text[:190],'show_alert':len(text)>40} if text else {})})
+    except RuntimeError:pass  # an old press cannot be answered; it must not stop the queue
+
+def saved_offset(update):
+    offset=update['update_id']+1
+    with core.connect() as c:c.execute("INSERT INTO bot_meta VALUES('offset',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(str(offset),))
+    return offset
+
 def main():
     core.init();lock=open(core.ROOT/'data'/'bot.lock','w')
     try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError:print('STOP: another local poller holds lock');return 2
     info=call('getWebhookInfo')
     if info.get('url'):print('STOP: webhook configured; no changes made');return 2
-    me=call('getMe');print('Polling ready for @'+me['username']+'; inbound private registration only',flush=True)
+    me=call('getMe');print('Polling ready for @'+me['username']+'; private chats and project groups',flush=True)
     with core.connect() as c:
+        for key,value in (('username',me['username']),('reads_groups',str(int(bool(me.get('can_read_all_group_messages')))))):
+            c.execute('INSERT INTO bot_meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(key,value))
         r=c.execute("SELECT value FROM bot_meta WHERE key='offset'").fetchone();offset=int(r[0]) if r else 0
     while True:
         try:
-            updates=call('getUpdates',{'offset':offset,'timeout':20,'allowed_updates':['message','callback_query']})
+            updates=call('getUpdates',{'offset':offset,'timeout':20,'allowed_updates':['message','edited_message','callback_query','my_chat_member']})
             for u in updates:
                 # Store update and state atomically. Transport retries may repeat the cached reply, never advance the form twice.
+                if group_update(u):
+                    try:reply=process_update(u)
+                    except sqlite3.OperationalError:raise  # the database is busy: try this update again
+                    except Exception as e:print('Group update skipped: '+type(e).__name__,flush=True);reply=None
+                    if u.get('callback_query'):answer_button(u['callback_query'],reply)
+                    offset=saved_offset(u);continue
                 reply=process_update(u)
                 query=u.get('callback_query');msg=query.get('message',{}) if query else u.get('message',{})
                 ident=(query or u.get('message',{})).get('from',{}).get('id')
-                if query:call('answerCallbackQuery',{'callback_query_id':query['id']})
+                if query:answer_button(query)
                 with core.connect() as c:ui=prompt(ident,c)
                 if reply and msg.get('chat',{}).get('type')=='private' and msg['chat'].get('id')==ident:
                     payload={'chat_id':msg['chat']['id'],**(reply if isinstance(reply,dict) else ui or {'text':reply})}
@@ -381,8 +433,7 @@ def main():
                         payload['message_id']=msg['message_id']
                         call('editMessageText',payload)
                     else:call('sendMessage',payload)
-                offset=u['update_id']+1
-                with core.connect() as c:c.execute("INSERT INTO bot_meta VALUES('offset',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(str(offset),))
+                offset=saved_offset(u)
         except KeyboardInterrupt:break
         except Exception:print('Polling transport failure; retrying without sensitive details',flush=True);time.sleep(5)
 if __name__=='__main__':sys.exit(main())

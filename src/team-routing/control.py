@@ -10,7 +10,7 @@ def alive(pid):
     except OSError:return False
 def main():
     DATA.mkdir(exist_ok=True);action=sys.argv[1] if len(sys.argv)>1 else 'status'
-    for name in ['server','bot']:
+    for name in ['server','bot','worker']:
         file=DATA/(name+'.pid');pid=int(file.read_text()) if file.exists() else None
         if action=='stop':
             if pid and alive(pid):os.kill(pid,signal.SIGTERM)
