@@ -43,7 +43,7 @@ class GearTests(Base):
 
     def test_a_list_is_saved_after_a_yes_and_each_gets_his_part(self):
         self.press('ag:y:' + self.agreed()['id'], 2);quiet = len([1 for _, p in self.sent if p.get('chat_id') == GROUP]);self.say(LIST)
-        ask = self.sort();self.assertEqual(ask.call_args[0][1], '1. Загадка');data = self.keys();self.assertEqual(len(data), 2);self.assertTrue(all(len(d.encode()) <= 64 for d in data))
+        ask = self.sort();self.assertEqual(ask.call_args[0][1], '1. Загадка');self.assertIn('Загадка → Другое', str(self.sent));data = self.keys();self.assertEqual(len(data), 2);self.assertTrue(all(len(d.encode()) <= 64 for d in data))
         self.assertIn('владелец или менеджер', self.press(data[0], 3, chat=2));self.assertEqual(self.rows('SELECT * FROM estimate'), [])
         self.assertEqual(self.press(data[0], 2, chat=2), 'Сохранено');self.assertIn('уже есть решение', self.press(data[0], 2, chat=2));worker.flush()
         items = {i['name']: i for i in json.loads(self.rows('SELECT items FROM estimate')[0]['items'])};self.assertEqual(items['Sony FX6']['qty'], 2);self.assertEqual(items['Загадка']['category'], 'other');self.assertIn('не указано', items['Генератор 60 кВт']['note'])
