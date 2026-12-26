@@ -85,7 +85,7 @@ async function estimate(change){
  let asked=false;const confirmed=()=>{if(asked)return true;asked=true;status.textContent='Список соберётся заново из шаблона. Выберите ещё раз, чтобы продолжить.';return false};
  kind.onchange=reload;city.onchange=reload;
  view.append(field('Формат съёмки',kind),field('Город, для цен и партнёров',city));
- if(!d.format)return;
+ if(!d.format&&!d.saved)return;
  const list=el('div'),total=el('div');
  const count=()=>{dirty=true;sum()};
  const discount=el('input');discount.type='number';discount.min=0;discount.max=90;discount.value=d.discount;discount.oninput=count;
@@ -117,16 +117,19 @@ async function estimate(change){
  const add=el('details');add.append(el('summary','Добавить строку'),field('Что',name),field('Раздел',where),button('Добавить',()=>{if(!name.value.trim())return;const item={category:where.value,name:name.value.trim(),qty:1,on:true,note:'',price:null,price_max:null,currency:'',source:'',checked_at:''};let at=items.findLastIndex(i=>i.category===item.category);items.splice(at<0?items.length:at+1,0,item);name.value='';draw();count()}));
  const save=async template=>{await api('/api/kit/save',{event:EVENT,format:kind.value,city:city.value,items,template,discount:parseInt(discount.value)||0});await estimate();status.textContent=template?'Сохранено. Новые съёмки этого формата начнутся с такого списка.':'Сохранено'};
  draw();sum();
- const texts=el('div');
+ const texts=el('div'),docs=el('div');docs.id='docs';
  view.append(list,total,field('Скидка ренталов на технику, %',discount),field('Валюта для цен, которые вводите вы',money),add,button('Сохранить',()=>save(false),'primary'),button('Сохранить и как шаблон',()=>save(true)),
+  el('h1','Документы для команды'),el('p','Каждому только его часть. Цены видит только продюсер.','muted'),button('Показать документы',async()=>{if(dirty)await save(false);const r=await api('/api/kit/documents',{event:EVENT});cards(document.querySelector('#docs'),r.documents)}),docs,
   el('h1','Сообщения партнёрам'),el('p','Скопируйте и отправьте сами. Бот никому не пишет.','muted'),button('Показать тексты',async()=>{if(dirty)await save(false);await messages(document.querySelector('#texts'))}),texts);
  texts.id='texts';
 }
 async function messages(box){
- const d=await api('/api/kit/messages',{event:EVENT});box.replaceChildren();
- for(const m of d.messages){
+ cards(box,(await api('/api/kit/messages',{event:EVENT})).messages);
+}
+function cards(box,list){
+ box.replaceChildren();for(const m of list){
   const c=el('article',null,'event');c.append(el('div',m.name,'name'),el('div',[m.kind,m.contact].filter(Boolean).join(' · '),'muted'));
-  if(m.missing.length)c.append(el('div','Не заполнено: '+m.missing.join(', '),'warn'));
+  if(m.missing?.length)c.append(el('div','Не заполнено: '+m.missing.join(', '),'warn'));
   c.append(el('pre',m.text),button('Скопировать',async()=>{await navigator.clipboard.writeText(m.text);status.textContent='Скопировано'}));box.append(c);
  }
 }

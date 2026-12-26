@@ -1,10 +1,10 @@
 """Background work of the project groups: voices to text, search for agreements, cards to Telegram, Google Calendar.
 Runs beside server.py and bot.py (control.py starts all three), so a slow model never stops the bot or the site.
 One company is one data folder. The graphics card is shared, so all companies on a machine take turns through one lock file."""
-import fcntl, json, os, sys, tempfile, time
+import fcntl, json, os, re, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, bot, chats, config, core, edits, gcal, kits
+import agreements, ai, bot, chats, config, core, edits, gcal, gear, kits
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
@@ -83,6 +83,33 @@ def analyze_next():
     return True
 
 
+def gear_next():
+    """One list of equipment: read the file, sort by departments, ask the one who decides."""
+    with core.connect() as c:gear.schema(c);g = gear.next_list(c);m = c.execute('SELECT * FROM tg_message WHERE id=?', (g['message_id'],)).fetchone() if g else None
+    if not g:return False
+    text, items = '', []
+    if m and g['file_name']:
+        try:
+            info = bot.call('getFile', {'file_id': m['file_id']});text = gear.file_text(bot.download(info['file_path'], gear.MAX_FILE), g['file_name'])
+        except Exception:
+            with core.connect() as c:
+                tries = g['attempts'] + 1;c.execute('UPDATE gear_list SET attempts=?,status=? WHERE id=?', (tries, 'failed' if tries >= 3 else 'new', g['id']))
+            return True
+    elif m:text = m['text']
+    if text:items = gear.parse(text)
+    good = bool(text) and gear.looks_like_list(items, '' if g['file_name'] else text)
+    if good:
+        try:
+            with Turn():items = gear.ask_departments(items)
+        except ai.BadAnswer:items = [{**i, 'category': i['category'] or 'other'} for i in items]
+    with core.connect() as c:
+        if good:c.execute('UPDATE gear_list SET items=? WHERE id=?', (json.dumps(items, ensure_ascii=False), g['id']));gear.ask(c, c.execute('SELECT * FROM gear_list WHERE id=?', (g['id'],)).fetchone())
+        else:
+            c.execute("UPDATE gear_list SET status='not_a_list' WHERE id=?", (g['id'],))
+            if text is None and re.search(r'техник|оборуд|свет|камер|смет|gear|equip|light', g['file_name'].lower()):chats.tell(c, g['chat_id'], g['order_id'], f"{g['author']} прислал(а) «{g['file_name']}», но текста внутри нет, похоже, это скан или картинка. Если это список техники, попросите прислать его текстом или таблицей.")
+    return True
+
+
 def translate_next():
     """A client's remark into Russian for the manager. The original always stays next to it."""
     with core.connect() as c:
@@ -109,7 +136,7 @@ def remind(c):
 def flush():
     """Send queued cards and texts. At most 8 tries with growing pauses."""
     with core.connect() as c:
-        kits.schema(c);remind(c)
+        gear.schema(c);remind(c)
         rows = c.execute('SELECT * FROM chat_outbox WHERE sent=0 AND attempts<8 AND after<=? ORDER BY id LIMIT 20', (core.now(),)).fetchall()
     sent = 0;blocked = set()
     for row in rows:
@@ -126,10 +153,12 @@ def flush():
             payload = {'text': text[:4000], 'reply_markup': {'inline_keyboard': keyboard}}
             if row['kind'] == 'edit':method = 'editMessageText';payload['message_id'] = p['card_message_id']
         elif row['kind'] == 'replace':method = 'editMessageText';payload['message_id'] = int(row['ref'])
+        elif row['kind'] == 'file':
+            with core.connect() as c:e = chats._event(c, row['ref']);name, caption, table = gear.document(c, e, payload['doc'])
         elif row['kind'] == 'react':method = 'setMessageReaction';payload['message_id'] = int(row['ref'])
         elif row['kind'] == 'whisper':payload['ephemeral_message_parameters'] = {'receiver_user_id': int(row['ref'])}
         if method != 'setMessageReaction':payload['link_preview_options'] = {'is_disabled': True}
-        try:result = bot.call(method, {'chat_id': row['chat_id'], **payload})
+        try:result = bot.send_file(row['chat_id'], name, gear.xlsx(table), caption) if row['kind'] == 'file' else bot.call(method, {'chat_id': row['chat_id'], **payload})
         except Exception as e:
             dead = getattr(e, 'code', None) in (400, 403)
             with core.connect() as c:
@@ -166,7 +195,7 @@ def outage(down):
 def step():
     """One round. Each part fails on its own."""
     busy = False;off = []
-    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
+    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
         try:
             result = part()
             if name in ('stt', 'llm', 'translate'):busy = busy or result

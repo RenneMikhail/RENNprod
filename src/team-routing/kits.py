@@ -8,7 +8,7 @@ import json, re
 from datetime import date, timedelta
 import chats, core, projects
 
-CATEGORIES = {'camera': 'Камеры', 'lens': 'Объективы', 'media': 'Карты памяти', 'power': 'Питание', 'grip': 'Штативы и механика', 'light': 'Свет', 'audio': 'Звук', 'crew': 'Команда', 'other': 'Другое'}
+CATEGORIES = {'camera': 'Камеры', 'lens': 'Объективы', 'media': 'Карты памяти', 'power': 'Питание', 'grip': 'Штативы и механика', 'light': 'Свет', 'electric': 'Генератор и кабель', 'audio': 'Звук', 'video': 'Видеоконтроль', 'art': 'Художка', 'transport': 'Транспорт', 'crew': 'Команда', 'other': 'Другое'}
 PARTNER_KINDS = {'rental': 'Рентал', 'studio': 'Студия', 'crew': 'Съёмочная команда', 'location': 'Локация', 'editor': 'Монтаж', 'other': 'Другое'}
 CURRENCIES = ('RUB', 'EUR', 'USD')
 STALE = timedelta(days=90)
@@ -70,7 +70,7 @@ def _lines(c, kind, city):
     return out
 
 def _clean(items):
-    if not isinstance(items, list) or len(items) > 80:raise ValueError('В списке до 80 строк')
+    if not isinstance(items, list) or len(items) > 300:raise ValueError('В списке до 300 строк')
     out = []
     for i in items:
         if not isinstance(i, dict) or i.get('category') not in CATEGORIES:raise ValueError('Неизвестный раздел')
@@ -128,13 +128,13 @@ def save_estimate(c, actor, event_id, kind, city, items, as_template=False, disc
     schema(c);_event(c, actor, event_id)
     discount = usual_discount(c) if discount is None else discount
     if type(discount) is not int or not 0 <= discount <= 90:raise ValueError('Скидка: целое число от 0 до 90')
-    if kind not in chats.FORMATS:raise ValueError('Выберите формат съёмки')
+    if kind not in chats.FORMATS and (kind or as_template):raise ValueError('Выберите формат съёмки')  # a list sent by the crew may come before the format is known
     items, city = _clean(items), _text(city, 'Город', 120)
     c.execute('BEGIN IMMEDIATE')
     c.execute('INSERT INTO estimate(event_id,format,city,items,updated_at,updated_by,discount) VALUES(?,?,?,?,?,?,?) ON CONFLICT(event_id) DO UPDATE SET discount=excluded.discount,format=excluded.format,city=excluded.city,items=excluded.items,updated_at=excluded.updated_at,updated_by=excluded.updated_by',
               (event_id, kind, city, json.dumps(items, ensure_ascii=False), core.now(), actor['id'], discount))
     c.execute("INSERT INTO kit_setting VALUES('discount',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", (str(discount),))
-    c.execute("UPDATE calendar_event SET format=? WHERE id=?", (kind, event_id))
+    if kind:c.execute("UPDATE calendar_event SET format=? WHERE id=?", (kind, event_id))
     if city:c.execute('UPDATE orders SET city=? WHERE city=? AND id=(SELECT order_id FROM calendar_event WHERE id=?)', (city, chats.NO_CITY, event_id))
     if as_template:
         kept = [{'category': i['category'], 'name': i['name'], 'qty_default': i['qty'], 'optional': not i['on'], 'note': i['note'],
@@ -145,10 +145,10 @@ def save_estimate(c, actor, event_id, kind, city, items, as_template=False, disc
 
 def gear_text(c, e):
     """The list for the group, without prices. Empty when the format is not known."""
-    if e['kind'] != 'shoot' or not e['format']:return ''
+    if e['kind'] != 'shoot':return ''
     has = c.execute("SELECT 1 FROM sqlite_master WHERE name='estimate'").fetchone()
     saved = c.execute('SELECT items FROM estimate WHERE event_id=?', (e['id'],)).fetchone() if has else None
-    items = json.loads(saved['items']) if saved else _lines(c, e['format'], '') if has else []
+    items = json.loads(saved['items']) if saved else _lines(c, e['format'], '') if has and e['format'] else []
     return _list(items, lambda i:i['category'] != 'crew')
 
 def _list(items, wanted):return '\n'.join(f"• {i['name']}: {i['qty']}" for i in items if i['on'] and i['qty'] and wanted(i))

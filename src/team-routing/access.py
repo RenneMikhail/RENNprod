@@ -284,6 +284,7 @@ class AccessMixin:
        '/api/kit/get':lambda:kits.estimate(c,user,g('event'),g('format'),g('city')),
        '/api/kit/save':lambda:kits.save_estimate(c,user,g('event'),g('format'),g('city'),g('items'),g('template') is True,g('discount')),
        '/api/kit/messages':lambda:{'messages':kits.messages(c,user,g('event'))},
+       '/api/kit/documents':lambda:{'documents':gear.documents(c,user,g('event'))},
        '/api/kit/partners':lambda:{'partners':kits.partners(c,user),'kinds':kits.PARTNER_KINDS,'languages':kits.LANGUAGES},
        '/api/kit/partner/save':lambda:kits.save_partner(c,user,p),
        '/api/kit/partner/remove':lambda:kits.remove_partner(c,user,g('id'))}

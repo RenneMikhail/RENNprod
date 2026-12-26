@@ -28,8 +28,13 @@ def download(file_path,limit):
     if len(raw)>limit:raise RuntimeError('Telegram file too large')
     return raw
 
-def call(method,payload=None):
-    req=urllib.request.Request(api()+'/bot'+token()+'/'+method,data=json.dumps(payload or {}).encode(),headers={'Content-Type':'application/json'})
+def send_file(chat_id,name,raw,caption):
+    mark=secrets.token_hex(16);part=lambda head,body:f'--{mark}\r\nContent-Disposition: form-data; {head}\r\n\r\n'.encode()+body+b'\r\n'
+    body=part('name="chat_id"',str(chat_id).encode())+part('name="caption"',caption[:1000].encode())+part(f'name="document"; filename="{name}"\r\nContent-Type: application/octet-stream',raw)+f'--{mark}--\r\n'.encode()
+    return call('sendDocument',body,'multipart/form-data; boundary='+mark)
+
+def call(method,payload=None,kind='application/json'):
+    req=urllib.request.Request(api()+'/bot'+token()+'/'+method,data=payload if isinstance(payload,bytes) else json.dumps(payload or {}).encode(),headers={'Content-Type':kind})
     try:
         with urllib.request.urlopen(req,timeout=40) as r:j=json.load(r)
         if not j.get('ok'):raise RuntimeError('Telegram API rejected request')
@@ -367,6 +372,8 @@ def process_group_update(update):
     import chats
     with core.connect() as c:
         chats.schema(c)
+        import gear
+        gear.schema(c)
         c.execute('BEGIN IMMEDIATE');event='tg-update:'+str(update['update_id'])
         cached=c.execute('SELECT result FROM command WHERE id=?',(event,)).fetchone()
         if cached:return json.loads(cached[0])
@@ -390,7 +397,7 @@ def process_update(update):
             return again
         query=update.get('callback_query');msg=update.get('message',{});ident=(query or msg).get('from',{}).get('id')
         before=c.execute('SELECT step FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-        if query and str(query.get('data','')).startswith('ag:'):
+        if query and str(query.get('data','')).startswith(('ag:','gl:')):
             import chats
             reply={'answer':chats._callback(c,query)}
         else:reply=callback(query,c) if query else handle(msg,c)

@@ -64,6 +64,7 @@ def forget_project(c, order_id):
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='estimate'").fetchone():c.execute('DELETE FROM estimate WHERE event_id IN (SELECT id FROM calendar_event WHERE order_id=?)', (order_id,))
     c.execute("DELETE FROM chat_outbox WHERE kind IN ('card','edit') AND ref IN (SELECT id FROM proposal WHERE order_id=?)", (order_id,))
     c.execute('DELETE FROM private_note WHERE chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)', (order_id,))
+    if c.execute("SELECT 1 FROM sqlite_master WHERE name='gear_list'").fetchone():c.execute('DELETE FROM gear_list WHERE order_id=?', (order_id,))
     for table in ('proposal', 'tg_message', 'tg_chat'):c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
 
 
@@ -329,6 +330,10 @@ def _store(c, bound, m, edited):
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
               (bound['chat_id'], m['message_id'], bound['order_id'], m['from']['id'], _name(m['from']), kind, text, str(file.get('file_id') or '')[:250], int(file.get('duration') or 0),
                None if 'forum_topic_created' in (m.get('reply_to_message') or {}) else (m.get('reply_to_message') or {}).get('message_id'), sent, core.now(), stt, int(not text and stt != 'queued'), m.get('message_thread_id') or 0 if m.get('is_topic_message') else 0))
+    row = c.execute('SELECT id FROM tg_message WHERE chat_id=? AND tg_message_id=?', (bound['chat_id'], m['message_id'])).fetchone()
+    if row and kind in ('text', 'document') and m['message_id'] > 0:
+        import gear
+        gear.notice(c, bound, row['id'], _name(m['from']), m.get('document'), text)
 
 
 # ---------- events and proposals ----------
@@ -411,7 +416,9 @@ def decide(c, actor, proposal_id, yes, name=''):
     e = _event(c, p['event_id'])
     if p['intent'] == 'create':
         _apply(c, e['id'], {}, 'confirmed' if yes else 'cancelled')
-        if yes and e['kind'] == 'shoot':_ask_city(c, p['chat_id'], p['order_id'])
+        if yes and e['kind'] == 'shoot':
+            import gear
+            _ask_city(c, p['chat_id'], p['order_id']);gear.shoot_appeared(c, p['order_id'])
         return 'Подтверждено' if yes else 'Убрано из календаря'
     if p['intent'] == 'update':
         if yes:_apply(c, e['id'], json.loads(p['payload']))
@@ -423,10 +430,13 @@ def decide(c, actor, proposal_id, yes, name=''):
 def _callback(c, query):
     user, message = query.get('from') or {}, query.get('message') or {}
     chat, parts = message.get('chat') or {}, str(query.get('data') or '').split(':')
-    if parts[0] != 'ag' or len(parts) < 2 or user.get('is_bot'):return 'Кнопка недоступна.'
+    if parts[0] not in ('ag', 'gl') or len(parts) < 2 or user.get('is_bot'):return 'Кнопка недоступна.'
     actor = _principal(c, user.get('id'))
     if not actor:return 'Сначала привяжите Telegram в своём кабинете RENN Prod.'
     try:
+        if parts[0] == 'gl':
+            import gear
+            return gear.press(c, actor, message, parts) if len(parts) >= 3 else 'Кнопка недоступна.'
         if parts[1] in ('b', 'new'):
             if actor['role'] not in ('owner', 'manager'):return 'Подключить группу может владелец или менеджер.'
             group = parts[-1] if len(parts) == (3 if parts[1] == 'new' else 4) else ''
