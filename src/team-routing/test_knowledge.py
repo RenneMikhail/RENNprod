@@ -1,6 +1,7 @@
 """The knowledge folder: words for topics and equipment, links between the files, numbers."""
 import unittest
 import knowledge
+from knowledge import calc
 
 
 class WordsTests(unittest.TestCase):
@@ -61,6 +62,46 @@ class FilesTests(unittest.TestCase):
             with self.subTest(format=name):
                 for s in knowledge.load(f'formats/{name}')['stages']:
                     self.assertLessEqual(set(s['joins']) | {d['who'] for d in s['decisions']} | {h['from'] for h in s['handoffs']} | {t for h in s['handoffs'] for t in h['to']}, roles)
+
+    def test_every_fact_has_a_known_source(self):
+        known = {s['id'] for s in knowledge.load('sources')['sources']} | {'inference'}
+        def bases(x):
+            if isinstance(x, dict):yield from ([x['basis']] if 'basis' in x else []);yield from (b for v in x.values() for b in bases(v))
+            if isinstance(x, list):yield from (b for v in x for b in bases(v))
+        for folder in ('roles', 'formats'):
+            for name in knowledge.names(folder):
+                with self.subTest(name=name):
+                    data = knowledge.load(f'{folder}/{name}');self.assertLessEqual(set(bases(data)) | set(data['sources']), known)
+        self.assertLessEqual({l['basis'] for l in knowledge.load('links')['links']} | {m['source'] for m in knowledge.load('camera_modes')['modes']}, known)
+
+    def test_links_agree(self):
+        fields = {f['id'] for f in knowledge.load('fields')['fields']};documents = {d['id'] for d in knowledge.load('documents')['documents']};roles = set(knowledge.names('roles'))
+        for l in knowledge.load('links')['links']:
+            with self.subTest(link=l['id']):
+                self.assertLessEqual(set(l['when_changed']) | set(l['needs']), fields);self.assertLessEqual(set(l['makes']), fields | documents)
+                self.assertLessEqual({*l['tell'], l['confirm']}, roles)
+                if l['calc']:self.assertTrue(callable(getattr(calc, l['calc'])))
+
+
+class CalcTests(unittest.TestCase):
+    def test_footage(self):
+        self.assertEqual(calc.footage_gb(100, 90, spare=1), 67.5)
+        self.assertEqual(calc.footage_gb(100, 90, cameras=2, spare=1), 135)
+        self.assertEqual(calc.bitrate('XAVC S-I', '4K', 25, 'Sony FX3'), 250)
+        self.assertEqual(calc.bitrate('ProRes 422 HQ', 'UHD', 24), 707);self.assertEqual(calc.bitrate('ProRes 422 HQ', 'UHD', 23.98, 'ARRI ALEXA 35'), 817)
+
+    def test_unknown_mode_is_not_guessed(self):
+        self.assertIsNone(calc.bitrate('Blackmagic RAW', '6K', 24, 'Pyxis'));self.assertIsNone(calc.bitrate('XAVC S-I', '4K', 25))
+
+    def test_drives_and_cards(self):
+        self.assertEqual(calc.drives(800), {'size_tb': 1, 'per_copy': 1, 'total': 3});self.assertEqual(calc.drives(950)['size_tb'], 2)
+        self.assertEqual(calc.drives(20000), {'size_tb': 16, 'per_copy': 2, 'total': 6});self.assertEqual(calc.cards(250, 120, 160, cameras=2), 4)
+        self.assertEqual(calc.copy_hours(900, 250), 2.0)
+
+    def test_minutes_power_upload_day(self):
+        self.assertEqual(calc.record_minutes(10, 'interview', cameras=2), 20);self.assertIsNone(calc.record_minutes(10))
+        self.assertEqual(calc.power([(600, 4), (300, 2)], 3500), {'need_w': 3000, 'limit_w': 2800, 'fits': False});self.assertIsNone(calc.power([(600, 1)])['fits'])
+        self.assertTrue(calc.upload(6, 12)['fits']);self.assertEqual(calc.day_minutes(20, 15), 540)
 
 
 class QuestionsTests(unittest.TestCase):
