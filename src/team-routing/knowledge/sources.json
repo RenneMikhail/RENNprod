@@ -1401,6 +1401,38 @@
    "level": "weak",
    "who": "Питер Бьюик",
    "kind": "book"
+  },
+  {
+   "id": "white",
+   "title": "«Творческая звукозапись»",
+   "url": "https://www.soundonsound.com/author/paul-white?page=5",
+   "level": "expert",
+   "who": "Пол Уайт, журнал Sound on Sound",
+   "kind": "book"
+  },
+  {
+   "id": "gibson",
+   "title": "«Искусство сведения»",
+   "url": "https://www.routledge.com/The-Art-of-Mixing-A-Visual-Guide-to-Recording-Engineering-and-Production/Gibson/p/book/9781041104759",
+   "level": "expert",
+   "who": "Дэвид Гибсон, автор учебника по сведению",
+   "kind": "book"
+  },
+  {
+   "id": "mix_interviews",
+   "title": "Файл без обложки, автор книги не указан",
+   "url": "",
+   "level": "weak",
+   "who": "Сборник интервью со звукорежиссёрами",
+   "kind": "book"
+  },
+  {
+   "id": "waves",
+   "title": "Руководство по аранжировке, продюсированию и сведению",
+   "url": "",
+   "level": "weak",
+   "who": "Waves, производитель программ для звука",
+   "kind": "book"
   }
  ],
  "levels": {
