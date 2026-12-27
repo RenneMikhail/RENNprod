@@ -60,7 +60,9 @@ def right(got, want):
             try:
                 if abs(float(answer) - value) > 0.01:return False
             except (TypeError, ValueError):return False
-        elif value in ('yes', 'no') or len(value) == 1:
+        elif len(value) == 1:  # a letter of the choice, alone or before its text
+            if not re.match(r'\W*(?:автор\s+)?' + value + r'(?!\w)', str(answer).lower()):return False
+        elif value in ('yes', 'no'):
             if str(answer).strip().lower() != value:return False
         elif value not in str(answer).lower():return False
     return True
@@ -87,9 +89,9 @@ def ask(url, model, question, want):
 
 
 def main():
-    p = argparse.ArgumentParser();p.add_argument('model');p.add_argument('--url', default='http://127.0.0.1:1234/v1');p.add_argument('--out')
+    p = argparse.ArgumentParser();p.add_argument('model');p.add_argument('--url', default='http://127.0.0.1:1234/v1');p.add_argument('--out');p.add_argument('--skip', type=int, default=0, help='leave out the first N tasks')
     a = p.parse_args();rows = []
-    for name, group, question, want in TASKS:
+    for name, group, question, want in TASKS[a.skip:]:
         try:answer, seconds, usage = ask(a.url, a.model, question, want)
         except OSError as e:answer, seconds, usage = {'error': str(e)}, 0, {}
         ok = right(answer, want);rows.append({'id': name, 'group': group, 'ok': ok, 'seconds': round(seconds, 1), 'tokens': usage.get('completion_tokens'), 'prompt_tokens': usage.get('prompt_tokens'), 'answer': answer, 'want': want})
