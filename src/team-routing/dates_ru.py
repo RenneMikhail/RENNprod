@@ -132,6 +132,13 @@ def resolve_date(expr, sent, current=None):
     return None
 
 
+def after_move(words, day, was):
+    """«В пятницу не выходит, перенос на вторник» is the Tuesday after that Friday, not the nearest one."""
+    t = _norm(words)
+    if re.search(r'\d|следующ|\bэт(?:от|у|о)|ближайш|раньше|через|завтра|сегодня', t) or _ordinal_day(t) or len(_weekdays(t)) != 1 or day >= was:return day
+    return was + timedelta(days=(day.weekday() - was.weekday()) % 7 or 7)
+
+
 def full_date(words, text):
     """The model quotes «в пятницу», the message says «в пятницу 22 января»: the number is put back. Two different numbers beside the day leave the words as they are."""
     t = _norm(words);stem = next((s for s, _ in WEEKDAYS if s in t), None) or next((w for w in SHORT_DAYS if re.search(rf'\b{w}\b', t)), None)

@@ -29,8 +29,22 @@ class PracticeTest(unittest.TestCase):
 
     def test_a_broken_camera_is_a_swap(self):self.assertEqual(facts._swap('FX3 в ремонте, беру FX6'), {'old': 'FX3', 'new': 'FX6'})
 
+    def test_what_a_question_is_about(self):
+        for text in ('куда ставить камеру на интервью, на уровень глаз?', 'что делать с шумной вентиляцией?', 'как снимать против солнца?'):self.assertTrue(answers.CRAFT.search(text), text)
+        for text in ('где парковаться?', 'куда подъехать?', 'где снимаем?'):self.assertFalse(answers.CRAFT.search(text), text)
+        self.assertIn('паспорт', answers._special('place', 'что нужно для входа?')[0])
+
+    def test_a_weekday_after_the_old_day(self):
+        self.assertEqual(dates_ru.after_move('на вторник', date(2027, 1, 12), date(2027, 1, 22)), date(2027, 1, 26));self.assertEqual(dates_ru.after_move('29 января', date(2027, 1, 12), date(2027, 1, 22)), date(2027, 1, 12))
+
+    def test_parts_of_one_message(self):
+        import agreements as a
+        self.assertIn('репетиция', a._clause('Репетиция 20-го в 18:00, съёмка на следующий день в 12:00', '20-го', 'в 18:00'));self.assertNotIn('съёмка', a._clause('Репетиция 20-го в 18:00, съёмка на следующий день в 12:00', '20-го', 'в 18:00'))
+        self.assertEqual(a._fuller('Бауманская 7', 'клиника на Бауманской 7, третий этаж'), 'Бауманская 7, третий этаж');self.assertTrue(a.ONE_MORE.search('добавляем второй день'))
+        self.assertEqual(facts._things('в список ещё два софтбокса и кольцевую')[0], {'name': 'софтбокса', 'qty': 2})
+
     def test_the_special_word_of_a_question(self):
-        self.assertEqual(answers._special('place', 'где парковаться?'), ['парков']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
+        self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 
 
 if __name__ == '__main__':unittest.main()
