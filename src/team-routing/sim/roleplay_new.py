@@ -65,7 +65,7 @@ def private():
     for p, text, want in ((NINA, 'мне к скольки быть?', r'11:00'), (GLEB, 'куда едем', r'адовая'), (SVETA, 'до скольки пишем?', r'14:00'), (TIM, 'кто звук пишет?', r'Света'), (MAX, 'а когда мне скинут исходники', r'менеджер|скин|матери'), (SVETA, 'сколько мне заплатят?', r'18|менеджер'), (NINA, 'парковка есть?', r'менеджер'), (IGOR, 'какая камера вместо третьей?', r'Pyxis|менеджер'), (LENA, 'кто молчит?', r'ответили|•')):
         n = len(LOG);p.bot(text, T if p.topic(T) else None);work();check(f'{p.role}: «{text}»', told(p, want, n), bot_said(n, p))
     for p, text in ((GLEB, 'как поставить свет на двух человек, чтобы не было теней на фоне?'), (SVETA, 'как правильно крепить петличку, чтобы не шуршала одежда?'), (MAX, 'как лучше резать диалог, чтобы стык был незаметный?'), (TIM, 'посоветуй, как снять перебивки на интервью'), (NINA, 'как убрать блеск с лица у гостя?')):
-        n = len(LOG);p.bot(text, T if p.topic(T) else None);work();check(f'Ремесло: «{text}»: ответ из базы с источником или менеджеру', told(p, '📖|менеджер', n), bot_said(n, p))
+        n = len(LOG);p.bot(text, T if p.topic(T) else None);work();check(f'Ремесло: «{text}»: ответ из базы с источником или менеджеру', told(p, 'позади героев|менеджер' if 'двух человек' in text else '📖|менеджер', n), bot_said(n, p))
     n = len(LOG);last_voice(NINA, 'Слушай, а адрес какой, я забыла', T if NINA.topic(T) else 'Анкета');check('Вопрос голосом в личке', told(NINA, 'адовая', n), bot_said(n, NINA))
     n = len(LOG);TIM.bot('я заболел, не смогу 21-го', T if TIM.topic(T) else None);work();check('«Я заболел» дошло до менеджера', told(LENA, 'забол', n), bot_said(n))
 

@@ -113,7 +113,7 @@ def freely():
     for p in (DENIS, RUSLAN, KATYA, OLEG, ANYA):p.answer_all()
     for p, texts in ((DENIS, ['Во сколько завтра приезжать?', 'Какой адрес?', 'Кто на звуке?']), (RUSLAN, ['что по технике, все заказали?', 'Есть грузовой лифт?']), (KATYA, ['Когда будет материал?', 'Где исходники?']), (OLEG, ['когда забирают технику?', 'Кому выставить счет?']), (ANYA, ['Кто ещё не ответил?', 'Напомни Руслану про свет', 'Сколько стоит вся техника?', 'Перенеси созвон на 18:00'])):
         for t in texts:
-            n = len(LOG);p.bot(t, 'Фильм про мозг' if p.topic('Фильм про мозг') else None);check(f'{p.role} спросил: {t}', any(e['who'] == 'бот' and e['chat'] == p.tg and e['method'] == 'sendMessage' and not any(x in e['text'] for x in ('вопросов к вам нет', 'Не понял', 'Выберите ваши', 'нажмите «Анкета»')) for e in LOG[n:]), [e['method'] + ': ' + e['text'][:220] for e in LOG[n:] if e['who'] == 'бот'])
+            n = len(LOG);p.bot(t, 'Фильм про мозг' if p.topic('Фильм про мозг') else None);check(f'{p.role} спросил: {t}', any(e['who'] == 'бот' and e['chat'] == p.tg and e['method'] == 'sendMessage' and not any(x in e['text'] for x in ('вопросов к вам нет', 'Не понял', 'Выберите ваши', 'нажмите «Анкета»')) and re.search({'что по технике, все заказали?': 'Aputure', 'когда забирают технику?': r'менеджер|\d:\d\d', 'Какой адрес?': r'\d'}.get(t, ''), e['text']) for e in LOG[n:]), [e['method'] + ': ' + e['text'][:220] for e in LOG[n:] if e['who'] == 'бот'])
     for text in ('Съёмки', 'Предложения', 'Занятость'):DENIS.bot(text)
     DENIS.bot('Съёмки', 'Фильм про мозг');DENIS.say(FILM, '/events');RUSLAN.say(FILM, '/roles');work()
 

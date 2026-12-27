@@ -100,6 +100,10 @@ class PracticeTest(unittest.TestCase):
         for text in ('до скольки пишем?', 'кто звук пишет?', 'во сколько запись?'):self.assertEqual(answers._special('when', text), [], text)
         q = 'как снять часы, чтобы не было бликов на стекле?';top = knowledge.sayings(q, ())[0];self.assertIn('палатк', top['text']);self.assertTrue(knowledge.exact(q, top))
 
+    def test_technique_and_when(self):
+        for text in ('что по технике, все заказали?', 'когда забирают технику?', 'какой адрес?'):self.assertEqual(answers._special('gear', text), [], text)
+        self.assertTrue(answers.WHEN.search('когда забирают технику?'));self.assertFalse(answers.MOMENT.search('Денис камера, Руслан свет, Олег техника'));self.assertTrue(answers.MOMENT.search('технику заберу в восемь'))
+
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 

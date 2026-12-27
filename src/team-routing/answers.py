@@ -145,10 +145,14 @@ def _waiting(c, ident, order, text):
 
 def _quote(r):return f"{r['author_name']}, {date.fromisoformat(r['sent_at'][:10]).day} {chats.MONTHS[int(r['sent_at'][5:7]) - 1]}: «{' '.join(r['text'].split())[:300]}»"
 
-def _talk(c, order, stems, least=1):
+WHEN = re.compile(r'\bкогда\b|\b(?:во|до|к|ко|со?) ?скольки?\b|\bкакого числа\b|\bв какой день\b', re.I)
+MOMENT = re.compile(r'\d|понедел|вторник|\bсред[уыа]|четверг|пятниц|суббот|воскрес|завтра|сегодня|\bутр|вечер|полдень|полов|\bчас|\b(?:до|после|с|к|в) (?:' + '|'.join(w for w in dates_ru.NUMBERS) + r')\b', re.I)
+
+def _talk(c, order, stems, least=1, asked=''):
     """What people have already written about it in the group, word for word. Questions and lists do not count."""
     for r in c.execute("SELECT author_name,text,sent_at FROM tg_message WHERE order_id=? AND private=0 AND text!='' ORDER BY id DESC LIMIT 400", (order,)).fetchall():
         low = r['text'].lower().replace('ё', 'е')
+        if WHEN.search(asked) and not MOMENT.search(r['text']) or re.search(r'\bсколько\b', asked, re.I) and not re.search(r'\d|\b(?:' + '|'.join(dates_ru.NUMBERS) + r')\b', r['text'], re.I):continue  # «когда» is answered by a day or an hour, «сколько» by a number
         if not is_question(r['text']) and '?' not in r['text'] and len(r['text']) < 600 and sum(bool(re.search(rf'\b(?:{s})', low)) for s in stems) >= least:return _quote(r)
     return ''
 
@@ -159,11 +163,11 @@ def _stems(text):
 def _return(c, ident, order, text):
     """When the equipment is given out and comes back: what the rental answered, else what was said in the group."""
     row = c.execute("SELECT answer FROM shoot_ask WHERE order_id=? AND question='rental.3' AND status='answered' ORDER BY id DESC LIMIT 1", (order,)).fetchone() if c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone() else None
-    return 'Рентал: ' + row['answer'] if row else _talk(c, order, ['возврат', 'вернуть', 'забираем', 'забрать технику', 'выдач']) or None
+    return 'Рентал: ' + row['answer'] if row else _talk(c, order, ['возврат', 'вернуть', 'забираем', 'забрать технику', 'выдач'], 1, text) or None
 
 FACTS = {'return': _return, 'when': _when, 'place': _place, 'who': _who, 'gear': _gear, 'files': _files, 'deadline': _deadline, 'cost': _cost, 'waiting': _waiting}
 
-USUAL = re.compile(r'\bсколь|\bпиш[еу]|\bпис[аь]|\bзапис|съем|снима|снять|встреч|площад|студи|адрес|место|мест|начин|начал|законч|заканч|конч|работа|приез|приех|подъе|сбор|завтра|сегодн|команд|отвеча|техник|оборуд|камер|свет|список|спис|возвра|забир|забра|приход|прийти|смен|день|числ|времен|проект|созвон|нужн|наш|берем|везем|ближай|расписан|план|дальше|кино|звук|монтаж|грим|ехать|доехать|добра|будем|быть|январ|феврал|март|апрел|июн|июл|август|сентяб|октяб|нояб|декаб|понедел|вторник|сред|четверг|пятниц|суббот|воскрес|гафер|операт|режисс|продюс|звукор|менедж|стилист|водител|артист|актер|телефон|контакт')
+USUAL = re.compile(r'заказ|\bсколь|\bпиш[еу]|\bпис[аь]|\bзапис|съем|снима|снять|встреч|площад|студи|адрес|место|мест|начин|начал|законч|заканч|конч|работа|приез|приех|подъе|сбор|завтра|сегодн|команд|отвеча|техник|оборуд|камер|свет|список|спис|возвра|забир|забра|приход|прийти|смен|день|числ|времен|проект|созвон|нужн|наш|берем|везем|ближай|расписан|план|дальше|кино|звук|монтаж|грим|ехать|доехать|добра|будем|быть|январ|феврал|март|апрел|июн|июл|август|сентяб|октяб|нояб|декаб|понедел|вторник|сред|четверг|пятниц|суббот|воскрес|гафер|операт|режисс|продюс|звукор|менедж|стилист|водител|артист|актер|телефон|контакт')
 
 SAID_AS = (('вход[аеу]?\\b(?<!где вход)|войти|пройти|попасть', 'пропуск|паспорт|охран|домофон|вход|проходн'), ('корм|обед|еда\\b|питани|поесть', 'обед|корм|питани|кейтер|еда\\b|перекус'), ('формат|разрешени|кадров|фпс|fps', '4к|4k|uhd|fullhd|1080|prores|raw|формат|\\d\\d ?(?:кадр|fps|к/с)'),
            ('жив[её]м|ночу|гостиниц|отел', 'живем|отел|гостиниц|номер[аы]? |апартамент'), ('обув', 'обув|сапог|кроссовк|ботинк|тапоч|бахил|сменк'), ('туалет|санузел', 'туалет|санузел|уборн|биотуалет'), ('интернет|вай-?фай|wi-?fi', 'интернет|вай-?фай|wi-?fi'), ('погод|дожд', 'погод|дожд|снег|мороз|градус'), ('розетк|электрич|питание для света|мощност', 'розетк|фаз[аыу]|ампер|электрич|генератор|квт'), ('гримерк|переоде', 'гримерк|гримваген|переоде|раздевалк'), ('лифт|грузов', 'лифт|пандус|грузов'),
@@ -172,15 +176,15 @@ SAID_AS = (('вход[аеу]?\\b(?<!где вход)|войти|пройти|п
 def _special(kind, text):
     """The words that make this question its own, each with what people say instead: «парковаться», «домофон»."""
     low = text.lower().replace('ё', 'е');near = [(ask, said) for ask, said in SAID_AS if re.search(rf'\b(?:{ask})', low)]
-    return [said for _, said in near] + [re.escape(s) for s in _stems(text) if not USUAL.search(s) and not any(re.match(ask, s) for ask, _ in near)]
+    return [said for _, said in near] + [re.escape(s) for w in re.findall(r'[а-яa-z0-9-]{4,}', low) for s in _stems(w) if not USUAL.search(w) and not USUAL.search(s) and not any(re.match(ask, s) for ask, _ in near)]
 
 def find(c, ident, order, kind, text):
     """The answer from the facts of the project, or None."""
-    if kind in ('place', 'gear', 'who', 'when', 'return', 'bill', '', 'other') and (own := _special(kind, text)) and (said := _talk(c, order, own, (len(own) + 1) // 2)):return 'Об этом писали в группе:\n' + said  # «где парковаться» is not about the address
+    if kind in ('place', 'gear', 'who', 'when', 'return', 'bill', '', 'other') and (own := _special(kind, text)) and (said := _talk(c, order, own, (len(own) + 1) // 2, text)):return 'Об этом писали в группе:\n' + said  # «где парковаться» is not about the address
     found = FACTS[kind](c, ident, order, text) if kind in FACTS else None
     if found or kind in ('when', 'waiting', 'cost'):return found
     if kind == 'files':said = _talk(c, order, ['залил', 'залит', 'выложил', 'исходник'])
-    else:stems = _stems(text);said = _talk(c, order, stems, 2) if len(stems) > 1 else ''  # one common word proves nothing
+    else:stems = _stems(text);said = _talk(c, order, stems, 2, text) if len(stems) > 1 else ''  # one common word proves nothing
     return 'Об этом писали в группе:\n' + said if said else None
 
 
@@ -292,6 +296,7 @@ def pick(text, own=()):
     top = rows[0] if rows[0].get('when') and near(rows[0]) >= 2 else None  # advice for exactly this trouble
     if x and near(x) >= 2 and (not top or x is top or near(x) > near(top)):return x  # the question and the rule speak of the same two things: no need to doubt
     if not top and rows[0].get('when') and near(rows[0]):top = rows[0]
+    if x and knowledge.exact(text, x) and near(x) >= 2:return x
     if top and knowledge.exact(text, top):return top  # the very trouble, named by a word that almost no other advice has: a small judge only spoils it
     tries = [y for y in (top, x, *(r for r in rows[:3] if r.get('when') and near(r) >= 2)) if y];seen = []
     for y in tries:
