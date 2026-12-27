@@ -1413,11 +1413,115 @@
    "level": "weak",
    "who": "Питер Бьюик",
    "kind": "book"
+  },
+  {
+   "id": "white",
+   "title": "«Творческая звукозапись»",
+   "url": "https://www.soundonsound.com/author/paul-white?page=5",
+   "level": "expert",
+   "who": "Пол Уайт, журнал Sound on Sound",
+   "kind": "book"
+  },
+  {
+   "id": "gibson",
+   "title": "«Искусство сведения»",
+   "url": "https://www.routledge.com/The-Art-of-Mixing-A-Visual-Guide-to-Recording-Engineering-and-Production/Gibson/p/book/9781041104759",
+   "level": "expert",
+   "who": "Дэвид Гибсон, автор учебника по сведению",
+   "kind": "book"
+  },
+  {
+   "id": "mix_interviews",
+   "title": "Файл без обложки, автор книги не указан",
+   "url": "",
+   "level": "weak",
+   "who": "Сборник интервью со звукорежиссёрами",
+   "kind": "book"
+  },
+  {
+   "id": "waves",
+   "title": "Руководство по аранжировке, продюсированию и сведению",
+   "url": "",
+   "level": "weak",
+   "who": "Waves, производитель программ для звука",
+   "kind": "book"
+  },
+  {
+   "id": "arnheim",
+   "title": "«Искусство и визуальное восприятие»",
+   "url": "https://www.ucpress.edu/books/art-and-visual-perception-second-edition/paper",
+   "level": "expert",
+   "who": "Рудольф Арнхейм, психолог искусства",
+   "kind": "book"
+  },
+  {
+   "id": "itten",
+   "title": "«Искусство цвета»",
+   "url": "https://monoskop.org/Itten",
+   "level": "expert",
+   "who": "Иоханнес Иттен, преподаватель Баухауса",
+   "kind": "book"
+  },
+  {
+   "id": "weinschenk",
+   "title": "«100 принципов дизайна», в основном о сайтах",
+   "url": "https://oreilly.com/library/view/100-things-every/9780132658638",
+   "level": "expert",
+   "who": "Сьюзан Уэйншенк, психолог",
+   "kind": "book"
+  },
+  {
+   "id": "blogger_workshop",
+   "title": "«Сними как блогер»",
+   "url": "",
+   "level": "weak",
+   "who": "Слайды воркшопа, автор не указан",
+   "kind": "book"
+  },
+  {
+   "id": "safronova",
+   "title": "«Сторителлинг как формат дата-историй», статья",
+   "url": "",
+   "level": "weak",
+   "who": "Н. С. Сафронова, Л. В. Иванова",
+   "kind": "book"
+  },
+  {
+   "id": "alekseev",
+   "title": "«Элементарная теория музыки», учебник",
+   "url": "",
+   "level": "weak",
+   "who": "Б. Алексеев, А. Мясоедов",
+   "kind": "book"
+  },
+  {
+   "id": "gurevich",
+   "title": "«Цвет и его измерение»",
+   "url": "",
+   "level": "weak",
+   "who": "М. М. Гуревич, автор работ об измерении цвета",
+   "kind": "book"
+  },
+  {
+   "id": "judd",
+   "title": "«Цвет в науке и технике»",
+   "url": "https://wellcomecollection.org/works/qxtzhatn",
+   "level": "expert",
+   "who": "Дин Джадд и Гюнтер Вышецки, учёные, наука о цвете",
+   "kind": "book"
+  },
+  {
+   "id": "starmer",
+   "title": "«Цвет. Энциклопедия», для интерьеров",
+   "url": "",
+   "level": "weak",
+   "who": "Анна Стармер",
+   "kind": "book"
   }
  ],
  "levels": {
   "official": "Гильдия, профсоюз, вуз, госорган, вещатель или сам производитель",
   "expert": "Названный человек с большими работами или профессиональный журнал",
-  "weak": "Блог студии, продавца или сервиса: годится как подсказка, не как правило"
+  "weak": "Блог студии, продавца или сервиса либо книга, издание которой проверить не удалось: годится как подсказка, не как правило"
  }
 }
