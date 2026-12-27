@@ -55,6 +55,11 @@ class PracticeTest(unittest.TestCase):
         self.assertEqual(a._fuller('Лесная 14к2', 'Циклорама на Лесной 14к2'), 'Циклорама, Лесная 14к2')
         self.assertTrue(facts.MONEY.search('свет и я за 40'));self.assertFalse(facts.MONEY.search('доедем за 40 минут'))
 
+    def test_a_lens_and_an_office(self):
+        import agreements as a
+        s = facts._swap('вместо 35 мм возьму 24-70');self.assertIn('35', s['old']);self.assertIn('24-70', s['new'])
+        self.assertEqual(a._whose('офис', {'text': 'в нашем офисе', 'author_name': 'Алла'}), 'офис (пишет Алла)');self.assertEqual(a._whose('Лесная 5', {'text': 'у нас', 'author_name': 'Алла'}), 'Лесная 5')
+
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 
