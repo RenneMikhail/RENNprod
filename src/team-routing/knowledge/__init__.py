@@ -129,7 +129,7 @@ def sayings(question, own=(), limit=10):
 
 def exact(question, x):
     """The trouble in the question is named by the advice itself with a rare word, and the question is short."""
-    want = _stems(question);return len(want) <= 3 and any(sum(w in stems for _, stems in _sayings()[0]) <= 2 for w in want & _stems(x.get('when') or ''))
+    want = _stems(question);return len(want & _stems(x.get('when') or '')) >= 3 or len(want) <= 3 and any(sum(w in stems for _, stems in _sayings()[0]) <= 2 for w in want & _stems(x.get('when') or ''))
 
 def source_name(basis):return next((s['title'] for s in load('sources')['sources'] + load('practice')['sources'] if s['id'] == basis), basis)
 

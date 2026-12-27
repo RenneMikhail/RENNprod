@@ -96,6 +96,10 @@ class PracticeTest(unittest.TestCase):
         for text, yes in (('мой день теперь 30', True), ('смена теперь 12 часов', False), ('съёмочный день будет 30 января', False)):self.assertEqual(bool(facts.MONEY.search(text)), yes, text)
         self.assertTrue(a._is_rate('мой день теперь 30'));self.assertIn('сапог', answers._special('gear', 'какая обувь?')[0]);self.assertTrue(answers.YESNO.search('там есть туалет?'))
 
+    def test_to_write_is_an_ordinary_word(self):
+        for text in ('до скольки пишем?', 'кто звук пишет?', 'во сколько запись?'):self.assertEqual(answers._special('when', text), [], text)
+        q = 'как снять часы, чтобы не было бликов на стекле?';top = knowledge.sayings(q, ())[0];self.assertIn('палатк', top['text']);self.assertTrue(knowledge.exact(q, top))
+
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 
