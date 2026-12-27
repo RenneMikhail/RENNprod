@@ -90,6 +90,12 @@ class PracticeTest(unittest.TestCase):
         self.assertEqual(run([{'action': 'cancel', 'ref': 'E1', 'day_words': '25-е'}], '25-е отменяется', events=[e]), [('cancel', None, None, None)])
         self.assertFalse(a._arrival('Да, начинаем в 14', 'Можно нам приехать к двум и начать в 14?'))
 
+    def test_the_last_round(self):
+        import agreements as a
+        self.assertEqual(dates_ru.spoken_times('среда 20-е, пекарня освобождается в 10, закрыть надо к 16')[1], '16:00')
+        for text, yes in (('мой день теперь 30', True), ('смена теперь 12 часов', False), ('съёмочный день будет 30 января', False)):self.assertEqual(bool(facts.MONEY.search(text)), yes, text)
+        self.assertTrue(a._is_rate('мой день теперь 30'));self.assertIn('сапог', answers._special('gear', 'какая обувь?')[0]);self.assertTrue(answers.YESNO.search('там есть туалет?'))
+
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 

@@ -312,7 +312,7 @@ def read(job):
         if kind in ('meeting', 'other') and not seen and re.search(r'\bснима(?:ем|ть)\b(?![^.!?]*\?)', source['text'].lower()) and not re.search(r'обсуд|обсужд|план[её]рк|офис|созв', source['text'].lower()):kind = 'shoot';item['title'] = 'Съёмка'  # «встречаемся на площадке и сразу снимаем»
         values.update(kind=kind, title=_clean(item.get('title'), 80) or chats.KINDS[kind])
         if not day:  # agreed, but the date is not clear: ask people, do not guess
-            if asked and kind in ('shoot', 'call', 'meeting', 'deadline') and not re.search(r'\b(?:карт[ауы]|стира|не \w+(?:ем|им)\b)', source['text'].lower()):out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
+            if asked and kind in ('shoot', 'call', 'meeting', 'deadline') and not re.search(r'\b(?:карт[ауы]|стира|не \w+(?:ем|им)\b)', source['text'].lower()) and not _is_rate(source['text']):out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
             continue
         out.append({'do': 'create', 'values': values, **base})
     _missed(job, out, zone);_named(job, out, talk);out = _one_each(out)
@@ -377,6 +377,8 @@ def _missed(job, out, zone):
             place = _fuller(_tidy(place, text), text)
             if mine:mine['values']['place'] = place
             else:out.append({'do': 'update', 'event_id': shoots[0]['id'], 'values': {'day': '', 'start_time': '', 'end_time': '', 'place': place, 'format': ''}, **base})
+        fresh = [o for o in out if o['do'] == 'create' and o['values'].get('kind') == 'shoot']
+        if street and STREET_NEAR.search(text) and not shoots and len(fresh) == 1 and not fresh[0]['values'].get('place'):fresh[0]['values']['place'] = _fuller(_clean(street[0], 160), text)
         sent = datetime.fromisoformat(m['sent_at']).astimezone(zone)
         days = dates_ru.several_days(text, sent)
         made = next((o for o in out if o['do'] == 'create' and o['values'].get('kind') == 'shoot' and m['id'] in o['source'] and o['values'].get('day') in {d.isoformat() for d in days}), None)
@@ -462,6 +464,10 @@ def _also(job, before, day, zone):
         if m is before:break
         if day and day.day in {int(n) for n in re.findall(r'\b\d{1,2}\b', m['text'])} and dates_ru.resolve_date(m['text'], datetime.fromisoformat(m['sent_at']).astimezone(zone)) == day:return f" … {' '.join(m['text'].split())[:120]}"
     return ''
+
+def _is_rate(text):
+    import facts
+    return bool(facts.MONEY.search(text)) and not re.search(DATE + r'|съ[её]мк|снима|встреч|созвон', text, re.I)  # «мой день теперь 30» is not a day
 
 def _only_day(job, source, zone):
     """The one day that the new messages before this one name, else None."""
