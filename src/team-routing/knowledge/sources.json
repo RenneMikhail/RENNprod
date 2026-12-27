@@ -1369,6 +1369,38 @@
    "level": "weak",
    "who": "М. Н. Бухтеев",
    "kind": "book"
+  },
+  {
+   "id": "zheleznyakov",
+   "title": "«Цвет и контраст»",
+   "url": "https://dic.academic.ru/dic.nsf/ruwiki/918149",
+   "level": "expert",
+   "who": "Валентин Железняков, кинооператор",
+   "kind": "book"
+  },
+  {
+   "id": "donnelly",
+   "title": "«The Spectre of Sound», 2005",
+   "url": "https://eprints.soton.ac.uk/46982",
+   "level": "expert",
+   "who": "K. J. Donnelly, исследователь музыки в кино",
+   "kind": "book"
+  },
+  {
+   "id": "simmons",
+   "title": "«Сторителлинг»",
+   "url": "https://www.getabstract.com/fr/resume/%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%82%D0%B5%D0%BB%D0%BB%D0%B8%D0%BD%D0%B3/14142",
+   "level": "expert",
+   "who": "Аннет Симмонс, автор книг о рассказывании историй",
+   "kind": "book"
+  },
+  {
+   "id": "buick",
+   "title": "«Живой звук»",
+   "url": "",
+   "level": "weak",
+   "who": "Питер Бьюик",
+   "kind": "book"
   }
  ],
  "levels": {

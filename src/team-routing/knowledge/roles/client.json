@@ -123,6 +123,15 @@
    "needs": [],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "client.10",
+   "stage": "brief",
+   "text": "Что зрители уже думают о вас?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "small",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [],
@@ -155,7 +164,8 @@
   "sb_ad",
   "vidpros",
   "borisov",
-  "sokolov_montage2"
+  "sokolov_montage2",
+  "simmons"
  ],
  "experts": [
   {

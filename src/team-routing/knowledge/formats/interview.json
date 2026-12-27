@@ -166,6 +166,11 @@
      "text": "Не сняли общий план, где видно, кто с кем говорит: начало разговора непонятно",
      "basis": "sokolov_montage2",
      "page": 59
+    },
+    {
+     "text": "Героя засыпали вопросами посреди истории: мысль сбилась",
+     "basis": "simmons",
+     "page": 186
     }
    ]
   },
@@ -304,7 +309,8 @@
   "diy_interview",
   "yt_bbc_shoot2",
   "sokolov_montage2",
-  "sokolov_montage1"
+  "sokolov_montage1",
+  "simmons"
  ],
  "experts": [
   {

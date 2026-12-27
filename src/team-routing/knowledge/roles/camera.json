@@ -133,7 +133,8 @@
   "sokolov_basic",
   "sokolov_montage2",
   "sokolov_montage1",
-  "kilpatrick"
+  "kilpatrick",
+  "zheleznyakov"
  ],
  "experts": [
   {
@@ -180,6 +181,11 @@
    "text": "Зеркальный предмет снимайте издалека длинным объективом: закрывать фоном придётся меньше",
    "basis": "kilpatrick",
    "page": 112
+  },
+  {
+   "text": "Сложную панораму разбейте на главные точки: в каждой решите композицию, свет и цвет, потом продумайте переходы",
+   "basis": "zheleznyakov",
+   "page": 127
   }
  ]
 }

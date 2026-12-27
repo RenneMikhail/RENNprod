@@ -78,7 +78,8 @@
   "wrapbook_story",
   "staffmeup",
   "ncta",
-  "postmag"
+  "postmag",
+  "simmons"
  ],
  "experts": [
   {
@@ -92,6 +93,13 @@
    "known": "Survivor, American Ninja Warrior",
    "text": "Когда героя увезли без камеры, историю собрали в монтаже. На площадке правило: камеры не выключать",
    "basis": "wofford"
+  }
+ ],
+ "rules": [
+  {
+   "text": "Чтобы история была про всех, рассказывайте про одного человека с точными деталями",
+   "basis": "simmons",
+   "page": 120
   }
  ]
 }
