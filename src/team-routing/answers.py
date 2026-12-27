@@ -160,6 +160,12 @@ def _stems(text):
     words = [w for w in re.findall(r'[а-яa-z0-9-]{4,}', text.lower().replace('ё', 'е')) if w not in STOP]
     return [w[:min(6, max(4, len(w) - 2))] for w in words]
 
+def _count(c, order, text):
+    """«Сколько у нас камер?»: the message where a number stands right before the thing itself."""
+    m = re.search(r'\bсколько (?:у нас |всего |нам |будет |едет )*([а-яё]{4,})', text, re.I);stems = _stems(m[1]) if m else []
+    if not stems or re.match(r'врем|стои|денег|плат|заплат|снима|пиш|ждать|ехать|длит', m[1].lower()):return ''
+    return _talk(c, order, [rf'(?:\d+|{"|".join(w for w in dates_ru.NUMBERS if w != "час")}) (?:[а-я]+ )?{re.escape(stems[0])}'])
+
 def _return(c, ident, order, text):
     """When the equipment is given out and comes back: what the rental answered, else what was said in the group."""
     row = c.execute("SELECT answer FROM shoot_ask WHERE order_id=? AND question='rental.3' AND status='answered' ORDER BY id DESC LIMIT 1", (order,)).fetchone() if c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone() else None
@@ -182,6 +188,7 @@ def find(c, ident, order, kind, text):
     """The answer from the facts of the project, or None."""
     if kind in ('place', 'gear', 'who', 'when', 'return', 'bill', '', 'other') and (own := _special(kind, text)) and (said := _talk(c, order, own, (len(own) + 1) // 2, text)):return 'Об этом писали в группе:\n' + said  # «где парковаться» is not about the address
     found = FACTS[kind](c, ident, order, text) if kind in FACTS else None
+    if not found and kind not in ('waiting', 'cost') and (many := _count(c, order, text)):return 'Об этом писали в группе:\n' + many
     if found or kind in ('when', 'waiting', 'cost'):return found
     if kind == 'files':said = _talk(c, order, ['залил', 'залит', 'выложил', 'исходник'])
     else:stems = _stems(text);said = _talk(c, order, stems, 2, text) if len(stems) > 1 else ''  # one common word proves nothing

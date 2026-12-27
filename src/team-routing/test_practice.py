@@ -104,6 +104,12 @@ class PracticeTest(unittest.TestCase):
         for text in ('что по технике, все заказали?', 'когда забирают технику?', 'какой адрес?'):self.assertEqual(answers._special('gear', text), [], text)
         self.assertTrue(answers.WHEN.search('когда забирают технику?'));self.assertFalse(answers.MOMENT.search('Денис камера, Руслан свет, Олег техника'));self.assertTrue(answers.MOMENT.search('технику заберу в восемь'))
 
+    def test_how_many(self):
+        from unittest import mock
+        with mock.patch.object(answers, '_talk', side_effect=lambda c, o, stems, *a:stems[0]):
+            p = answers._count(None, 'o', 'сколько у нас камер?');import re
+            self.assertTrue(re.search(p, 'три камеры, одна сверху над столом'));self.assertFalse(re.search(p, 'денис камера'));self.assertEqual(answers._count(None, 'o', 'сколько стоит вся техника?'), '')
+
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 
