@@ -15,7 +15,7 @@ def load(name):
     if ROOT.resolve() not in path.parents:raise ValueError('Нет такого раздела знаний')
     return json.loads(path.read_text(encoding='utf-8'))
 
-def names(folder):return sorted(p.stem for p in (ROOT / folder).glob('*.json'))
+def names(folder):return sorted(p.stem for p in (ROOT / folder).glob('*.json') if not p.name.startswith('.'))  # macOS leaves «._name.json» on external drives
 
 def _norm(text):return re.sub(r'\s+', ' ', str(text).lower().replace('ё', 'е')).strip()
 
