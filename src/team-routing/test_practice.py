@@ -27,6 +27,8 @@ class PracticeTest(unittest.TestCase):
         said = lambda i, who, text:{'id': i, 'author_tg': who, 'author_name': 'А', 'text': text}
         self.assertEqual(facts._find(said(2, 2, 'идёт'), [said(1, 1, 'за смену возьму 25 тысяч')])[0], 'money')
 
+    def test_a_broken_camera_is_a_swap(self):self.assertEqual(facts._swap('FX3 в ремонте, беру FX6'), {'old': 'FX3', 'new': 'FX6'})
+
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 

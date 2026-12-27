@@ -106,7 +106,7 @@ def _arrival(text, before=''):
     if re.search(r'\b(?:перен[оеё]с|сдви[гн]|начн|начин|снимаем|встречаемся|не в )', t):return False
     return bool(re.search(r'\b(?:подъе[дх]|приед|доед|подойд|прид[уе]|прибуд|подтян|опозда|задерж)\w*|\bбуд(?:у|ем)\b(?! \w+ть)', t))
 
-VISITS = {'Осмотр площадки': r'\bосмотр\w*|\b(?:тех)?скаут\w*', 'Просмотр материала': r'\b(?:про|от)смотр\w*|\bпоказ(?!ы)\w*', 'Примерка': r'\bпримерк\w*', 'Репетиция': r'\bрепети\w*', 'Кастинг': r'\bкастинг\w*|\bпроб[ыау]\b',
+VISITS = {'Осмотр площадки': r'\bосмотр\w*|\b(?:тех)?скаут\w*|\b(?:по)?смотреть (?:на )?(?:зал|площадк|локац|студи|помещен|мест)\w*', 'Просмотр материала': r'\b(?:про|от)смотр\w*|\bпоказ(?!ы)\w*', 'Примерка': r'\bпримерк\w*', 'Репетиция': r'\bрепети\w*', 'Кастинг': r'\bкастинг\w*|\bпроб[ыау]\b',
           'Возврат техники': r'\bвозвра\w*', 'Получение техники': r'\b(?:забор|забира\w+|выдач\w+|получ\w+) (?:технику?\w*|свет\w*|камер\w*)', 'Созвон': r'\bсозв\w+|\bзум\w*'}
 
 def _other_visit(text, event):
@@ -115,6 +115,7 @@ def _other_visit(text, event):
     named = [name for name, words in VISITS.items() if re.search(words, text.lower())]
     return named[0] if len(named) == 1 and not re.search(VISITS[named[0]], event['title'].lower()) else None
 
+PERSONAL = re.compile(r'\bдень рождени|\bднюх|\bотпуск|\bу меня (?:свадьб|врач)|\bк врачу\b', re.I)
 HANDS_IN = re.compile(r'\b(?:сдам|сдадим|сда[её]м|отдам|отдадим|пришлю|скину|будет готов\w*|доделаю|закончу)\b.*\b(?:в |к |до |завтра|послезавтра|сегодня)|\b(?:чернов\w*|сборк\w*|монтаж|цветокор|финал\w*)\b.*\b(?:сдам|отдам|пришлю|скину|готов\w*|будет)\b', re.I)
 OTHER = {'call': r'\bсозв\w+|\bзум\w*|\bzoom\b', 'meeting': r'\bвстреч[ауеи]\b', 'deadline': r'\bдедлайн\w*'}
 
@@ -268,6 +269,7 @@ def read(job):
                     out.append({'do': 'update', 'event_id': near['id'], 'quote': ' '.join(told['text'].split())[:220], 'source': [told['id']],
                                 'values': {'day': '', 'start_time': '', 'end_time': '', 'place': _place(item['place'], told['text']), 'format': ''}})
                 continue
+        if end and not start and (event['kind'] == 'deadline' if event else item.get('kind') == 'deadline'):start, end = end, None  # «до 18:00» of a deadline is its hour
         values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _place(item.get('place'), talk + ' ' + (event['place'] if event else '')),
                   'format': item.get('format') if item.get('format') in chats.FORMATS else ''}
         base['unclear'] = time_words if time_words and not start else ''
@@ -283,6 +285,10 @@ def read(job):
         kind = item.get('kind') if item.get('kind') in chats.KINDS else 'other'
         if kind in ('deadline', 'other') and values['format'] and not re.search(r'сда[её]|сдат|сдач|дедлайн|срок|монтаж|чернов|отда|пришл|скин', source['text'].lower()):kind = 'shoot'
         if kind in ('meeting', 'other') and re.search(r'\bсозв[оа]н', (str(item.get('title')) + ' ' + source['text']).lower()):kind = 'call'
+        if kind == 'other' and PERSONAL.search(source['text']):continue  # a birthday is not the work of the project
+        seen = [name for name, look in VISITS.items() if re.search(look, source['text'].lower())]
+        if kind == 'shoot' and len(seen) == 1 and not re.search(r'съ[её]мк|\bснима|\bсним|мотор', source['text'].lower()):kind = 'call' if seen[0] == 'Созвон' else 'meeting';item['title'] = seen[0]
+        if kind in ('meeting', 'other') and not seen and re.search(r'\bснима(?:ем|ть)\b(?![^.!?]*\?)', source['text'].lower()) and not re.search(r'обсуд|обсужд|план[её]рк|офис|созв', source['text'].lower()):kind = 'shoot';item['title'] = 'Съёмка'  # «встречаемся на площадке и сразу снимаем»
         values.update(kind=kind, title=_clean(item.get('title'), 80) or chats.KINDS[kind])
         if not day:  # agreed, but the date is not clear: ask people, do not guess
             if asked and kind in ('shoot', 'call', 'meeting') and not re.search(r'\b(?:карт[ауы]|стира|не \w+(?:ем|им)\b)', source['text'].lower()):out.append({'do': 'ask', 'values': values, 'words': day_words, **base})

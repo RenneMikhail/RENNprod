@@ -75,7 +75,7 @@ def _hello(c, tg_id, order_id):
         if not c.execute("SELECT 1 FROM person_role WHERE telegram_id=? AND order_id=''", (tg_id,)).fetchone():people.start(c, tg_id)
         return
     level = projects.access_level(c, chats._principal(c, tg_id), order_id);does = people.names(c, tg_id, order_id)
-    who = ', '.join(x for x in (projects.LABELS.get(level), does) if x) or 'пока не указана'
+    who = ', '.join(dict.fromkeys(x for x in (projects.LABELS.get(level), does) if x)) or 'пока не указана'
     ahead = c.execute("SELECT * FROM calendar_event WHERE order_id=? AND status='confirmed' AND day>=? ORDER BY day,start_time LIMIT 3", (order_id, datetime.now(timezone.utc).date().isoformat())).fetchall()
     text = f'Проект «{_title(c, order_id)}».\nВаша роль здесь: {who}. Другая роль в этом проекте: /role\n\n' + ('Ближайшее:\n' + '\n\n'.join(chats.describe(e) for e in ahead) + '\n\n' if ahead else '') + 'Сюда приходят вопросы и карточки только по этому проекту. Отвечайте здесь обычным текстом.'
     chats.queue(c, tg_id, 'text', text=text + ('\n\nЗавершить проект и убрать в архив: /done' if level in ('owner', 'manager') else ''), _order=order_id)
