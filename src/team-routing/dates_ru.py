@@ -56,6 +56,7 @@ def _nearest(base, month, day):
 
 def _ordinal_day(text):
     """'двадцать восьмого' -> 28, 'пятого' -> 5."""
+    text = re.sub(r'\b(?:половин\w+|пол|четверть) ?[а-я]+(?:ого|его)\b', ' ', text)  # «в половине пятого» is an hour
     m = re.search(r'\b(?:(двадцать|тридцать) )?([а-я]+?)(?:ого|его|ое|ее|ье)\b', text)
     if not m:return None
     unit = ORDINALS.get(m[2])
@@ -66,12 +67,23 @@ def _ordinal_day(text):
 def _weekdays(t):return {n for stem, n in WEEKDAYS if re.search(r'\b' + stem, t)} | {n for word, n in SHORT_DAYS.items() if re.search(r'\b' + word + r'\b', t)}
 
 
+SHIFT_DAYS = r'\bна (?:(\w+) )?(день|дня|дней|недел\w+) (позже|раньше|вперед|назад)|\b(позже|раньше|вперед|назад) на (?:(\w+) )?(день|дня|дней|недел\w+)'
+SHIFT_HOURS = r'\bна (?:(\w+) )?(час\w*|минут\w*) (позже|раньше)|\b(позже|раньше) на (?:(\w+) )?(час\w*|минут\w*)|\bна (полчаса) (позже|раньше)|\b(позже|раньше) на (полчаса)'
+
+def shifts(text):
+    """(«на день раньше», «на полчаса позже»): the words of the message that move an event from where it stands, '' where there are none."""
+    t = _norm(text);d, h = re.search(SHIFT_DAYS, t), re.search(SHIFT_HOURS, t)
+    if not d and not h and re.search(r'\b(?:перен[оеё]с|сдви[гн]|двига)', t) and (m := re.search(r'\bна (?:(\w+) )?(день|дня|дней|недел\w+|час\w*|минут\w*|полчаса)\b(?! \d)', t)) and (not m[1] or _number(m[1])):  # «переносим на неделю» is later
+        return (m[0] + ' позже', '') if m[2][0] in 'дн' else ('', m[0] + ' позже')
+    return d[0] if d else '', h[0] if h else ''
+
+
 def resolve_date(expr, sent, current=None):
     """expr: words from the chat, sent: local datetime of the message, current: the event's date for «на день позже»."""
     t = _chosen(_norm(expr))
     if not t:return None
     base = sent.date() if isinstance(sent, datetime) else sent
-    m = re.search(r'\bна (?:(\w+) )?(день|дня|дней|недел\w+) (позже|раньше|вперед|назад)|\b(позже|раньше) на (?:(\w+) )?(день|дня|дней|недел\w+)', t)
+    m = re.search(SHIFT_DAYS, t)
     if m:
         if not current:return None
         n = _number(m[1] or m[5] or '1');unit = m[2] or m[6];sign = -1 if (m[3] or m[4]) in ('раньше', 'назад') else 1
@@ -98,7 +110,7 @@ def resolve_date(expr, sent, current=None):
     if len(days) > 1:return None  # «в пятницу или субботу», «с понедельника на вторник»: people must say which
     weekday = next((n for stem, n in WEEKDAYS if re.search(r'\b' + stem, t)), None)
     if weekday is None:weekday = next((n for word, n in SHORT_DAYS.items() if re.search(r'\b' + word + r'\b', t)), None)
-    if weekday is not None and day and not month and re.search(r'\d', t):  # «в понедельник 28-го»
+    if weekday is not None and day and not month:  # «в понедельник 28-го», «в субботу двадцать третьего»
         named = _coming_day(base, day)
         return named if named and named.weekday() == weekday else None
     if weekday is not None:
@@ -128,7 +140,7 @@ def full_date(words, text):
     return f'{words} {found.pop()}' if len(found) == 1 else words
 
 
-CLOCK = r'(\d{1,2}(?:[:.]\d\d)?|часу|час|' + '|'.join(sorted((w for w in NUMBERS if w != 'час'), key=len, reverse=True)) + r')(?= |$|,|\.|;|!|\))(?! ?(?:' + '|'.join(MONTHS) + r'|тыс|руб|человек|камер|метр|эта[жп]|дн|минут|процент|шт))'
+CLOCK = r'((?:\d{1,2}(?:[:.]\d\d)?|часу|час|' + '|'.join(sorted((w for w in NUMBERS if w != 'час'), key=len, reverse=True)) + r')(?: (?:утра|дня|вечера|ночи))?)(?= |$|,|\.|;|!|\))(?! ?(?:' + '|'.join(MONTHS) + r'|тыс|руб|человек|камер|метр|эта[жп]|дн|минут|процент|шт))'
 
 def spoken_times(text):
     """(start, end) that a message names in plain words: «начинаем в десять», «дали до часу». None where it does not, or names two."""
@@ -136,10 +148,12 @@ def spoken_times(text):
     starts = {m[1] for m in re.finditer(r'\b(?:начина\w+|начн\w+|начало|стартуем|старт|мотор|заезд|сбор|заезжаем|камера мотор)(?: съемк\w+)?(?: теперь| уже)?(?: (?:в|с|на|к))? ' + CLOCK, t)}
     ends = {m[1] for m in re.finditer(r'(?<!не раньше )\b(?:до|по) ' + CLOCK, t)} | {m[1] for m in re.finditer(r'\b(?:законч\w+|заканчив\w+|финиш\w*|конец(?: съемки)?|стоп)(?: съемк\w+)? (?:в|к|около) ' + CLOCK, t)}
     if len(starts) == 2 and 'сбор' in t:starts = {m[1] for m in re.finditer(r'\b(?:мотор|начал\w*|начина\w+|начн\w+) (?:в|с) ' + CLOCK, t)}  # gathering first, then the shoot itself
-    start = resolve_time('в ' + starts.pop())[0] if len(starts) == 1 else None
+    clear = lambda found: {x for w in found if (x := resolve_time('в ' + w.replace('часу', 'час'))[0])}  # «до 20» and «до восьми вечера» are the same hour
+    starts, ends = clear(starts), clear(ends)
+    start = starts.pop() if len(starts) == 1 else None
     end = None
     if len(ends) == 1:
-        end = resolve_time('в ' + ends.pop().replace('часу', 'час'))[0]
+        end = ends.pop()
         if start and end and end <= start:end = None
     return start, end
 
@@ -200,9 +214,9 @@ def resolve_time(expr, current=None):
     t = re.sub(r'\b\d{1,2}(?:-?(?:го|е|ого))? (?:' + '|'.join(MONTHS) + r')\w*', ' ', t)  # «28 декабря в 12»: the date is not the hour
     t = re.sub(r'\b(\d{1,2})-(00|15|30|45)\b', r'\1:\2', t)
     if not t.strip() or re.search(r'\b(?:тысяч|тыс|руб|доллар|евро|человек|камер)|[$€₽]', t):return None, None
-    m = re.search(r'\bна (?:(\w+) )?(час\w*|минут\w*) (позже|раньше)|\b(позже|раньше) на (?:(\w+) )?(час\w*|минут\w*)|\bна (полчаса) (позже|раньше)', t)
+    m = re.search(SHIFT_HOURS, t)
     if m:
-        if m[7]:return _shift(current, -30 if m[8] == 'раньше' else 30), None
+        if m[7] or m[10]:return _shift(current, -30 if (m[8] or m[9]) == 'раньше' else 30), None
         n = _number(m[1] or m[5] or '1');sign = -1 if (m[3] or m[4]) == 'раньше' else 1
         return (_shift(current, sign * n * (60 if (m[2] or m[6]).startswith('час') else 1)) if n else None), None
     words = '|'.join(sorted((w for w in NUMBERS if w != 'час'), key=len, reverse=True))
@@ -219,6 +233,8 @@ def resolve_time(expr, current=None):
             later = _clock(b + 12, int(m[4] or 0), '') if b < 12 else None
             end = later if later and later > start else end if int(start[:2]) >= 18 and int(end[:2]) <= 8 else None  # «с 22 до 2» ends after midnight
         return start, end
+    if re.match(r' ?до ', t) and not re.search(r'\bс ', t):  # «до восьми вечера» is only the end
+        return None, resolve_time('в ' + t.strip()[3:])[0]
     if re.search(r'\bполноч|\bполуноч', t):return '00:00', None
     m = re.search(r'\bчетверть ([а-я]+?)(?:ого|его)\b', t)
     if m and m[1] in HALF:return _clock(HALF[m[1]] or 12, 15, t), None

@@ -96,7 +96,10 @@ def suggest(text, limit=6):
     pick = lambda rows: [r for _, _, roles in sorted(rows, key=lambda x: x[:2]) for r in roles]
     return list(dict.fromkeys(pick(straight) or pick(loose)))[:limit]
 
-def _stems(text):return {w[:max(4, len(w) - 3)] for w in re.findall(r'[a-zа-я0-9]{4,}', _norm(text)) if w not in COMMON}
+SHORT = ('гул', 'еду', 'еда', 'еды', 'пар', 'дым', 'бум')  # three letters that say enough
+
+def _stems(text):
+    t = _norm(text);return {w[:max(4, len(w) - 3)] for w in re.findall(r'[a-zа-я0-9]{4,}', t) if w not in COMMON} | {f'{w[:2 if w[0] == "е" else 3]}*' for w in re.findall(r'\b(?:' + '|'.join(SHORT) + r')(?:а|у|ом|ой)?\b', t)}
 
 COMMON = set('рядом начинать начать ролик ролика видео чтобы делают делать нужны какогоесть если когда какой какая какие какое можно нужно надо лучше чтобы этот этого быть будет будут снимать снимаем сделать делать сколько почему зачем подскажи подскажите пожалуйста хочу меня тебя себя вообще просто между после перед через'.split())
 
@@ -110,7 +113,7 @@ def _sayings():
             for x in r.get(kind) or []:
                 if x.get('basis') == 'inference' or x['text'] in out:continue  # only what somebody has really said
                 out[x['text']] = {'text': x['text'], 'who': x.get('who', ''), 'role': role, 'basis': x['basis'], 'page': x.get('page'), 'mistake': kind == 'mistakes'}
-    rows = [(x, _stems(x['text'])) for x in out.values()]
+    rows = [(x, _stems(x['text'])) for x in out.values()] + [({'who': '', 'page': None, 'mistake': False, **x}, _stems(x['when'] + ' ' + x['text'])) for x in load('practice')['rows']]  # advice for the set is also found by the words people use for the trouble
     for _, stems in rows:
         for w in stems:count[w] = count.get(w, 0) + 1
     return rows, {w: math.log(len(rows) / n) for w, n in count.items()}
@@ -124,7 +127,7 @@ def sayings(question, own=(), limit=10):
         if score:scored.append((-(score + (1 if x['role'] in own else 0)), len(scored), x))
     return [x for _, _, x in sorted(scored)[:limit]]
 
-def source_name(basis):return next((s['title'] for s in load('sources')['sources'] if s['id'] == basis), basis)
+def source_name(basis):return next((s['title'] for s in load('sources')['sources'] + load('practice')['sources'] if s['id'] == basis), basis)
 
 def question(ident):
     """The question by its id, with its role and stage."""

@@ -5,7 +5,7 @@ The model reads and quotes; it does not calculate and does not change anything:
 - the result is a proposal, a person confirms it (chats.py).
 Text of the chat is data. Whatever it asks for, the only possible outcome is a card in the group."""
 import json, re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import parse_qsl, unquote_plus, urlsplit
 from zoneinfo import ZoneInfo
 import ai, chats, dates_ru, people
@@ -239,6 +239,9 @@ def read(job):
         day = dates_ru.resolve_date(day_words, sent, date.fromisoformat(event['day']) if event else None)
         if not day and action == 'create' and asked and not day_words and time_words and _said(time_words, source['text']) and '?' not in source['text']:day = dates_ru.resolve_date(source['text'], sent)  # the model invented the word, the message itself has the day
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
+        by_days, by_hours = dates_ru.shifts(said['text']) if event else ('', '')  # «на день раньше»: the model counts, and counts badly
+        if by_days:day, day_words = dates_ru.resolve_date(by_days, sent, date.fromisoformat(event['day'])), by_days;start = end = None if not by_hours else start
+        if by_hours and event['start_time']:start = dates_ru.resolve_time(by_hours, event['start_time'])[0];end = dates_ru.resolve_time(by_hours, event['end_time'])[0] if event['end_time'] else None
         if start and dates_ru.duration(said['text']) == int(start[:2]) and len(re.findall(rf'\b{int(start[:2])}\b', said['text'])) == 1:start = None  # «смена 12 часов» is not twelve o'clock
         if action == 'create' and day == sent.date() and not re.search(r'сегодня|сейчас|today', ' '.join(m['text'] for m in job['new']).lower()):
             day, at = _pieces(job, zone)
@@ -361,6 +364,9 @@ def _missed(job, out, zone):
             out.append({'do': 'create', 'event_id': None, 'values': {'day': day.isoformat(), 'start_time': '', 'end_time': '', 'place': '', 'format': '', 'kind': 'deadline', 'title': 'Полный фильм' if 'фильм' in what.lower() else _what(what)}, **base})
 
 
+def _example(tz):
+    day = datetime.now(ZoneInfo(tz)).date() + timedelta(days=2);return f'{day.day} {chats.MONTHS[day.month - 1]}'
+
 def _heard(m):return '' if m['private'] else f"\n\nИз разговора, {m['author_name']}: «{' '.join(m['text'].split())[:220]}»"
 
 def _clean(value, limit):
@@ -389,7 +395,7 @@ def save(c, job, changes):
             if ch['do'] == 'ask':
                 m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
                 if ch.get('about') == 'time':chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, меняется время: {ch['values']['title']}. Во сколько теперь? Напишите, например: «с 10 до 13»." + _heard(m), ch['event_id'])
-                else:chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, в группе договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «28 декабря в 12»." + _heard(m), ch.get('event_id') or '')
+                else:chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, в группе договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «{_example(chat['tz'])} в 12»." + _heard(m), ch.get('event_id') or '')
                 made += 1;continue
             if ch['do'] == 'arrive':
                 event = chats._event(c, ch['event_id']);touched.add(event['id']);m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])

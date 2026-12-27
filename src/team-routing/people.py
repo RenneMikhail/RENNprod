@@ -45,7 +45,7 @@ def names(c, ident, order=''):
     """The confirmed role in words, or ''."""
     if not c.execute("SELECT 1 FROM sqlite_master WHERE name='person_role'").fetchone():return ''
     r = _role(c, ident, order)
-    return (', '.join(short(x).lower() for x in json.loads(r['roles'])) or r['own']) if r else ''
+    return (', '.join(dict.fromkeys(short(x).lower() for x in json.loads(r['roles']))) or r['own']) if r else ''
 
 def roles(c, ident, order=''):
     r = _role(c, ident, order)
