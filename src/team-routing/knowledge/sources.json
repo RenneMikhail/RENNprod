@@ -1,7 +1,7 @@
 {
  "version": 1,
  "checked": "2026-12-26",
- "how": "Страницы прочитаны через автоматический пересказ, не вручную от начала до конца. Для важного решения откройте ссылку. Страницы самого Netflix не открылись: правила копий и нейросетей взяты у тех, кто их цитирует. Ролики YouTube (id начинается с yt_): прочитана расшифровка, картинку не смотрели; русские расшифровки автоматические, с ошибками. level: кто говорит (см. levels). Подпись inference у факта значит: вывод автора базы, источника нет.",
+ "how": "Страницы прочитаны через автоматический пересказ, не вручную от начала до конца. Для важного решения откройте ссылку. Страницы самого Netflix не открылись: правила копий и нейросетей взяты у тех, кто их цитирует. Ролики YouTube (id начинается с yt_): прочитана расшифровка, картинку не смотрели; русские расшифровки автоматические, с ошибками. level: кто говорит (см. levels). Подпись inference у факта значит: вывод автора базы, источника нет. Книги (kind: book): page это страница файла PDF, текст пересказан своими словами, ссылка ведёт на библиотечную карточку, учебную программу или статью, где книга названа; у книги без url её нет.",
  "sources": [
   {
    "id": "luzi_rental",
@@ -1309,6 +1309,110 @@
    "url": "https://www.youtube.com/watch?v=iqfIuv_uju4",
    "level": "expert",
    "who": "Skan Triki, моушн-дизайнер"
+  },
+  {
+   "id": "borisov",
+   "title": "«Технология создания документального фильма», ознакомительный фрагмент",
+   "url": "",
+   "level": "weak",
+   "who": "С. И. Борисов",
+   "kind": "book"
+  },
+  {
+   "id": "sokolov_basic",
+   "title": "«Монтаж изображения. Простейшие принципы»",
+   "url": "https://www.gikit.ru/sites/default/files/ogpage_files/2023/10/Teoriya_i_praktika_montazha.pdf",
+   "level": "expert",
+   "who": "А. Г. Соколов, автор учебника монтажа из программы ГИКиТ",
+   "kind": "book"
+  },
+  {
+   "id": "sokolov_montage2",
+   "title": "«Монтаж: телевидение, кино, видео», часть 2",
+   "url": "https://www.gikit.ru/sites/default/files/ogpage_files/2023/10/Teoriya_i_praktika_montazha.pdf",
+   "level": "expert",
+   "who": "А. Г. Соколов, автор учебника монтажа из программы ГИКиТ",
+   "kind": "book"
+  },
+  {
+   "id": "sokolov_montage1",
+   "title": "«Монтаж: телевидение, кино, видео», часть 1",
+   "url": "https://www.gikit.ru/sites/default/files/ogpage_files/2023/10/Teoriya_i_praktika_montazha.pdf",
+   "level": "expert",
+   "who": "А. Г. Соколов, автор учебника монтажа из программы ГИКиТ",
+   "kind": "book"
+  },
+  {
+   "id": "sokolov_montage3",
+   "title": "«Монтаж: телевидение, кино, видео», часть 3",
+   "url": "https://www.gikit.ru/sites/default/files/ogpage_files/2023/10/Teoriya_i_praktika_montazha.pdf",
+   "level": "expert",
+   "who": "А. Г. Соколов, автор учебника монтажа из программы ГИКиТ",
+   "kind": "book"
+  },
+  {
+   "id": "shklovsky",
+   "title": "«Как писать сценарии», 1931",
+   "url": "https://fehu.philology.nsc.ru/journals/kis/pdf/CS_21/cs021ogudov.pdf",
+   "level": "expert",
+   "who": "В. Б. Шкловский, писатель, теоретик кино и сценарист",
+   "kind": "book"
+  },
+  {
+   "id": "lobrutto",
+   "title": "«Sound-on-Film», 1994",
+   "url": "https://openlibrary.org/works/OL1986963W?v=3",
+   "level": "expert",
+   "who": "Vincent LoBrutto, интервью со звукорежиссёрами Голливуда",
+   "kind": "book"
+  },
+  {
+   "id": "kilpatrick",
+   "title": "«Свет и освещение», 1988, в основном о фотосъёмке",
+   "url": "https://libcat.library.tamu.edu/Record/in00000560485",
+   "level": "expert",
+   "who": "Дэвид Килпатрик, автор книг о фотографии",
+   "kind": "book"
+  },
+  {
+   "id": "bukhteev",
+   "title": "«Сценарий кино для чайников», ознакомительный фрагмент",
+   "url": "",
+   "level": "weak",
+   "who": "М. Н. Бухтеев",
+   "kind": "book"
+  },
+  {
+   "id": "zheleznyakov",
+   "title": "«Цвет и контраст»",
+   "url": "https://dic.academic.ru/dic.nsf/ruwiki/918149",
+   "level": "expert",
+   "who": "Валентин Железняков, кинооператор",
+   "kind": "book"
+  },
+  {
+   "id": "donnelly",
+   "title": "«The Spectre of Sound», 2005",
+   "url": "https://eprints.soton.ac.uk/46982",
+   "level": "expert",
+   "who": "K. J. Donnelly, исследователь музыки в кино",
+   "kind": "book"
+  },
+  {
+   "id": "simmons",
+   "title": "«Сторителлинг»",
+   "url": "https://www.getabstract.com/fr/resume/%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%82%D0%B5%D0%BB%D0%BB%D0%B8%D0%BD%D0%B3/14142",
+   "level": "expert",
+   "who": "Аннет Симмонс, автор книг о рассказывании историй",
+   "kind": "book"
+  },
+  {
+   "id": "buick",
+   "title": "«Живой звук»",
+   "url": "",
+   "level": "weak",
+   "who": "Питер Бьюик",
+   "kind": "book"
   }
  ],
  "levels": {

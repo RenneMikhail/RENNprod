@@ -326,13 +326,19 @@
   {
    "text": "Участие бренда согласуют долго: у одного клипа было шесть-семь вариантов",
    "basis": "meyers"
+  },
+  {
+   "text": "Когда в соседних кадрах разные объекты, правил стыка почти нет, зато нужны особый вкус и сильные кадры",
+   "basis": "sokolov_montage1",
+   "page": 201
   }
  ],
  "sources": [
   "meyers",
   "npr_moore",
   "ent171_mv",
-  "wrapbook_mv"
+  "wrapbook_mv",
+  "sokolov_montage1"
  ],
  "experts": [
   {

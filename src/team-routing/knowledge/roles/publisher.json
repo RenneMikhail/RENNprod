@@ -75,6 +75,11 @@
   {
    "text": "Сдали одну версию на все площадки",
    "basis": "liddell_reels"
+  },
+  {
+   "text": "Раскрыли весь смысл в заголовке или анонсе: смотреть дальше незачем",
+   "basis": "sokolov_montage3",
+   "page": 80
   }
  ],
  "sources": [
@@ -83,7 +88,8 @@
   "liddell_reels",
   "playstack",
   "tiktok_codes",
-  "youtube_help"
+  "youtube_help",
+  "sokolov_montage3"
  ],
  "experts": [
   {
@@ -103,6 +109,13 @@
    "known": "справка для авторов",
    "text": "Если сил на всё не хватает, начинать с названий, описаний и обложек",
    "basis": "youtube_help"
+  }
+ ],
+ "rules": [
+  {
+   "text": "Анонс можно сделать вопросом, если этот вопрос волнует зрителя, а не только вас",
+   "basis": "sokolov_montage3",
+   "page": 81
   }
  ]
 }
