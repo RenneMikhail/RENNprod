@@ -23,7 +23,7 @@ def invite(person, role):
 def of(group, kind='shoot'):return [e for e in events() if e['project'] == group.title and (not kind or e['kind'] == kind)]
 def one(group, day, start, end='', kind='shoot'):
     es = of(group, kind);return len(es) == 1 and (es[0]['day'], es[0]['start_time']) == (day, start) and (not end or es[0]['end_time'] == end)
-def told(person, words, since=0):return any(e['who'] == 'бот' and e['chat'] == person.tg and re.search(words, e['text'], re.I) for e in LOG[since:])
+def told(person, words, since=0):return any(e['who'] == 'бот' and e['chat'] == person.tg and re.search(words, e['text'], re.I | re.S) for e in LOG[since:])
 def bot_said(since, person=None):return [e['text'][:200] for e in LOG[since:] if e['who'] == 'бот' and (not person or e['chat'] == person.tg)]
 def last_voice(p, text, topic):
     f = f'v{TG.next()}';TG.files[f] = b'voice';TG.voices[f] = text;p.send({'id': p.tg, 'type': 'private'}, topic, {'voice': {'file_id': f, 'duration': 4, 'file_size': 10}}, p.topic(topic), show='🎤 ' + text);work(5)
@@ -90,7 +90,7 @@ def clip():
     ZHENYA.say(CLIP, 'тогда двенадцатого, сбор в 5:30, мотор в 7, закончим к 15');TIM.say(CLIP, 'ок');GLEB.say(CLIP, 'ладно, уговорили');LENA.say(CLIP, 'принято');work()
     es = of(CLIP);check('Клип 12.02, конец 15:00, одно событие', len(es) == 1 and es[0]['day'] == '2027-02-12' and es[0]['end_time'] == '15:00' and es[0]['start_time'] in ('05:30', '07:00'), brief(of(CLIP, None)));LENA.press('Подтвердить', 'лип')
     n = len(LOG);IGOR.say(CLIP, 'По свету могу:\n- ARRI M18 2шт\n- Aputure 1200d x1\n- butterfly 12x12\n- генератор 6 кВт\n- C-stand 10\n- мешки с песком 15');work();LENA.press('✅', 'список')
-    check('Список света разобран', told(LENA, r'M18', n), bot_said(n, LENA));check('Гаферу ушёл свой файл', any(e['chat'] == GLEB.tg and 'Свет для гафера' in e['text'] for e in LOG[n:]), bot_said(n, GLEB))
+    check('Список света разобран', told(LENA, r'Свет: 5.*Генераторы: 1', n), bot_said(n, LENA));check('Гаферу ушёл свой файл', any(e['chat'] == GLEB.tg and 'Свет для гафера' in e['text'] for e in LOG[n:]), bot_said(n, GLEB))
     n = len(LOG);GLEB.say(CLIP, 'докиньте ещё дым-машину и две рации');work();check('«Докиньте» замечено', told(LENA, 'дым', n), bot_said(n));LENA.press('Записать', 'Добавить')
     n = len(LOG);TIM.say(CLIP, 'переработка после 10 часов по 2500 в час, согласны?');LENA.say(CLIP, 'нет, давай 2000');TIM.say(CLIP, 'ок, 2000');work();check('Записана итоговая сумма 2000, не 2500', told(LENA, r'деньгах[^§]*2000', n), bot_said(n, LENA))
     CLOCK.move_to('2027-02-12 14:00:00');TIM.say(CLIP, 'карту А можно чистить?');MAX.say(CLIP, 'у меня не открывается второй файл, подождите');work();n = len(LOG);LENA.say(CLIP, 'тогда не стираем');work();check('«Не стираем» не стало разрешением', not told(TIM, 'можно стирать', n), bot_said(n))

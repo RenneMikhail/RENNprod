@@ -126,7 +126,7 @@ def _other_event(text, event):
 
 def _what(text):
     """The name of a deadline from the words of the promise."""
-    return next((name for name, words in (('Черновая сборка', r'чернов'), ('Финальный монтаж', r'финал'), ('Цветокоррекция', r'цветокор|цвет'), ('Правки', r'правк'), ('Монтаж', r'монтаж|сборк'), ('Материал', r'материал|исходник')) if re.search(words, text.lower())), chats.KINDS['deadline'].capitalize())
+    return next((name for name, words in (('Тизер', r'тизер'), ('Черновая сборка', r'чернов'), ('Финальный монтаж', r'финал'), ('Цветокоррекция', r'цветокор|цвет'), ('Правки', r'правк'), ('Монтаж', r'монтаж|сборк'), ('Материал', r'материал|исходник')) if re.search(words, text.lower())), chats.KINDS['deadline'].capitalize())
 
 def _called_off(item, everything):
     """«Съёмка отменяется» is a decision even when the model did not mark it so. A question is not."""
@@ -238,6 +238,8 @@ def read(job):
         if source is said and (told_start or told_end and (start or event and event['start_time'])):
             start, end = told_start or start, told_end or (end if not told_start or end and end > told_start else None)
             if end and end <= (start or event and event['start_time'] or ''):end = None
+        start = dates_ru.before_noon(said['text'], start)
+        if end and start and end <= start:end = None
         if not start and action == 'create':  # the model glued «без четверти два» to the date
             lost = re.search(r'\bбез \w+(?: минут)? \w+(?: утра| дня| вечера| ночи)?', source['text'].lower())
             if lost:start = dates_ru.resolve_time(lost[0])[0]
@@ -273,8 +275,35 @@ def read(job):
             if asked:out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
             continue
         out.append({'do': 'create', 'values': values, **base})
+    _missed(job, out, zone)
     carded = {o['source'][0] for o in out if o['do'] != 'ask'}
     return [o for o in out if o['do'] != 'ask' or o['source'][0] not in carded]  # never a question and a card about the same message
+
+
+DATE = r'(?:\d{1,2}(?:-?(?:го|е|ого))? (?:январ|феврал|март|апрел|ма[яй]|июн|июл|август|сентябр|октябр|ноябр|декабр)\w*|\d{1,2}\.\d{2}\b|\d{1,2}-?(?:го|му|ого)\b)'
+PROMISE = re.compile(r'\b(?P<what>тизер\w*|чернов\w*|сборк\w*|монтаж\w*|(?:полн\w+ )?(?:фильм|ролик)\w*|рилс\w*|финал\w*|цветокор\w*|правк\w*|превью|обложк\w*)[^.;!?\n]{0,45}?\b(?:до|к|ко) (?P<day>' + DATE + ')', re.I)
+STREET = re.compile(r'(?:\b(?:ул|пр-т|пер|наб|ш)\.? ?|\b(?:улица|проспект|переулок|набережная|бульвар|шоссе|площадь) )?\b(?!Январ|Феврал|Март|Апрел|Июн|Июл|Август|Сентябр|Октябр|Ноябр|Декабр)[А-ЯЁ][а-яё-]{3,}(?: [А-ЯЁ]?[а-яё-]{3,})?,? ?(?:д\.? ?|дом )?\d{1,3}(?:[кс/]\d+)?(?![\d:.]\d| ?(?:январ|феврал|март|апрел|ма[яй]|июн|июл|август|сентябр|октябр|ноябр|декабр|числ|час|мин|шт|тыс|руб|₽|%|челов|-?го\b|-?е\b))')
+STREET_NEAR = re.compile(r'\b(?:адрес|студи|ул\.|улиц|просп|пер\.|переул|наб\.|набереж|подъезд|корпус|вход|павильон|этаж|площадк)', re.I)
+
+def _missed(job, out, zone):
+    """What the small model tends to drop though the message says it in so many words: an address, and the second promise of one message."""
+    shoots = [e for e in job['events'] if e['kind'] == 'shoot' and e['day'] >= datetime.now(zone).date().isoformat()]
+    for m in job['new']:
+        text = ' '.join(m['text'].split())
+        if m['private'] or '?' in text or len(text) > 400:continue
+        base = {'quote': text[:220], 'source': [m['id']]}
+        street = STREET.search(text)
+        if street and STREET_NEAR.search(text) and len(shoots) == 1 and not any(_plain(street[0]) in _plain(o['values'].get('place')) for o in out) and _plain(street[0]) not in _plain(shoots[0]['place']):
+            place = _clean(re.sub(r'^.*?\bадрес\w*[^:]{0,20}: ?', '', re.split(r'(?<=[а-яё\d»]{3})[.!] (?=[А-ЯЁ])', text)[0], flags=re.I), 160)
+            mine = next((o for o in out if o['do'] in ('update', 'create') and m['id'] in o['source'] and (o['event_id'] == shoots[0]['id'] or o['values'].get('kind') == 'shoot')), None)
+            if mine:mine['values']['place'] = place
+            else:out.append({'do': 'update', 'event_id': shoots[0]['id'], 'values': {'day': '', 'start_time': '', 'end_time': '', 'place': place, 'format': ''}, **base})
+        sent = datetime.fromisoformat(m['sent_at']).astimezone(zone)
+        for p in PROMISE.finditer(text):
+            day = dates_ru.resolve_date(p['day'], sent)
+            if not day or day < sent.date() or any(e['kind'] == 'deadline' and e['day'] == day.isoformat() for e in job['events']) or any(o['values'].get('kind') == 'deadline' and o['values'].get('day') == day.isoformat() for o in out):continue
+            out[:] = [o for o in out if not (o['do'] == 'update' and m['id'] in o['source'] and o['values'].get('day') == day.isoformat())]  # a promise about the edit does not move the shoot
+            out.append({'do': 'create', 'event_id': None, 'values': {'day': day.isoformat(), 'start_time': '', 'end_time': '', 'place': '', 'format': '', 'kind': 'deadline', 'title': 'Полный фильм' if 'фильм' in p['what'].lower() else _what(p['what'])}, **base})
 
 
 def _heard(m):return '' if m['private'] else f"\n\nИз разговора, {m['author_name']}: «{' '.join(m['text'].split())[:220]}»"

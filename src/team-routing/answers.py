@@ -27,7 +27,8 @@ STOP = {'есть', 'этот', 'этой', 'этого', 'будет', 'буд�
 
 
 CRAFT = re.compile(r'\bкак\b(?!.{0,20}\b(?:до|про|подъ|зай|вой|при|най|свя|попа|назыв|зов)).*\w(?:ть|ти|чь)(?:ся)?\b|\bпосовет\w*|\bкак (?:лучше|правильно|надо|обычно)\b|\bстоит ли\b|\bчто делать,? если\b|\bпочему\b.*\b(?:шум|мерца|блик|темн|пересвет|фонит|зерн)\w*', re.I)  # how to do the work, not how this project goes
-YESNO = re.compile(r'^(?:а |и |ну )?(?:есть|можно|нужен|нужна|нужно|нужны|будет|будут|разреш\w+)\b|\bли\b', re.I)
+YESNO = re.compile(r'^(?:а |и |ну )?(?:есть|можно|нужен|нужна|нужно|нужны|будет|будут|разреш\w+)\b|\bли\b|\b(?:есть|будет|нужн[аоы]|нужен|можно) ?\?*$', re.I)
+ASKED_ALOUD = re.compile(r'\b(?:как(?:ой|ая|ие|ое)|где|куда|когда|во сколько|ко скольки|к скольки|кто)\b', re.I)  # a voice has no question mark: «а адрес какой, я забыла»
 
 
 def schema(c):
@@ -36,7 +37,7 @@ def schema(c):
 
 def is_question(text):
     text = ' '.join(text.split())
-    return bool(text) and len(text) <= 400 and (text.rstrip(' )').endswith('?') or bool(ASKING.match(text)))
+    return bool(text) and len(text) <= 400 and (text.rstrip(' )').endswith('?') or bool(ASKING.match(text)) or len(text) < 120 and bool(about(text)) and any(re.search(ASKED_ALOUD.pattern + '$', x.strip(), re.I) for x in re.split('[,.!]', text)))
 
 def about(text):
     """The kind of the question by its words, or ''."""

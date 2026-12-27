@@ -133,14 +133,21 @@ CLOCK = r'(\d{1,2}(?:[:.]\d\d)?|часу|час|' + '|'.join(sorted((w for w in 
 def spoken_times(text):
     """(start, end) that a message names in plain words: «начинаем в десять», «дали до часу». None where it does not, or names two."""
     t = re.sub(r'\bне (?=(?:в|до|с|к) )[^,]*,? а ', ' ', re.sub(r',? а не [^,.;]+', '', _norm(text)))  # «в десять, а не в девять»
-    starts = {m[1] for m in re.finditer(r'\b(?:начина\w+|начн\w+|начало|стартуем|старт)(?: съемк\w+)?(?: теперь| уже)? (?:в|с|на) ' + CLOCK, t)}
-    ends = {m[1] for m in re.finditer(r'(?<!не раньше )\b(?:до|по) ' + CLOCK, t)}
+    starts = {m[1] for m in re.finditer(r'\b(?:начина\w+|начн\w+|начало|стартуем|старт|мотор|камера мотор)(?: съемк\w+)?(?: теперь| уже)? (?:в|с|на) ' + CLOCK, t)}
+    ends = {m[1] for m in re.finditer(r'(?<!не раньше )\b(?:до|по) ' + CLOCK, t)} | {m[1] for m in re.finditer(r'\b(?:законч\w+|заканчив\w+|финиш\w*|конец|стоп)(?: съемк\w+)? (?:в|к|около) ' + CLOCK, t)}
     start = resolve_time('в ' + starts.pop())[0] if len(starts) == 1 else None
     end = None
     if len(ends) == 1:
         end = resolve_time('в ' + ends.pop().replace('часу', 'час'))[0]
         if start and end and end <= start:end = None
     return start, end
+
+
+def before_noon(text, start):
+    """«сбор в 5:30, мотор в 7» is an early morning, although «в 5:30» alone means the afternoon."""
+    if not start or not '13' <= start[:2] <= '18' or not re.search(r'\b(?:сбор|выезд|мотор|рассвет|подъем)', _norm(text)):return start
+    hours = [int(h) for h in re.findall(r'\b(?:в|к|с|до) (\d{1,2})(?:[:.]\d\d)?\b', _norm(text))];early = int(start[:2]) - 12
+    return f'{early:02d}{start[2:]}' if early in hours and any(early < h <= 12 for h in hours[hours.index(early) + 1:]) else start
 
 
 def _coming_day(base, day):

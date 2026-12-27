@@ -229,7 +229,7 @@ def _deliver(c, e, boss):
     for r in c.execute('SELECT DISTINCT author_tg FROM tg_message WHERE order_id=? AND private=0', (e['order_id'],)).fetchall():
         for role in people.roles(c, r['author_tg'], e['order_id']):crew.setdefault(role, set()).add(r['author_tg'])
     chats.queue(c, boss, 'file', e['id'], doc='producer');out = []
-    for kind, wanted in (('gaffer', ('gaffer',)), ('logistics', ('logistics', 'driver', 'rental'))):
+    for kind, wanted in (('gaffer', ('gaffer', 'lighting')), ('logistics', ('logistics', 'driver', 'rental'))):
         to = next((crew[r] for r in wanted if crew.get(r)), set()) - {boss}
         for ident in to or {boss}:chats.queue(c, ident, 'file', e['id'], doc=kind)
         out.append(f"{'Свет и питание' if kind == 'gaffer' else 'Список без цен'}: " + (', '.join(sorted(_name(c, i) for i in to)) + ', отправил' if to else 'некому, перешлите сами'))
