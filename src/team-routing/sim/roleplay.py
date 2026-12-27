@@ -1,13 +1,13 @@
 """Made-up people play whole shoots with the real code of the bot: manager, client, camera, gaffer, rental, editor.
 Telegram is replaced inside this process, so nothing leaves the computer and no living person gets a message. The database is a temporary folder.
 The language model is the real one from the settings (RENN_LLM_BASE_URL, RENN_LLM_MODEL); with --stub it is replaced by ready answers to check the script itself.
-  python3 sim/roleplay.py --out «папка» [--stub] [--freezegun «папка с freezegun»]
+  python3 sim/roleplay.py --out «папка» [--stub] [--scenes new] [--freezegun «папка с freezegun»]
   ROLEPLAY_ANSWERS=answers.json with --stub replays the answers of an earlier real run in the same order.
 Result: log.json (everything each person saw and pressed), transcript.md, model.json (what the model was asked and what it said)."""
 import argparse, json, os, pathlib, re, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
-ap = argparse.ArgumentParser();ap.add_argument('--out', required=True);ap.add_argument('--stub', action='store_true');ap.add_argument('--freezegun')
+ap = argparse.ArgumentParser();ap.add_argument('--out', required=True);ap.add_argument('--stub', action='store_true');ap.add_argument('--freezegun');ap.add_argument('--scenes', default='scenes', choices=['scenes', 'new'])
 args = ap.parse_args()
 if args.freezegun:sys.path.insert(0, args.freezegun)
 sys.path.insert(0, str(HERE))
@@ -185,8 +185,8 @@ if __name__ == '__main__':
     bot.call, bot.download, ai.ask_json, ai.transcribe = TG.call, TG.download, ask_json, lambda raw, name:TG.voices[name]
     sys.modules['roleplay'] = sys.modules['__main__'];sys.path.insert(0, str(HERE / 'sim'))
     with freeze_time('2027-01-11 07:00:00', tick=True) as CLOCK:
-        core.init();auth.init();import roleplay_scenes
-        try:roleplay_scenes.play()
+        core.init();auth.init();import importlib;played = importlib.import_module('roleplay_' + args.scenes)
+        try:played.play()
         except Exception:
             import traceback;NOTES.append('СБОЙ СЦЕНАРИЯ: ' + traceback.format_exc()[-1500:]);print(traceback.format_exc())
         finally:save()
