@@ -101,7 +101,7 @@ SHORT = ('гул', 'еду', 'еда', 'еды', 'пар', 'дым', 'бум')  
 def _stems(text):
     t = _norm(text);return {w[:3] if len(w) == 4 and w[-1] in 'аеиоуыюя' else w[:min(7, max(4, len(w) - 3))] for w in re.findall(r'[a-zа-я0-9]{4,}', t) if w not in COMMON} | {f'{w[:2 if w[0] == "е" else 3]}*' for w in re.findall(r'\b(?:' + '|'.join(SHORT) + r')(?:а|у|ом|ой)?\b', t)}
 
-COMMON = set('рядом начинать начать ролик ролика видео чтобы делают делать нужны какогоесть если когда какой какая какие какое можно нужно надо лучше чтобы этот этого быть будет будут снимать снимаем сделать делать сколько почему зачем подскажи подскажите пожалуйста хочу меня тебя себя вообще просто между после перед через'.split())
+COMMON = set('рядом разные разный разных одного одной один одна начинать начать ролик ролика видео чтобы делают делать нужны какогоесть если когда какой какая какие какое можно нужно надо лучше чтобы этот этого быть будет будут снимать снимаем сделать делать сколько почему зачем подскажи подскажите пожалуйста хочу меня тебя себя вообще просто между после перед через'.split())
 
 @functools.lru_cache(maxsize=1)
 def _sayings():
@@ -126,6 +126,10 @@ def sayings(question, own=(), limit=10):
         score = sum(max((rare[h] for h in stems if same(w, h)), default=0) for w in want)
         if score:scored.append((-(score + (1 if x['role'] in own else 0)), len(scored), x))
     return [x for _, _, x in sorted(scored)[:limit]]
+
+def exact(question, x):
+    """The trouble in the question is named by the advice itself with a rare word, and the question is short."""
+    want = _stems(question);return len(want) <= 3 and any(sum(w in stems for _, stems in _sayings()[0]) <= 2 for w in want & _stems(x.get('when') or ''))
 
 def source_name(basis):return next((s['title'] for s in load('sources')['sources'] + load('practice')['sources'] if s['id'] == basis), basis)
 

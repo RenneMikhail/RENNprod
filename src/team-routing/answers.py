@@ -291,6 +291,7 @@ def pick(text, own=()):
     top = rows[0] if rows[0].get('when') and near(rows[0]) >= 2 else None  # advice for exactly this trouble
     if x and near(x) >= 2 and (not top or x is top or near(x) > near(top)):return x  # the question and the rule speak of the same two things: no need to doubt
     if not top and rows[0].get('when') and near(rows[0]):top = rows[0]
+    if top and knowledge.exact(text, top):return top  # the very trouble, named by a word that almost no other advice has: a small judge only spoils it
     tries = [y for y in (top, x, *(r for r in rows[:3] if r.get('when') and near(r) >= 2)) if y];seen = []
     for y in tries:
         if y in seen:continue

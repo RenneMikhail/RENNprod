@@ -66,8 +66,14 @@ class PracticeTest(unittest.TestCase):
         j = {'new': [{'id': i, 'text': t, 'sent_at': '2027-01-11T10:00:00+03:00'} for i, t in enumerate(('ну что, двадцать шестое?', 'двадцать шестое', 'и час?', 'двенадцать'))]}
         self.assertEqual(a._heard_day(j, '26-го', ZoneInfo('Europe/Moscow'))['id'], 1);self.assertIsNone(a._heard_day(j, '27-го', ZoneInfo('Europe/Moscow')))
         self.assertEqual(dates_ru.resolve_time('между 10 и 13'), ('10:00', '13:00'))
-        self.assertEqual(a._tidy('обещают дождь, снимаем в студии на Ленина 8', ''), 'студии на Ленина 8');self.assertEqual(a._tidy('у метро', '29-го сбор в 8 утра у метро, мотор сразу'), 'сбор у метро')
+        self.assertEqual(a._tidy('обещают дождь, снимаем в студии на Ленина 8', ''), 'Студия, Ленина 8');self.assertEqual(a._tidy('у метро', '29-го сбор в 8 утра у метро, мотор сразу'), 'сбор у метро')
         self.assertFalse(facts.MONEY.search(facts.PHONE.sub('…', 'телефон 8 900 000 11 22')));self.assertEqual(knowledge.sayings('что делать с шумной вентиляцией?', ())[0]['id'], 'pr5')
+
+    def test_morning_and_english(self):
+        self.assertEqual(dates_ru.resolve_time('с 6 до 9 утра'), ('06:00', '09:00'));self.assertEqual(dates_ru.resolve_time('с 6 до 9 вечера'), ('18:00', '21:00'))
+        self.assertEqual(dates_ru.resolve_date('shooting Feb 3', date(2027, 1, 11)), date(2027, 2, 3));self.assertEqual(dates_ru.resolve_date('3 March', date(2027, 1, 11)), date(2027, 3, 3))
+        self.assertTrue(facts.ADD.search('захвати ещё один штатив'));self.assertTrue(facts._is_gear('штатив'))
+        self.assertTrue(knowledge.exact('что делать с шумной вентиляцией?', knowledge.sayings('что делать с шумной вентиляцией?', ())[0]))
 
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])

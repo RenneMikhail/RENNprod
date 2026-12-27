@@ -21,7 +21,12 @@ KNOWN = ('понедельник', 'понедельника', 'понедель
          *(w for w in NUMBERS if len(w) >= 8))
 
 
+ENGLISH = {'jan': 'января', 'feb': 'февраля', 'mar': 'марта', 'apr': 'апреля', 'may': 'мая', 'jun': 'июня', 'jul': 'июля', 'aug': 'августа', 'sep': 'сентября', 'oct': 'октября', 'nov': 'ноября', 'dec': 'декабря'}
+EN = r'(' + '|'.join(ENGLISH) + r')(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?\.?'
+
 def _norm(text):
+    text = re.sub(rf'\b{EN} (\d{{1,2}})(?:st|nd|rd|th)?\b', lambda m:f'{m[2]} {ENGLISH[m[1].lower()]}', str(text or ''), flags=re.I)  # «Feb 3»
+    text = re.sub(rf'\b(\d{{1,2}})(?:st|nd|rd|th)? (?:of )?{EN}(?!\w)', lambda m:f'{m[1]} {ENGLISH[m[2].lower()]}', text, flags=re.I)
     words = str(text or '').lower().replace('ё', 'е').replace('–', '-').replace('—', '-').split()
     return ' '.join(_spell(w) for w in words)
 
@@ -235,6 +240,7 @@ def resolve_time(expr, current=None):
         a, b = _number(m[1]) or 1, _number(m[3]) or 1
         split = m.start(3)
         head = t[:split]
+        if re.search(r'\bутр', t[split:]) and not re.search(r'вечер|дня|ноч|утр', head) and a <= b <= 12:head += ' утра'  # «с 6 до 9 утра»: both are the morning
         start = _clock(a, int(m[2] or 0), head)
         late = start and int(start[:2]) >= 18 and b <= 6 and not re.search(r'вечер|дня', t[split:])
         end = _clock(b, int(m[4] or 0), 'ночи' if late else t[split:])

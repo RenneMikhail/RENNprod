@@ -107,7 +107,7 @@ def _arrival(text, before=''):
     return bool(re.search(r'\b(?:подъе[дх]|приед|доед|подойд|прид[уе]|прибуд|подтян|опозда|задерж)\w*|\bбуд(?:у|ем)\b(?! \w+ть)', t))
 
 VISITS = {'Осмотр площадки': r'\bосмотр\w*|\b(?:тех)?скаут\w*|\b(?:по)?смотреть (?:на )?(?:зал|площадк|локац|студи|помещен|мест)\w*', 'Просмотр материала': r'\b(?:про|от)смотр\w*|\bпоказ(?!ы)\w*', 'Примерка': r'\bпримерк\w*', 'Репетиция': r'\bрепети\w*', 'Кастинг': r'\bкастинг\w*|\bпроб[ыау]\b',
-          'Возврат техники': r'\bвозвра\w*', 'Получение техники': r'\b(?:забор|забира\w+|выдач\w+|получ\w+) (?:технику?\w*|свет\w*|камер\w*)', 'Вылет': r'\bвылет\w*|\bрейс\b', 'Поезд': r'\bпоезд(?:ом|а|е)?\b', 'Созвон': r'\bсозв\w+|\bзум\w*'}
+          'Возврат техники': r'\bвозвра\w*', 'Получение техники': r'\b(?:забор|забира\w+|выдач\w+|получ\w+) (?:технику?\w*|свет\w*|камер\w*)', 'Доставка техники': r'\b(?:техник\w*|свет|оборудовани\w*|реквизит\w*|декораци\w*)\b[^.,!?]{0,15}\b(?:привез\w*|достав\w*)|\bдоставк\w*', 'Вылет': r'\bвылет\w*|\bрейс\b', 'Поезд': r'\bпоезд(?:ом|а|е)?\b', 'Созвон': r'\bсозв\w+|\bзум\w*'}
 
 def _other_visit(text, event):
     """«Осмотр площадки завтра в 15» is not a new time of «Просмотр материала»: the name of the thing the message is about, when the known event is about something else."""
@@ -128,7 +128,7 @@ def _other_event(text, event):
 
 def _what(text):
     """The name of a deadline from the words of the promise."""
-    return next((name for name, words in (('Тизер', r'тизер'), ('Пилот', r'пилот'), ('Серия', r'\bсери[юия]\b|эпизод'), ('Превью', r'превью|обложк'), ('Афиша', r'афиш'), ('Субтитры', r'субтитр'), ('Рилс', r'рилс|\breels'), ('Трейлер', r'трейлер'), ('Черновая сборка', r'чернов'), ('Финальный монтаж', r'финал'), ('Цветокоррекция', r'цветокор|цвет'), ('Правки', r'правк'), ('Монтаж', r'монтаж|сборк'), ('Материал', r'материал|исходник')) if re.search(words, text.lower())), chats.KINDS['deadline'].capitalize())
+    return next((name for name, words in (('Тизер', r'тизер'), ('Сдача пилота', r'пилот'), ('Сдача серии', r'\bсери[юия]\b|эпизод'), ('Превью', r'превью|обложк'), ('Афиша', r'афиш'), ('Субтитры', r'субтитр'), ('Сдача рилс', r'рилс|\breels'), ('Сдача трейлера', r'трейлер'), ('Черновая сборка', r'чернов'), ('Финальный монтаж', r'финал'), ('Цветокоррекция', r'цветокор|цвет'), ('Правки', r'правк'), ('Монтаж', r'монтаж|сборк'), ('Материал', r'материал|исходник')) if re.search(words, text.lower())), chats.KINDS['deadline'].capitalize())
 
 def _called_off(item, everything):
     """«Съёмка отменяется» is a decision even when the model did not mark it so. A question is not."""
@@ -246,7 +246,9 @@ def read(job):
         if not day and action == 'create' and asked and not day_words and time_words and _said(time_words, source['text']) and '?' not in source['text']:day = dates_ru.resolve_date(source['text'], sent)  # the model invented the word, the message itself has the day
         if not day and action == 'create' and asked and not day_words:day = _only_day(job, source, zone);base['quote'] += _also(job, source, day, zone)  # «26 января, во сколько вам удобно?» … «в 15:00 ждём вас»
         if action == 'create' and day and (told := _which(job, source, day_words, zone)):day = told;base['quote'] += _also(job, None, day, zone)
-        if time_words and any(_sum(time_words, m['text']) for m in everything[-8:]) and not any(_said(quoted_time, m['text'], hours=True) and not _sum(time_words, m['text']) for m in everything[-8:]):time_words = quoted_time = ''
+        if time_words and any(_sum(time_words, m['text']) for m in everything[-8:]) and not any(_said(quoted_time, m['text'], hours=True) and not _sum(time_words, m['text']) for m in everything[-8:]):
+            time_words = quoted_time = ''
+            if not day:continue  # a rate was discussed, nothing else
         if action == 'create' and not time_words and re.search(r'\d{1,2} (?:утра|вечера|дня|ночи)\b|\d:\d\d|\bв \d{1,2}\b', day_words):time_words = re.sub(DATE, ' ', day_words, flags=re.I)  # «вторник, 10 утра» came whole as the day
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
         by_days, by_hours = dates_ru.shifts(said['text']) if event else ('', '')  # «на день раньше»: the model counts, and counts badly
@@ -320,6 +322,8 @@ def _named(job, out, talk):
     """The name of a new shoot comes from the talk or from the project: a date in it grows old, and a podcast nobody has spoken of is a guess of the model."""
     said = _plain(talk + ' ' + (job['chat'].get('title') or ''))
     for o in out:
+        if o['do'] == 'create' and o['values'].get('kind') != 'shoot':
+            o['values']['title'] = re.sub(r',? (?:(?:во?|на) )?(?:(?:' + '|'.join(s for s, _ in dates_ru.WEEKDAYS) + r')\w*|завтра|послезавтра|сегодня)$', '', o['values']['title'], flags=re.I) or o['values']['title']  # «Созвон в среду» is a lie after the first move
         if o['do'] != 'create' or o['values'].get('kind') != 'shoot':continue
         words = [w for w in _plain(o['values']['title']).split() if len(w) > 3 and not w.startswith('съем')]
         if re.search(r'\d|\b(?:' + '|'.join(s for s, _ in dates_ru.WEEKDAYS) + ')', o['values']['title'].lower()) or any(w[:max(4, len(w) - 3)] not in said or w.startswith(('мотор', 'старт')) for w in words):o['values']['title'] = _clean('Съёмка: ' + job['chat']['title'], 80) if job['chat'].get('title') else 'Съёмка'
@@ -412,6 +416,7 @@ def _tidy(place, text):
     street = STREET.search(place)
     if not street or street.start() < 12 or not re.search(r'\bснима|\bбуд|\bдожд|\bпере[ен]|\bдавай|\bтеперь|\bедем', place[:street.start()].lower()):return place
     v = re.search(VENUE, place[:street.start()], re.I)
+    if v and re.fullmatch(r',? ?(?:на |в |по )?', place[v.end():street.start()]):return f"{next(name for stem, name in VENUES.items() if v[1].lower().startswith(stem)).capitalize()}, {place[street.start():]}"
     return place[v.start() if v else street.start():]
 
 def _whose(place, m):
@@ -456,7 +461,7 @@ def _only_day(job, source, zone):
     days = set()
     for m in job['new']:
         if m is source:break
-        if (d := dates_ru.resolve_date(m['text'], datetime.fromisoformat(m['sent_at']).astimezone(zone))) and re.search(DATE, m['text'], re.I):days.add(d)
+        if (d := dates_ru.resolve_date(m['text'], datetime.fromisoformat(m['sent_at']).astimezone(zone))) and re.search(DATE, dates_ru._norm(m['text']), re.I):days.add(d)
     return days.pop() if len(days) == 1 else None
 
 def _which(job, source, words, zone):
