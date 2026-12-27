@@ -1,7 +1,7 @@
 """The knowledge folder: words for topics and equipment, links between the files, numbers."""
-import unittest
+import pathlib, tempfile, unittest
 import knowledge
-from knowledge import calc
+from knowledge import calc, export
 
 
 class WordsTests(unittest.TestCase):
@@ -144,6 +144,15 @@ class QuestionsTests(unittest.TestCase):
                 if q['kind'] == 'card':continue
                 known = fields - set(q['fills']) | set(q['needs'])
                 with self.subTest(question=q['id']):self.assertIn(q['id'], {x['id'] for x in knowledge.questions([name], 30, q['stage'], known)})
+
+class ExportTests(unittest.TestCase):
+    def test_markdown_for_other_projects(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(export.write(folder), ['base.md', 'montage.md'])
+            montage, base = [pathlib.Path(folder, f).read_text(encoding='utf-8') for f in ('montage.md', 'base.md')]
+        self.assertIn('## Монтажёр', montage);self.assertNotIn('## Гафер', montage);self.assertIn('## Гафер', base)
+        rule = knowledge.load('roles/editor')['rules'][0]
+        self.assertIn(rule['text'], montage);self.assertIn(f"стр. {rule['page']})", montage)
 
 
 if __name__ == '__main__':unittest.main()
