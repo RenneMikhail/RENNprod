@@ -77,7 +77,7 @@ class GroupTests(Base):
         self.say('Завтра в 19:00 созвон', user=2);self.analyze({'kind': 'call', 'title': 'Созвон', 'day_words': 'через год', 'time_words': 'в 19:00', 'message': 7});self.assertEqual([e['day'] for e in self.rows("SELECT day FROM calendar_event WHERE start_time='19:00'")], ['2099-12-27'])
         with core.connect() as c:c.execute("DELETE FROM calendar_event WHERE start_time='19:00'")
         got = {e['kind']: (e['day'], e['start_time'], e['status'], e['title']) for e in self.rows('SELECT * FROM calendar_event')}
-        self.assertEqual(got, {'shoot': ('2099-12-28', '12:00', 'confirmed', 'Съёмка подкаста'), 'call': ('2099-12-27', '16:00', 'tentative', 'Созвон')})
+        self.assertEqual(got, {'shoot': ('2099-12-28', '12:00', 'confirmed', 'Съёмка: Группа'), 'call': ('2099-12-27', '16:00', 'tentative', 'Созвон')})
 
     def test_only_managers_bind_and_unbound_groups_are_not_stored(self):
         self.say('секрет до подключения')
@@ -211,7 +211,7 @@ class AgreementTests(Base):
             self.assertTrue(worker.analyze_next())  # a reply to a card does not wait for a pause
         worker.flush()
         e = self.rows('SELECT * FROM calendar_event');self.assertEqual(len(e), 1)
-        self.assertEqual((e[0]['day'], e[0]['start_time'], e[0]['place'], e[0]['status'], e[0]['title']), ('2099-12-28', '14:00', 'Китай-город', 'tentative', 'Съёмка подкаста'))
+        self.assertEqual((e[0]['day'], e[0]['start_time'], e[0]['place'], e[0]['status'], e[0]['title']), ('2099-12-28', '14:00', 'Китай-город', 'tentative', 'Съёмка: Группа'))
         self.assertEqual([x['status'] for x in self.rows('SELECT status FROM proposal ORDER BY created_at')], ['corrected', 'pending'])
         self.assertEqual({m for m, _ in self.sent[-2:]}, {'editMessageText', 'sendMessage'})
 

@@ -22,6 +22,8 @@ class Settled(Base):
         self.assertEqual(f['status'], 'asked');card = self.card('о деньгах');self.assertIn('двадцать пять за смену', card['text']);self.assertEqual(card['chat_id'], 2)
         self.tap(f"pf:y:{f['id']}", 71);self.assertEqual(self.facts('money')[0]['status'], 'asked')
         self.tap(f"pf:y:{f['id']}", 2);self.assertEqual(self.facts('money')[0]['status'], 'yes')
+    def test_a_price_without_the_word_rate(self):
+        self.go((71, 'Сеня', 'за две ходки возьму 9 тысяч'), (2, 'Оля', 'хорошо'));self.assertEqual(len(self.facts('money')), 1)
     def test_small_talk_settles_nothing(self):
         self.go((71, 'Кирилл', 'Ставлю камеру на штатив, 3 минуты'), (2, 'Аня', 'да'), (71, 'Кирилл', 'Можно формат 16:9?'), (2, 'Аня', 'да, можно'), (71, 'Кирилл', 'Нужен ещё кофе'), (71, 'Кирилл', 'Премьера 1 марта в 12:00, до этого просмотр в 10:00'), (71, 'Кирилл', 'Не стирай карту пока'))
         self.assertEqual(self.rows('SELECT * FROM project_fact'), [])
@@ -32,6 +34,7 @@ class Settled(Base):
     def test_swap_and_addition_are_read_as_written(self):
         self.assertEqual(facts._swap('FX3 вторая занята, вместо нее FX9, норм?'), {'old': 'FX3', 'new': 'FX9'})
         self.assertEqual(facts._swap('могу дать FX6 вместо FX3'), {'old': 'FX3', 'new': 'FX6'})
+        self.assertEqual(facts._swap('поменяйте пожалуйста Cooke S4 на Zeiss Supreme')['new'], 'Zeiss Supreme')
         self.assertIsNone(facts._swap('давайте чай вместо кофе'))
         self.assertEqual(facts._things('2 C-stand и вентилятор'), [{'name': 'C-stand', 'qty': 2}, {'name': 'вентилятор', 'qty': 1}])
     def test_quick_answer_later_and_photo(self):
@@ -60,7 +63,7 @@ class Settled(Base):
             self.step()
         q = self.rows("SELECT * FROM shoot_ask WHERE tg_id=70 AND question='dop.1'")[0];self.assertEqual((q['reminded'], q['status']), (2, 'skipped'))
     def test_advice_is_quoted_with_its_source(self):
-        with patch.object(ai, 'ask_json', return_value={'number': 1}):x = answers.pick('Как поставить свет на интервью?', ['gaffer'])
+        with patch.object(ai, 'ask_json', side_effect=[{'number': 1}, {'answers': True}]):x = answers.pick('Как поставить свет на интервью?', ['gaffer'])
         self.assertIn(x['text'], answers.wise(x));self.assertIn('📖', answers.wise(x))
         with patch.object(ai, 'ask_json', return_value={'number': 0}):self.assertIsNone(answers.pick('Как поставить свет на интервью?'))
         self.assertTrue(answers.CRAFT.search('Как правильно ставить петличку?'));self.assertFalse(answers.CRAFT.search('Как доехать до студии?'))

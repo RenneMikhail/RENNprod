@@ -143,6 +143,23 @@ def spoken_times(text):
     return start, end
 
 
+def duration(text):
+    """Hours of the shift in «смена 12 часов», «снимаем 4 часа», or None. «Переработка после 10 часов» is about money."""
+    t = _norm(text);m = re.search(r'\b(?:смена|снимаем|съемка|запись|займет|работаем|часа?)(?: на| около| примерно)? (\w+) час', t)
+    n = _number(m[1]) if m and not re.search(r'\bпереработ|\bпосле \w+ час', t) else None
+    return n if n and n <= 16 else None
+
+def several_days(text, sent):
+    """«3 и 4 февраля», «с 3 по 5 февраля»: every day, or [] when one day is named or people are still choosing."""
+    t = _norm(text);months = '|'.join(MONTHS)
+    if '?' in text or re.search(r'\bили\b|\bможет\b|\bлибо\b', t):return []
+    m = re.search(rf'\b(\d{{1,2}})(?:-?(?:го|е))? ?(,|и|-|по) ?(\d{{1,2}})(?:-?(?:го|е))? ((?:{months})\w*)', t)
+    if not m:return []
+    first, last = (resolve_date(f'{d} {m[4]}', sent) for d in (m[1], m[3]))
+    if not first or not last or not first < last or (last - first).days > 13:return []
+    return [first, last] if m[2] in (',', 'и') else [first + timedelta(days=i) for i in range((last - first).days + 1)]
+
+
 def before_noon(text, start):
     """«сбор в 5:30, мотор в 7» is an early morning, although «в 5:30» alone means the afternoon."""
     if not start or not '13' <= start[:2] <= '18' or not re.search(r'\b(?:сбор|выезд|мотор|рассвет|подъем)', _norm(text)):return start

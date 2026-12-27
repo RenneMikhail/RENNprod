@@ -26,8 +26,14 @@ class Missed(unittest.TestCase):
     def test_early_morning(self):
         self.assertEqual(dates_ru.spoken_times('тогда двенадцатого, сбор в 5:30, мотор в 7, закончим к 15'), ('07:00', '15:00'))
         self.assertEqual(dates_ru.before_noon('сбор в 5:30, мотор в 7', '17:30'), '05:30');self.assertEqual(dates_ru.before_noon('встреча в 5, сбор', '17:00'), '17:00')
+    def test_several_days_length_of_the_shift_and_a_shoot_that_is_off(self):
+        item = {'action': 'create', 'ref': '', 'kind': 'shoot', 'title': 'Съёмка подкаста', 'day_words': '3 февраля', 'time_words': 'с 10 до 18', 'place': '', 'format': '', 'agreed': True, 'message': 1}
+        got = read('мастер ждёт нас 3 и 4 февраля, с 10 до 18 оба дня', [], [item]);self.assertEqual([(o['values']['day'][5:], o['values']['end_time'], o['values']['title']) for o in got], [('02-03', '18:00', 'Съёмка'), ('02-04', '18:00', 'Съёмка')])
+        self.assertEqual(len(dates_ru.several_days('с 3 по 5 февраля', NOW)), 3);self.assertEqual(dates_ru.several_days('3 или 4 февраля', NOW), []);self.assertEqual(dates_ru.several_days('может 3, 4 февраля', NOW), [])
+        self.assertEqual([dates_ru.duration(t) for t in ('смена 12 часов', 'снимаем четыре часа', 'переработка после 10 часов', 'через 2 часа')], [12, 4, None, None])
+        self.assertEqual([o['do'] for o in read('съёмки не будет, гость заболел')], ['cancel']);self.assertEqual(read('в кадре не будет логотипов'), []);self.assertEqual(read('съёмка не отменяется'), [])
     def test_question_without_a_mark(self):
-        for text in ('Слушай, а адрес какой, я забыла', 'а во сколько съёмка'):self.assertTrue(answers.is_question(text), text)
+        for text in ('Слушай, а адрес какой, я забыла', 'а во сколько съёмка', 'в какой день снимаем-то в итоге'):self.assertTrue(answers.is_question(text), text)
         for text in ('две камеры, на общий и крупный', 'свет ставит тот, кто приехал', 'это герой, не я. спрошу у него'):self.assertFalse(answers.is_question(text), text)
         self.assertTrue(answers.YESNO.search('парковка есть?'))
 

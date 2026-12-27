@@ -27,7 +27,7 @@ class ChainTests(Topics):
         with core.connect() as c:c.execute('UPDATE calendar_event SET day=?', ((datetime.now(chain.ZoneInfo('Europe/Moscow')).date() + timedelta(days=n)).isoformat(),))
 
     def test_shows_the_stage_and_only_the_manager_gets_its_buttons(self):
-        a, b = self.flow(), self.flow(70);self.assertIn('▶️ ЗАПИСЬ', a['text']);self.assertIn('Все на месте', a['text']);self.assertIn('fl:n:', str(a));self.assertNotIn('fl:n:', str(b));self.assertNotIn('fl:a:', str(b))
+        a, b = self.flow(), self.flow(70);self.assertIn('▶️ СЪЁМКА', a['text']);self.assertIn('Все на месте', a['text']);self.assertIn('fl:n:', str(a));self.assertNotIn('fl:n:', str(b));self.assertNotIn('fl:a:', str(b))
         self.assertTrue(all(len(k['callback_data'].encode()) <= 64 for row in a['reply_markup']['inline_keyboard'] for k in row))
         self.assertIn('топик проекта', self.private('/flow', self.topic('Анкета')))
 
@@ -48,7 +48,7 @@ class ChainTests(Topics):
     def test_another_branch(self):
         self.day(1);self.tap(f'fl:a:{self.event}:people:1', 2)
         for answer, want in (('r', 'confirm'), ('y', 'prep')):
-            row = self.happened('Главный герой заболел и не может', 'people.1', 'герой заболел', 70);self.assertEqual(row['to_tg'], 2);self.assertIn('вернётся на этап «Студия и схема»', self.heard(2)[-1]['text'])
+            row = self.happened('Главный герой заболел и не может', 'people.1', 'герой заболел', 70);self.assertEqual(row['to_tg'], 2);self.assertIn('вернётся на этап «Место и кадр»', self.heard(2)[-1]['text'])
             self.assertEqual(self.stage(), 'confirm');self.tap(f"fl:{answer}:{row['id']}", 2);self.assertEqual(self.stage(), want)
         self.assertEqual(self.rows('SELECT * FROM shoot_fact'), [])
 

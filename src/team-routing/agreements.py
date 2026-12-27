@@ -32,7 +32,7 @@ SYSTEM = '''Ты секретарь съёмочной группы. Читае�
 Поля:
 - ref: номер известного события (E1, E2) для update и cancel, иначе "".
 - kind: shoot, meeting, call, deadline или other.
-- title: коротко, 2–5 слов, что за событие, например «Съёмка подкаста», «Созвон с Леной». Без даты и места.
+- title: коротко, 2–5 слов, что за событие, по словам из чата или названию проекта, например «Съёмка интервью», «Созвон с Леной». Вид съёмки не угадывай. Без даты и места.
 - day_words: слова о дате точно как в сообщении: «послезавтра», «в понедельник», «28-го». Не вычисляй дату. Не сказано: "".
 - time_words: слова о времени точно как в сообщении: «в 12», «к пяти вечера», «с 10 до 18». Не сказано: "".
 - place: место в именительном падеже: «на Китай-городе» → «Китай-город». Не сказано: "".
@@ -131,7 +131,7 @@ def _what(text):
 def _called_off(item, everything):
     """«Съёмка отменяется» is a decision even when the model did not mark it so. A question is not."""
     n = item.get('message');text = everything[n - 1]['text'] if isinstance(n, int) and 1 <= n <= len(everything) else everything[-1]['text']
-    return bool(re.search(r'\b(?:отменя[ею]\w*|отменил\w*|отмена|отменяем|не будет|сорвал\w*)\b', text.lower())) and '?' not in text and not re.search(r'\bне отмен|\bесли\b', text.lower())
+    return bool(re.search(r'\b(?:отменя[ею]\w*|отменил\w*|отмена|отменяем|не будет|сорвал\w*|не снимаем|не состоится)\b', text.lower())) and '?' not in text and not re.search(r'\bне отмен|\bесли\b', text.lower())
 
 def _echo(words, event, sent):
     """The model copied the date of the known event or of the message itself: nobody has moved anything."""
@@ -240,6 +240,7 @@ def read(job):
             if end and end <= (start or event and event['start_time'] or ''):end = None
         start = dates_ru.before_noon(said['text'], start)
         if end and start and end <= start:end = None
+        if start and not end and source is said and (hours := dates_ru.duration(said['text'])):end = dates_ru._shift(start, hours * 60)
         if not start and action == 'create':  # the model glued «без четверти два» to the date
             lost = re.search(r'\bбез \w+(?: минут)? \w+(?: утра| дня| вечера| ночи)?', source['text'].lower())
             if lost:start = dates_ru.resolve_time(lost[0])[0]
@@ -275,13 +276,32 @@ def read(job):
             if asked:out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
             continue
         out.append({'do': 'create', 'values': values, **base})
-    _missed(job, out, zone)
+    _missed(job, out, zone);_named(job, out, talk);out = _one_each(out)
     carded = {o['source'][0] for o in out if o['do'] != 'ask'}
     return [o for o in out if o['do'] != 'ask' or o['source'][0] not in carded]  # never a question and a card about the same message
 
 
 DATE = r'(?:\d{1,2}(?:-?(?:го|е|ого))? (?:январ|феврал|март|апрел|ма[яй]|июн|июл|август|сентябр|октябр|ноябр|декабр)\w*|\d{1,2}\.\d{2}\b|\d{1,2}-?(?:го|му|ого)\b)'
-PROMISE = re.compile(r'\b(?P<what>тизер\w*|чернов\w*|сборк\w*|монтаж\w*|(?:полн\w+ )?(?:фильм|ролик)\w*|рилс\w*|финал\w*|цветокор\w*|правк\w*|превью|обложк\w*)[^.;!?\n]{0,45}?\b(?:до|к|ко) (?P<day>' + DATE + ')', re.I)
+PROMISE = re.compile(r'\b(?P<what>тизер\w*|чернов\w*|сборк\w*|монтаж\w*|(?:полн\w+ )?(?:фильм|ролик)\w*|рилс\w*|финал\w*|цветокор\w*|правк\w*|превью|обложк\w*|(?:смонтир|собер|сдам|сдади|сдад|отдам|отдади|доделаю|закончу)\w*|урок\w*|выпуск\w*|сери\w+)[^.;!?\n]{0,45}?\b(?:до|к|ко) (?P<day>' + DATE + ')', re.I)
+def _moved(text):return bool(re.search(r'\b(?:перен[оеё]с|сдви[гн]|двига)|\bтеперь\b|\bвместо\b', text.lower()))
+
+def _named(job, out, talk):
+    """The name of a new shoot comes from the talk or from the project: a date in it grows old, and a podcast nobody has spoken of is a guess of the model."""
+    said = _plain(talk + ' ' + (job['chat'].get('title') or ''))
+    for o in out:
+        if o['do'] != 'create' or o['values'].get('kind') != 'shoot':continue
+        words = [w for w in _plain(o['values']['title']).split() if len(w) > 3 and not w.startswith('съем')]
+        if re.search(r'\d', o['values']['title']) or any(w[:max(4, len(w) - 3)] not in said for w in words):o['values']['title'] = _clean('Съёмка: ' + job['chat']['title'], 80) if job['chat'].get('title') else 'Съёмка'
+
+def _one_each(out):
+    """Two shoots on one day out of one message are one shoot told twice."""
+    kept = []
+    for o in out:
+        twin = next((k for k in kept if o['do'] == k['do'] == 'create' and o['values'].get('kind') == k['values'].get('kind') == 'shoot' and o['source'] == k['source'] and o['values']['day'] == k['values']['day']), None)
+        if twin:twin['values'].update({k: v for k, v in o['values'].items() if v and not twin['values'].get(k) and k != 'end_time'})
+        else:kept.append(o)
+    return kept
+
 STREET = re.compile(r'(?:\b(?:ул|пр-т|пер|наб|ш)\.? ?|\b(?:улица|проспект|переулок|набережная|бульвар|шоссе|площадь) )?\b(?!Январ|Феврал|Март|Апрел|Июн|Июл|Август|Сентябр|Октябр|Ноябр|Декабр)[А-ЯЁ][а-яё-]{3,}(?: [А-ЯЁ]?[а-яё-]{3,})?,? ?(?:д\.? ?|дом )?\d{1,3}(?:[кс/]\d+)?(?![\d:.]\d| ?(?:январ|феврал|март|апрел|ма[яй]|июн|июл|август|сентябр|октябр|ноябр|декабр|числ|час|мин|шт|тыс|руб|₽|%|челов|-?го\b|-?е\b))')
 STREET_NEAR = re.compile(r'\b(?:адрес|студи|ул\.|улиц|просп|пер\.|переул|наб\.|набереж|подъезд|корпус|вход|павильон|этаж|площадк)', re.I)
 
@@ -294,11 +314,17 @@ def _missed(job, out, zone):
         base = {'quote': text[:220], 'source': [m['id']]}
         street = STREET.search(text)
         if street and STREET_NEAR.search(text) and len(shoots) == 1 and not any(_plain(street[0]) in _plain(o['values'].get('place')) for o in out) and _plain(street[0]) not in _plain(shoots[0]['place']):
-            place = _clean(re.sub(r'^.*?\bадрес\w*[^:]{0,20}: ?', '', re.split(r'(?<=[а-яё\d»]{3})[.!] (?=[А-ЯЁ])', text)[0], flags=re.I), 160)
+            place = _clean(re.sub(r'^.*?\bадрес\w*[^:]{0,20}: ?', '', re.split(r'(?<=[а-яё\d»]{3})[.!] (?=[А-ЯЁ])', text)[0], flags=re.I), 160);place = re.sub(r',[^,]*\b(?:скину|пришлю|отправлю|напишу|уточню)\b.*$', '', place)
             mine = next((o for o in out if o['do'] in ('update', 'create') and m['id'] in o['source'] and (o['event_id'] == shoots[0]['id'] or o['values'].get('kind') == 'shoot')), None)
             if mine:mine['values']['place'] = place
             else:out.append({'do': 'update', 'event_id': shoots[0]['id'], 'values': {'day': '', 'start_time': '', 'end_time': '', 'place': place, 'format': ''}, **base})
         sent = datetime.fromisoformat(m['sent_at']).astimezone(zone)
+        days = dates_ru.several_days(text, sent)
+        made = next((o for o in out if o['do'] == 'create' and o['values'].get('kind') == 'shoot' and m['id'] in o['source'] and o['values'].get('day') in {d.isoformat() for d in days}), None)
+        for d in days if made else ():
+            if d.isoformat() != made['values']['day'] and not any(o['values'].get('day') == d.isoformat() and o['values'].get('kind') == 'shoot' for o in out) and not any(e['kind'] == 'shoot' and e['day'] == d.isoformat() for e in job['events']):out.append({**made, 'values': {**made['values'], 'day': d.isoformat()}})
+        named = dates_ru.resolve_date(text, sent);off = [e for e in shoots if named and e['day'] == named.isoformat()] or (shoots if len(shoots) == 1 and not named else [])
+        if len(off) == 1 and _called_off({}, [m]) and not _moved(text) and (named or re.search(r'съ[её]мк', text.lower())) and not any(o.get('event_id') == off[0]['id'] and o['do'] in ('cancel', 'update') for o in out):out.append({'do': 'cancel', 'event_id': off[0]['id'], 'values': {}, **base})
         for p in PROMISE.finditer(text):
             day = dates_ru.resolve_date(p['day'], sent)
             if not day or day < sent.date() or any(e['kind'] == 'deadline' and e['day'] == day.isoformat() for e in job['events']) or any(o['values'].get('kind') == 'deadline' and o['values'].get('day') == day.isoformat() for o in out):continue
