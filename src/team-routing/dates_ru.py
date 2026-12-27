@@ -105,8 +105,8 @@ def resolve_date(expr, sent, current=None):
         if m[3]:return _make(int(m[3]) + (2000 if len(m[3]) == 2 else 0), int(m[2]), int(m[1]))
         return _nearest(base, int(m[2]), int(m[1]))
     month = next((n for stem, n in MONTHS.items() if re.search(r'\b' + stem, t)), None)
-    m = re.search(r'\b(\d{1,2})(?:-?(?:го|е|ого|числа))?\b', t)
-    day = int(m[1]) if m and (month or re.search(r'\b\d{1,2}(?:-?(?:го|е|ого)\b| числа)', t)) else _ordinal_day(t)
+    m = re.search(r'\b(\d{1,2})(?:-?(?:го|е|ого|му|ому|числа))?\b', t)
+    day = int(m[1]) if m and (month or re.search(r'\b\d{1,2}(?:-?(?:го|е|ого|му|ому)\b| числа)', t)) else _ordinal_day(t)
     if month and day:
         named = _weekdays(t);y = re.search(r'\b(20\d\d)\b', t)
         found = _make(int(y[1]), month, day) if y else _nearest(base, month, day)

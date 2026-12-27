@@ -69,7 +69,7 @@ class RoutingTests(unittest.TestCase):
         m=self.rows('SELECT * FROM manager_acceptance')[0];core.manager_accept(m['id'],m['specialist_id'],'manager',self.db)
         core.select_offer(o['id'],m['specialist_id'],'select',self.db)
         self.assertEqual(self.rows("SELECT status FROM orders WHERE id='crew'")[0]['status'],'staffing')
-        v=core.workspace_view('crew',m['specialist_id'],self.db);self.assertNotIn('fee',json.dumps(v));self.assertNotIn('budget',json.dumps(v));self.assertNotIn('rate',json.dumps(v))
+        v=core.workspace_view('crew',m['specialist_id'],self.db);self.assertNotIn('fee',__import__('re').sub(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}','',json.dumps(v)));self.assertNotIn('budget',json.dumps(v));self.assertNotIn('rate',json.dumps(v))
         stranger=next(s['id'] for s in self.rows('SELECT * FROM specialist') if s['id'] not in [m['specialist_id'],o['specialist_id']])
         with self.assertRaises(ValueError):core.workspace_view('crew',stranger,self.db)
     def test_race_same_slot(self):

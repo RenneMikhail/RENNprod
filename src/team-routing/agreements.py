@@ -102,6 +102,7 @@ def readable(text):
 def _arrival(text, before=''):
     """«Я подъеду в 15» tells when a person comes. It moves the event only when the message also says so."""
     t = _plain(text)
+    if re.search(r'\b(?:начн|начин|стартуем)', t):return False  # «да, начинаем в 14» is for everybody
     if '?' in before and len(t.split()) <= 4 and re.search(r'\d|час|полов', t) and re.search(r'подъе|приед|приех|подойд|подойт|прид|прийт|будешь|будете', _plain(before)):return True  # «к скольки подъедешь?» — «в 15»
     if re.search(r'\b(?:перен[оеё]с|сдви[гн]|начн|начин|снимаем|встречаемся|не в )', t):return False
     return bool(re.search(r'\b(?:подъе[дх]|приед|доед|подойд|прид[уе]|прибуд|подтян|опозда|задерж)\w*|\bбуд(?:у|ем)\b(?! \w+ть)', t))
@@ -198,7 +199,8 @@ def read(job):
     zone = ZoneInfo(job['chat']['tz']);events = {e['id']: e for e in job['events']};talk = ' '.join(m['text'] for m in everything);out = []
     for item in answer['items'][:6]:
         if not isinstance(item, dict) or not item.get('agreed') and not (item.get('action') == 'cancel' and _called_off(item, everything)):continue
-        words = str(item.get('day_words') or '')
+        words, hour_words = str(item.get('day_words') or ''), str(item.get('time_words') or '')
+        if not words.strip() and re.search(DATE + r'|\b(?:' + '|'.join(s for s, _ in dates_ru.WEEKDAYS) + ')', hour_words, re.I):item['day_words'] = words = hour_words;item['time_words'] = re.sub(DATE, ' ', hour_words, flags=re.I) if re.search(r'\d:\d\d|\b[вк] \d{1,2}(?!-?\w)', re.sub(DATE, ' ', hour_words, flags=re.I)) else ''  # «к 18-му» stood in the field of the hour
         if _plain(words) in ('нет', 'не сказано', 'не указано'):item['day_words'] = ''
         elif words and dates_ru.resolve_time(words)[0] and not dates_ru.resolve_date(words, date.today(), date.today()):  # «нет, в 14» is an hour, not a day
             item['day_words'] = '';item['time_words'] = item.get('time_words') or words
@@ -235,8 +237,9 @@ def read(job):
         quote = ' '.join(source['text'].split())
         quote = quote if len(quote) <= 220 else quote[:217] + '…'
         base = {'event_id': event_id, 'quote': quote, 'source': [source['id']]}
-        if action == 'cancel':out.append({'do': 'cancel', 'values': {}, **base});continue
         sent = datetime.fromisoformat(source['sent_at']).astimezone(zone)
+        if action == 'cancel' and '?' not in source['text'] and re.search(r'снима|перен[оеё]с|вместо|давай|будет|теперь|встреча', source['text'].lower()) and (d := dates_ru.resolve_date(day_words, sent)) and d.isoformat() != event['day'] and d >= sent.date():action = 'update'  # «25-е отменяется, снимаем 1 февраля» is a move
+        if action == 'cancel':out.append({'do': 'cancel', 'values': {}, **base});continue
         asked = str(item.get('day_words') or '').strip()
         day_words = dates_ru.full_date(_week_ahead(day_words, source['text']), source['text'])
         day = dates_ru.resolve_date(day_words, sent, date.fromisoformat(event['day']) if event else None)
@@ -283,6 +286,9 @@ def read(job):
         if end and not start and (event['kind'] == 'deadline' if event else item.get('kind') == 'deadline'):start, end = end, None  # «до 18:00» of a deadline is its hour
         values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _whose(_tidy(_fuller(_place(item.get('place'), talk + ' ' + (event['place'] if event else '')), source['text'], *(m['text'] for m in job['new'])), source['text']), source),
                   'format': item.get('format') if item.get('format') in chats.FORMATS else ''}
+        if time_words and not _said(time_words, source['text'], hours=True) and (m := next((m for m in job['new'] if _said(time_words, m['text'], hours=True)), None)) and m['text'][:40] not in base['quote']:base['quote'] += f" … {' '.join(m['text'].split())[:120]}"  # the card shows where the hour comes from
+        if values['place'] and (then := re.search(r'\b(?:потом|затем|после) (?:с|в|к) \d{1,2}(?::\d\d)? [^,.;!?]{3,40}', source['text'], re.I)) and _plain(then[0]) not in _plain(values['place']):values['place'] = _clean(f"{values['place']}, {then[0]}", 160)  # the second location of the day
+        if re.match(r'к ', values['place'], re.I):values['place'] = ''
         base['unclear'] = time_words if time_words and not start and not by_days else ''
         if action == 'update' and source is said and quoted_time and not time_words and not any((day, start, end)) and _hours(said['text']):  # a new time was heard and not understood: ask, never drop it
             out.append({'do': 'ask', 'about': 'time', 'values': {'title': event['title']}, 'words': '', **base});continue
@@ -306,7 +312,7 @@ def read(job):
         if kind in ('meeting', 'other') and not seen and re.search(r'\bснима(?:ем|ть)\b(?![^.!?]*\?)', source['text'].lower()) and not re.search(r'обсуд|обсужд|план[её]рк|офис|созв', source['text'].lower()):kind = 'shoot';item['title'] = 'Съёмка'  # «встречаемся на площадке и сразу снимаем»
         values.update(kind=kind, title=_clean(item.get('title'), 80) or chats.KINDS[kind])
         if not day:  # agreed, but the date is not clear: ask people, do not guess
-            if asked and kind in ('shoot', 'call', 'meeting') and not re.search(r'\b(?:карт[ауы]|стира|не \w+(?:ем|им)\b)', source['text'].lower()):out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
+            if asked and kind in ('shoot', 'call', 'meeting', 'deadline') and not re.search(r'\b(?:карт[ауы]|стира|не \w+(?:ем|им)\b)', source['text'].lower()):out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
             continue
         out.append({'do': 'create', 'values': values, **base})
     _missed(job, out, zone);_named(job, out, talk);out = _one_each(out)
@@ -333,6 +339,7 @@ def _one_each(out):
     kept = []
     for o in out:
         twin = next((k for k in kept if o['do'] == k['do'] == 'create' and o['values'].get('kind') == k['values'].get('kind') == 'shoot' and o['source'] == k['source'] and o['values']['day'] == k['values']['day']), None)
+        if o['do'] == 'create' and any(k['do'] == 'create' and all(k['values'].get(f) == o['values'].get(f) for f in ('kind', 'day', 'title')) for k in kept):continue
         if twin:twin['values'].update({k: v for k, v in o['values'].items() if v and not twin['values'].get(k) and k != 'end_time'})
         else:kept.append(o)
     return kept

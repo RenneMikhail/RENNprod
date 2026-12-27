@@ -75,6 +75,21 @@ class PracticeTest(unittest.TestCase):
         self.assertTrue(facts.ADD.search('захвати ещё один штатив'));self.assertTrue(facts._is_gear('штатив'))
         self.assertTrue(knowledge.exact('что делать с шумной вентиляцией?', knowledge.sayings('что делать с шумной вентиляцией?', ())[0]))
 
+    def test_what_the_model_puts_in_the_wrong_field(self):
+        import agreements as a
+        from unittest import mock
+        def run(items, *texts, events=()):
+            rows = [{'id': i, 'text': t, 'sent_at': '2027-01-11T10:00:00+03:00', 'author_name': 'Зоя', 'author_tg': 1, 'private': 0, 'kind': 'text', 'thread_id': 0, 'reply_to': None} for i, t in enumerate(texts, 1)]
+            job = {'chat': {'tz': 'Europe/Moscow', 'title': 'Часы'}, 'new': rows, 'old': [], 'events': list(events), 'cards': {}, 'used': set()}
+            full = lambda x:{'action': 'create', 'ref': '', 'kind': 'shoot', 'title': 'Съёмка', 'day_words': '', 'time_words': '', 'place': '', 'format': '', 'agreed': True, 'message': 1, **x}
+            with mock.patch.object(a.ai, 'ask_json', return_value={'items': [full(x) for x in items]}):return [(o['do'], o['values'].get('kind'), o['values'].get('day'), o['values'].get('start_time')) for o in a.read(job)]
+        two = [{'kind': 'deadline', 'title': 'Монтаж', 'time_words': 'к 18-му'}, {'kind': 'deadline', 'title': 'Фото', 'time_words': 'к 20-му'}, {'kind': 'deadline', 'title': 'Фото', 'time_words': 'к 20-му', 'message': 2}]
+        self.assertEqual(run(two, 'Кира, монтаж к 18-му, Петя, фото к 20-му', 'ок'), [('create', 'deadline', '2027-01-18', ''), ('create', 'deadline', '2027-01-20', '')])
+        e = {'id': 'e', 'order_id': 'o', 'day': '2027-01-25', 'start_time': '11:00', 'end_time': '', 'place': '', 'format': '', 'kind': 'shoot', 'title': 'Съёмка', 'status': 'confirmed', 'tz': 'Europe/Moscow'}
+        self.assertEqual(run([{'action': 'cancel', 'ref': 'E1', 'day_words': '1 февраля', 'time_words': 'в 11'}], '25-е отменяется, снимаем 1 февраля в то же время', events=[e])[0][:3:2], ('update', '2027-02-01'))
+        self.assertEqual(run([{'action': 'cancel', 'ref': 'E1', 'day_words': '25-е'}], '25-е отменяется', events=[e]), [('cancel', None, None, None)])
+        self.assertFalse(a._arrival('Да, начинаем в 14', 'Можно нам приехать к двум и начать в 14?'))
+
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 
