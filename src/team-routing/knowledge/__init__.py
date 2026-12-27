@@ -99,7 +99,7 @@ def suggest(text, limit=6):
 SHORT = ('гул', 'еду', 'еда', 'еды', 'пар', 'дым', 'бум')  # three letters that say enough
 
 def _stems(text):
-    t = _norm(text);return {w[:max(4, len(w) - 3)] for w in re.findall(r'[a-zа-я0-9]{4,}', t) if w not in COMMON} | {f'{w[:2 if w[0] == "е" else 3]}*' for w in re.findall(r'\b(?:' + '|'.join(SHORT) + r')(?:а|у|ом|ой)?\b', t)}
+    t = _norm(text);return {w[:3] if len(w) == 4 and w[-1] in 'аеиоуыюя' else w[:max(4, len(w) - 3)] for w in re.findall(r'[a-zа-я0-9]{4,}', t) if w not in COMMON} | {f'{w[:2 if w[0] == "е" else 3]}*' for w in re.findall(r'\b(?:' + '|'.join(SHORT) + r')(?:а|у|ом|ой)?\b', t)}
 
 COMMON = set('рядом начинать начать ролик ролика видео чтобы делают делать нужны какогоесть если когда какой какая какие какое можно нужно надо лучше чтобы этот этого быть будет будут снимать снимаем сделать делать сколько почему зачем подскажи подскажите пожалуйста хочу меня тебя себя вообще просто между после перед через'.split())
 
