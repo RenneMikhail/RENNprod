@@ -1,6 +1,5 @@
 """The look of the studio in Telegram: the eye mark, the colours and the pictures of the site.
 python3 brand.py --bot TestRennprodbot            puts the avatar and the descriptions on this bot
-python3 brand.py --bot TestRennprodbot --topics   also puts icons on the topics that already exist
 
 Telegram lets a bot change its own photo, texts and topic icons. It does not let a bot set a theme, a wallpaper, a font or the picture above «Start»:
 the theme for iPhone and the wallpapers are sent to the person by /look, the picture above «Start» is loaded once by hand in @BotFather (brand/welcome.jpg).
@@ -11,7 +10,7 @@ import bot, core
 
 FILES = Path(__file__).resolve().parent / 'brand'
 AMBER = 0xFFD67E  # the only amber among the six colours Telegram allows for a topic
-FORM_ICON, PROJECT_ICON = '📝', '🎬'
+ICONS = {'form': '📝', 'shoot': '🎬', 'podcast': '🎙', 'edit': '🎨', 'archive': '📁'}  # Telegram lets a bot use only the pictures of getForumTopicIconStickers
 SHORT = 'RENN Prod. Ваша идея. Наш кадр. Съёмки, вопросы и подтверждения в одном месте.'
 ABOUT = ('RENN Prod: ваша идея, наш кадр.\n\nЗдесь ваши съёмки, вопросы по ним и карточки, которые нужно подтвердить. '
          'У каждого проекта свой топик.\n\nНажмите «Старт», чтобы заполнить анкету.')
@@ -69,12 +68,12 @@ def paint(payload):
     if not on:return payload
     return {**payload, 'reply_markup': {**markup, kind: [[{**b, 'style': 'primary'} if kind == 'keyboard' or not i else b for i, b in enumerate(row)] for row in markup[kind]]}}
 
-def topic_look(form):
-    """Icon and colour of a new topic. Without the list of icons the topic keeps the amber colour only."""
+def topic_look(look):
+    """Icon and colour of a new topic, by a key of ICONS. Without the list of icons the topic keeps the amber colour only."""
     if not _icons:
         try:_icons.update({s['emoji']: s['custom_emoji_id'] for s in bot.call('getForumTopicIconStickers') if s.get('emoji') and s.get('custom_emoji_id')})
         except (RuntimeError, TypeError, AttributeError):pass
-    icon = _icons.get(FORM_ICON if form else PROJECT_ICON)
+    icon = _icons.get(ICONS[look])
     return {'icon_color': AMBER, **({'icon_custom_emoji_id': icon} if icon else {})}
 
 def dress(name, keep):
@@ -94,18 +93,6 @@ def dress(name, keep):
     bot.call('setMyCommands', {'commands': [{'command': k, 'description': v} for k, v in COMMANDS.items()], 'scope': {'type': 'all_private_chats'}})
     print(f"@{me['username']}: аватарка и описания обновлены")
 
-def dress_topics():
-    with core.connect() as c:rows = c.execute('SELECT tg_id,order_id,thread_id FROM private_topic WHERE thread_id>0').fetchall()
-    done = 0
-    for r in rows:
-        icon = topic_look(r['order_id'] == '').get('icon_custom_emoji_id')
-        if not icon:raise SystemExit('Telegram не отдал список значков')
-        try:bot.call('editForumTopic', {'chat_id': r['tg_id'], 'message_thread_id': r['thread_id'], 'icon_custom_emoji_id': icon});done += 1
-        except RuntimeError as e:print('Топик пропущен:', getattr(e, 'code', 'нет связи'))
-    print(f'Значки: {done} из {len(rows)} топиков')
-
-
 if __name__ == '__main__':
-    args = argparse.ArgumentParser();args.add_argument('--bot', required=True);args.add_argument('--topics', action='store_true');args.add_argument('--keep', type=Path, default=core.DB.parent / 'brand-before')
+    args = argparse.ArgumentParser();args.add_argument('--bot', required=True);args.add_argument('--keep', type=Path, default=core.DB.parent / 'brand-before')
     a = args.parse_args();dress(a.bot, a.keep)
-    if a.topics:dress_topics()

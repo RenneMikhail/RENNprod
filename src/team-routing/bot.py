@@ -88,7 +88,7 @@ def handle(message,connection=None):
     if message.get('chat',{}).get('type')!='private' or message.get('from',{}).get('is_bot') or message.get('chat',{}).get('id')!=message.get('from',{}).get('id'):return None
     ident=message['from']['id'];raw=message.get('text','').strip();text=raw
     with (core.nullcontext(connection) if connection else core.connect()) as c:
-        import asks,chats,people
+        import asks,chats,people,team
         import topics
         project=topics.order_of(c,message)
         if message.get('photo') or message.get('document'):
@@ -96,16 +96,23 @@ def handle(message,connection=None):
             shoots.schema(c);replied=(message.get('reply_to_message') or {}).get('message_id');sid=_operator(ident,c)
             if not (replied and shoots.notice_for_reply(c,ident,replied)):
                 if asks.photo(c,ident,message,project or None):return None
-                if project and not (sid and c.execute("SELECT 1 FROM shoot WHERE operator_id=? AND status IN ('brief','ready','filming')",(sid,)).fetchone()) and asks.show(c,ident,message,project):return 'Отправил менеджеру.'
+                filming=sid and c.execute("SELECT 1 FROM shoot WHERE operator_id=? AND status IN ('brief','ready','filming')",(sid,)).fetchone()  # then a photo is the check of the frame
+                if project and not filming and team.hear(c,message,project):return None
+                if project and not filming and asks.show(c,ident,message,project):return 'Отправил менеджеру.'
         shoot_reply=shoot_message(message,c)
         if shoot_reply is not None:return shoot_reply
         import answers,home
         reply_to_card=chats.is_card(c,message)
+        if project and not raw and not reply_to_card and any(message.get(k) for k in team.MEDIA) and not (message.get('voice') and asks.open_for(c,ident,project)) and team.hear(c,message,project):return None
         if (message.get('voice') or message.get('video_note') or message.get('audio')) and not raw and (project or asks.open_for(c,ident) or answers._orders(c,ident,None)):
             if message.get('voice') and (reply_to_card or not asks.open_for(c,ident,project)) and chats.private_message(c,message,project or None):return None
             return answers.hear(c,message)
         if raw in home.COMMANDS:return home.open_screen(c,ident,home.COMMANDS[raw],message,project or None)
         if raw=='/start' or raw.lower() in ('start','старт'):home.schema(c);return home.welcome(c,ident,(message['from'].get('first_name') or '')[:60])
+        if raw=='/new':return team.new(c,ident)
+        if raw and not raw.startswith('/') and raw not in BUTTONS:
+            said=team.typed(c,ident,raw,chats._name(message['from']))
+            if said:return said
         if raw=='/role':people.start(c,ident,project or '');return None
         if project and raw in ('/done','/open'):return topics.set_archived(c,chats._principal(c,ident),project,raw=='/done')
         if raw=='/flow':
@@ -114,6 +121,8 @@ def handle(message,connection=None):
         if project and (not raw.startswith('/') and raw not in BUTTONS):  # words in the topic of a project belong to this project, not to the questionnaire
             import chain
             if raw and (chain.typed(c,ident,message,project) or answers.typed(c,message,project)):return None
+            if raw and not reply_to_card and team.room(c,project):
+                if people.typed(c,ident,raw,project) or asks.typed(c,ident,message,project) or team.hear(c,message,project):return None
             if raw and not reply_to_card and answers.ask(c,message,project):return None
             if raw and (people.typed(c,ident,raw,project) or asks.typed(c,ident,message,project)) or chats.private_message(c,message,project):return None
             if raw and answers.pass_on(c,message,project):return None
@@ -134,6 +143,7 @@ def handle(message,connection=None):
         if not text:return 'Отправьте текстовый ответ или нажмите «Обо мне».'
         text=BUTTONS.get(raw,raw)
         code=text.partition(' ')[2].strip() if text.split(' ')[0]=='/start' else ''
+        if len(code)>=20 and team.known(c,code):return team.accept(c,message['from'],code)
         if len(code)>=20:  # t.me/bot?start=CODE: the same button links a cabinet or accepts an invitation
             import telegram_link
             text=('/link ' if telegram_link.known(code,c) else '/invite ')+code
@@ -465,6 +475,9 @@ def process_update(update):
         elif query and str(query.get('data','')).startswith('fl:'):
             import chain
             reply={'answer':chain.press(c,query)}
+        elif query and str(query.get('data','')).startswith('tm:'):
+            import team
+            reply={'answer':team.press(c,query)}
         elif query and str(query.get('data','')).startswith('pr:'):
             import people
             reply={'answer':people.press(c,query)}

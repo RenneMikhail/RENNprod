@@ -18,6 +18,7 @@ WEEKDAYS = ('пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс')
 MONTHS = ('января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря')
 CONFIRMERS = ('owner', 'manager', 'producer')
 DEFAULT_TZ = 'Europe/Moscow'
+ROOM = -8_000_000_000_000_000  # numbers from here down are projects without a Telegram group, see team.py
 MAX_VOICE = 20 * 1024 * 1024  # a bot cannot download more from Telegram
 YES = {'да', 'ок', 'окей', 'верно', 'да верно', 'все верно', 'да все верно', 'подтверждаю', 'да подтверждаю', 'правильно', 'да правильно', 'все правильно'}
 
@@ -70,12 +71,13 @@ def forget_project(c, order_id):
     c.execute('DELETE FROM private_note WHERE chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)', (order_id,))
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='gear_list'").fetchone():c.execute('DELETE FROM gear_list WHERE order_id=?', (order_id,))
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone():c.execute('DELETE FROM shoot_ask WHERE order_id=?', (order_id,))
-    for table in ('private_topic', 'project_archive', 'person_role', 'team_question'):
+    for table in ('private_topic', 'project_archive', 'person_role', 'team_question', 'project_look', 'project_invite'):
         if c.execute('SELECT 1 FROM sqlite_master WHERE name=?', (table,)).fetchone():c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
     for table in ('proposal', 'tg_message', 'tg_chat'):c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
 
 
 def queue(c, chat_id, kind, ref='', **payload):
+    if chat_id <= ROOM:return  # there is no such chat in Telegram
     c.execute('INSERT INTO chat_outbox(chat_id,kind,ref,payload) VALUES(?,?,?,?)', (chat_id, kind, ref, json.dumps(payload, ensure_ascii=False)))
 
 
@@ -112,7 +114,7 @@ def tell(c, chat_id, order_id, text, event_id='', **payload):
 
 def _from_group(c, chat_id):
     row = c.execute('SELECT title FROM tg_chat WHERE chat_id=?', (chat_id,)).fetchone()
-    return f"Группа «{row['title']}»\n\n" if row and row['title'] else ''
+    return f"Группа «{row['title']}»\n\n" if row and row['title'] and chat_id > ROOM else ''
 
 def _where(p):return p['to_chat'] or p['chat_id']
 
@@ -151,6 +153,8 @@ def bind(c, actor, chat, order_id):
     c.execute('''INSERT INTO tg_chat(chat_id,order_id,title,tz,bound_by,bound_at,active) VALUES(?,?,?,?,?,?,1) ON CONFLICT(chat_id) DO UPDATE SET
       order_id=excluded.order_id,title=excluded.title,bound_by=excluded.bound_by,bound_at=excluded.bound_at,active=1''',
               (chat['id'], order_id, str(chat.get('title') or '')[:160], DEFAULT_TZ, actor['id'], core.now()))
+    import team
+    team.moved(c, order_id, chat_row(c, chat['id']))
     title = c.execute('SELECT title FROM orders WHERE id=?', (order_id,)).fetchone()['title']
     tz = chat_row(c, chat['id'])['tz']
     # The people of the group must know that it is kept. This is the only message the bot writes there by itself.

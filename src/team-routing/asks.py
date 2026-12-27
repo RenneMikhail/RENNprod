@@ -128,7 +128,7 @@ def _send(c, chat, e, ident, q):
 
 def _queue(c, chat, e, ident, n, text, fills):
     quick = _quick(c, n)
-    how = f"Пришлите список в группу «{chat['title']}», я разберу его сам." if 'gear_list' in fills else 'Ответьте кнопкой или своими словами.' if quick else 'Ответьте здесь обычным текстом, голосом или фото.'
+    how = f"Пришлите список {'в группу «' + chat['title'] + '»' if chat['chat_id'] > chats.ROOM else 'сюда'}, я разберу его сам." if 'gear_list' in fills else 'Ответьте кнопкой или своими словами.' if quick else 'Ответьте здесь обычным текстом, голосом или фото.'
     chats.queue(c, ident, 'text', text=f"{_title(e)}\n\n{text}\n\n{how}", _order=chat['order_id'], reply_markup=_keys(n, quick))
 
 def _quick(c, n):return knowledge.load('question_scope')['quick'].get(c.execute('SELECT question FROM shoot_ask WHERE id=?', (n,)).fetchone()['question'], [])

@@ -1,29 +1,31 @@
 import json, unittest
 from unittest.mock import patch
-import bot, chats, core, people, topics, worker
+import bot, brand, chats, core, people, topics, worker
 from test_chats import Base, GROUP
 
 
 class TopicTests(Base):
     def setUp(self):
         super().setUp();self.on = True;self.made = 40;topics._checked.update(at=0.0, on=False)
-        self.addCleanup(topics._checked.update, at=0.0, on=False)
+        self.addCleanup(topics._checked.update, at=0.0, on=False);brand._icons.clear();self.addCleanup(brand._icons.clear)
 
     def telegram(self, method, payload=None):
         if method == 'getMe':return {'has_topics_enabled': self.on}
         if method == 'createForumTopic':self.made += 1;self.sent.append((method, payload));return {'message_thread_id': self.made}
+        if method == 'getForumTopicIconStickers':return [{'emoji': e, 'custom_emoji_id': str(i)} for i, e in enumerate('📝🎬🎙🎨📁')]
         return super().telegram(method, payload)
 
     def go(self):
         for _ in range(3):topics.step()
         worker.flush()
 
-    def topic(self, name, tg=2):return next(r['thread_id'] for r in self.rows('SELECT * FROM private_topic WHERE tg_id=?', tg) if r['name'] == name)
+    def names(self, tg=2):return [r['name'] for r in self.rows('SELECT * FROM private_topic WHERE tg_id=? ORDER BY thread_id', tg)]
+    def topic(self, name, tg=2):return next(r['thread_id'] for r in self.rows('SELECT * FROM private_topic WHERE tg_id=?', tg) if r['name'].lstrip('🔴🟡🔵🟢 ') == name)
     def private(self, text, thread, ident=2):return self.update(message={'message_id': 900 + self.n, 'date': 4102000000, 'chat': {'id': ident, 'type': 'private'}, 'from': {'id': ident, 'first_name': 'U2'}, 'text': text, 'message_thread_id': thread, 'is_topic_message': True})
 
     def test_the_form_comes_first_then_a_topic_for_each_project_and_cards_go_there(self):
         with core.connect() as c:c.execute("INSERT INTO orders(id,title,end) VALUES('simple','Образец','2099-12-31')")
-        self.bind();self.go();mine = [p['name'] for m, p in self.sent if m == 'createForumTopic' and p['chat_id'] == 2];self.assertEqual(mine, ['Анкета', 'Подкаст'])
+        self.bind();self.go();mine = [p['name'] for m, p in self.sent if m == 'createForumTopic' and p['chat_id'] == 2];self.assertEqual(mine, ['Анкета', '🔵 Подкаст'])
         self.assertFalse(self.rows('SELECT * FROM private_topic WHERE tg_id=4'))  # a manager of other projects
         count = len(self.rows('SELECT * FROM private_topic'));self.go();self.assertEqual(len(self.rows('SELECT * FROM private_topic')), count)
         self.agreed();card = next(p for m, p in reversed(self.sent) if m == 'sendMessage' and 'ag:y' in str(p.get('reply_markup')));self.assertEqual(card['message_thread_id'], self.topic('Подкаст'))
@@ -44,11 +46,17 @@ class TopicTests(Base):
 
     def test_archive_and_back(self):
         self.bind();self.go();here = self.topic('Подкаст');self.assertIn('в архиве', self.private('/done', here));self.go()
-        self.assertIn(('editForumTopic', {'chat_id': 2, 'message_thread_id': here, 'name': '🗄 Подкаст'}), self.sent)
+        self.assertIn(('editForumTopic', {'chat_id': 2, 'message_thread_id': here, 'name': 'Подкаст', 'icon_custom_emoji_id': '4'}), self.sent)
         self.agreed();self.go();self.assertEqual(self.topic('Подкаст'), here)  # a new card brings the project back
         with core.connect() as c:
             c.execute("UPDATE calendar_event SET day='2020-01-01'");c.execute("UPDATE tg_message SET received_at='2020-01-02'")
-        self.go();self.assertEqual(self.topic('🗄 Подкаст'), here)
+        self.go();self.assertEqual(self.rows('SELECT icon,name FROM private_topic WHERE tg_id=2 AND thread_id=?', here), [{'icon': 'archive', 'name': 'Подкаст'}])
+
+    def test_the_circle_says_how_the_project_stands_for_this_person(self):
+        self.bind();self.go();self.assertEqual(self.names(), ['Анкета', '🔵 Подкаст']);p = self.agreed();self.go();self.assertEqual((self.names()[1], self.names(1)[1]), ('🟡 Подкаст', '🔵 Подкаст'))
+        with core.connect() as c:c.execute("UPDATE proposal SET created_at='2000'")
+        self.go();self.assertEqual(self.names()[1], '🔴 Подкаст');self.press('ag:y:' + p['id'], 2);self.go();self.assertEqual((self.names()[1], self.names(1)[1]), ('🟢 Подкаст', '🟢 Подкаст'))
+        count = len(self.sent);self.go();self.assertFalse([m for m, _ in self.sent[count:] if m == 'editForumTopic'])
 
     def test_a_deleted_topic_is_made_again_and_without_the_switch_all_is_as_before(self):
         self.bind();self.go();old = self.topic('Подкаст');plain = self.telegram

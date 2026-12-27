@@ -233,7 +233,9 @@ def open_screen(c, ident, what, message, order=None):
         if not keys:start_crew(c, ident);return None
         return {'text': text, **keys}
     k = kind(c, ident);rows = [[('Обо мне', 'hm:me'), ('Работа для меня', 'hm:offers')]]
-    if k == 'boss':rows = [[('Ответы команды', 'hm:answers'), ('Обо мне', 'hm:me')]]
+    if k == 'boss':
+        import team
+        rows = [[('Новый проект', 'tm:new')], *(team.buttons(order) if order and chats.can_confirm(c, ident, order) else ()), [('Ответы команды', 'hm:answers'), ('Обо мне', 'hm:me')]]
     return _reply('Что открыть?', *rows, [('Оформление', 'hm:look')])
 
 _order = order

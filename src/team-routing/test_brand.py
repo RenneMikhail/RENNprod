@@ -61,7 +61,7 @@ class BrandTests(unittest.TestCase):
         self.assertEqual(brand.paint(card), card)
 
     def test_topics(self):
-        self.assertEqual(brand.topic_look(True)['icon_custom_emoji_id'], '22');self.assertEqual(brand.topic_look(False), {'icon_color': brand.AMBER, 'icon_custom_emoji_id': '11'})
+        self.assertEqual(brand.topic_look('form')['icon_custom_emoji_id'], '22');self.assertEqual(brand.topic_look('shoot'), {'icon_color': brand.AMBER, 'icon_custom_emoji_id': '11'})
 
 
 if __name__ == '__main__':unittest.main()
