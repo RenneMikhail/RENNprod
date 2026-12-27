@@ -35,8 +35,11 @@ def schema(c):
     for one in '''CREATE TABLE IF NOT EXISTS team_question(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id TEXT NOT NULL,tg_id INTEGER NOT NULL,text TEXT NOT NULL,status TEXT NOT NULL,to_tg INTEGER NOT NULL DEFAULT 0,answer TEXT NOT NULL DEFAULT '',at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS private_voice(id INTEGER PRIMARY KEY AUTOINCREMENT,tg_id INTEGER NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'queued',tries INTEGER NOT NULL DEFAULT 0)'''.split(';'):c.execute(one)  # executescript would commit the update that the bot is working on
 
+BRING = re.compile(r'^(?:а |ну |слушай,? )*(?:скинь|скиньте|дай|дайте|напиши|напишите|пришли|пришлите|покажи|покажите|повтори|повторите)\b', re.I)
+
 def is_question(text):
     text = ' '.join(text.split())
+    if len(text) < 70 and about(text) and (BRING.match(text) or ',' not in text and re.search(r'^(?:\w+ ){1,3}(?:во сколько|ко скольки|где|когда|куда|какой|какая)\b', text, re.I)):return True  # «сбор во сколько завтра», «скинь адрес»
     return bool(text) and len(text) <= 400 and (text.rstrip(' )').endswith('?') or bool(ASKING.match(text)) or len(text) < 120 and bool(about(text)) and any(re.search(ASKED_ALOUD.pattern + '$', x.strip(), re.I) for x in re.split('[,.!]', text)))
 
 def about(text):

@@ -133,7 +133,7 @@ CLOCK = r'(\d{1,2}(?:[:.]\d\d)?|часу|час|' + '|'.join(sorted((w for w in 
 def spoken_times(text):
     """(start, end) that a message names in plain words: «начинаем в десять», «дали до часу». None where it does not, or names two."""
     t = re.sub(r'\bне (?=(?:в|до|с|к) )[^,]*,? а ', ' ', re.sub(r',? а не [^,.;]+', '', _norm(text)))  # «в десять, а не в девять»
-    starts = {m[1] for m in re.finditer(r'\b(?:начина\w+|начн\w+|начало|стартуем|старт|мотор|камера мотор)(?: съемк\w+)?(?: теперь| уже)? (?:в|с|на) ' + CLOCK, t)}
+    starts = {m[1] for m in re.finditer(r'\b(?:начина\w+|начн\w+|начало|стартуем|старт|мотор|заезд|заезжаем|камера мотор)(?: съемк\w+)?(?: теперь| уже)? (?:в|с|на) ' + CLOCK, t)}
     ends = {m[1] for m in re.finditer(r'(?<!не раньше )\b(?:до|по) ' + CLOCK, t)} | {m[1] for m in re.finditer(r'\b(?:законч\w+|заканчив\w+|финиш\w*|конец|стоп)(?: съемк\w+)? (?:в|к|около) ' + CLOCK, t)}
     start = resolve_time('в ' + starts.pop())[0] if len(starts) == 1 else None
     end = None
@@ -145,7 +145,7 @@ def spoken_times(text):
 
 def duration(text):
     """Hours of the shift in «смена 12 часов», «снимаем 4 часа», or None. «Переработка после 10 часов» is about money."""
-    t = _norm(text);m = re.search(r'\b(?:смена|снимаем|съемка|запись|займет|работаем|часа?)(?: на| около| примерно)? (\w+) час', t)
+    t = _norm(text);m = re.search(r'\b(?:смена|снимаем|съемка|запись|займет|работаем|часа?)(?: на| около| примерно)? (\w+) час', t) or re.search(r'\b(\w+) час\w* на (?:все|съемк|запись)', t)
     n = _number(m[1]) if m and not re.search(r'\bпереработ|\bпосле \w+ час', t) else None
     return n if n and n <= 16 else None
 

@@ -32,6 +32,12 @@ class Missed(unittest.TestCase):
         self.assertEqual(len(dates_ru.several_days('с 3 по 5 февраля', NOW)), 3);self.assertEqual(dates_ru.several_days('3 или 4 февраля', NOW), []);self.assertEqual(dates_ru.several_days('может 3, 4 февраля', NOW), [])
         self.assertEqual([dates_ru.duration(t) for t in ('смена 12 часов', 'снимаем четыре часа', 'переработка после 10 часов', 'через 2 часа')], [12, 4, None, None])
         self.assertEqual([o['do'] for o in read('съёмки не будет, гость заболел')], ['cancel']);self.assertEqual(read('в кадре не будет логотипов'), []);self.assertEqual(read('съёмка не отменяется'), [])
+    def test_a_date_settled_bit_by_bit(self):
+        talk = ['снимаем в среду?', 'эту или следующую', '20-го', 'могу с 11', 'ну давайте с 11', 'ок, фиксирую'];sent = datetime(2027, 1, 11, 7, tzinfo=timezone.utc)
+        new = [{'id': i, 'text': t, 'sent_at': sent.isoformat(), 'private': 0, 'author_name': 'В'} for i, t in enumerate(talk, 1)];from zoneinfo import ZoneInfo
+        self.assertEqual(tuple(map(str, agreements._pieces({'new': new}, ZoneInfo('Europe/Moscow')))), ('2027-01-20', '11:00'))
+    def test_a_promise_without_until(self):
+        got = read('пилот отдам через неделю после съёмки, 1 февраля');self.assertEqual([(o['values']['kind'], o['values']['day'][5:]) for o in got], [('deadline', '02-01')]);self.assertEqual(read('технику сдам 1 февраля'), [])
     def test_question_without_a_mark(self):
         for text in ('Слушай, а адрес какой, я забыла', 'а во сколько съёмка', 'в какой день снимаем-то в итоге'):self.assertTrue(answers.is_question(text), text)
         for text in ('две камеры, на общий и крупный', 'свет ставит тот, кто приехал', 'это герой, не я. спрошу у него'):self.assertFalse(answers.is_question(text), text)

@@ -51,6 +51,10 @@ def _swap(text):
     g = m.groupdict();pair = next(((g['old' + n], g['new' + n]) for n in ('', '2', '3') if g.get('new' + n)), None)
     model = lambda s:(re.search(r'\b[a-zа-я]*-?\d+\w*(?: ?(?:mk|mark|pro|max)\w*)?\b', s, re.I) or [' '.join(s.split()[:3])])[0].strip(' ,.')
     old, new = map(model, pair)
+    lead = re.compile(r'^(?:(?:ок|есть|и|а|пожалуйста|могу|можем|готов|дать|взять|дам|дадим|возьму|возьмем|беру|берем|поставлю|поставим|предложить)\s+)+', re.I);new = lead.sub('', new) if not re.search(r'\d', new) else new;old = lead.sub('', old)
+    if g['new2']:new = model(lead.sub('', g['new2'].split(',')[-1].strip()))
+    if g['new2'] and re.fullmatch(r'(?:не[её]|него|них|этого|этой)', g['old2'].split()[0], re.I):
+        named = re.findall(r'\b[A-Z][\w-]+(?: \d\w*)?', text[:text.find(new)]) if new in text else [];old = named[-1] if named else 'прежнее'
     if g['new']:old = model(text[:m.start('new')].rsplit('вместо', 1)[0])  # the whole phrase before «вместо неё»
     return {'old': old, 'new': new} if old and new and _is_gear(old + ' ' + text) and old.lower() != new.lower() else None
 

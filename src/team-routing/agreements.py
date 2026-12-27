@@ -234,6 +234,10 @@ def read(job):
         day = dates_ru.resolve_date(day_words, sent, date.fromisoformat(event['day']) if event else None)
         if not day and action == 'create' and asked and not day_words and time_words and _said(time_words, source['text']) and '?' not in source['text']:day = dates_ru.resolve_date(source['text'], sent)  # the model invented the word, the message itself has the day
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
+        if start and dates_ru.duration(said['text']) == int(start[:2]) and len(re.findall(rf'\b{int(start[:2])}\b', said['text'])) == 1:start = None  # «смена 12 часов» is not twelve o'clock
+        if action == 'create' and day == sent.date() and not re.search(r'сегодня|сейчас|today', ' '.join(m['text'] for m in job['new']).lower()):
+            day, at = _pieces(job, zone)
+            if at:start = at
         told_start, told_end = dates_ru.spoken_times(said['text'])  # what the message says in plain words is worth more than the model's retelling
         if source is said and (told_start or told_end and (start or event and event['start_time'])):
             start, end = told_start or start, told_end or (end if not told_start or end and end > told_start else None)
@@ -273,7 +277,7 @@ def read(job):
         if kind in ('meeting', 'other') and re.search(r'\bсозв[оа]н', (str(item.get('title')) + ' ' + source['text']).lower()):kind = 'call'
         values.update(kind=kind, title=_clean(item.get('title'), 80) or chats.KINDS[kind])
         if not day:  # agreed, but the date is not clear: ask people, do not guess
-            if asked:out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
+            if asked and kind in ('shoot', 'call', 'meeting') and not re.search(r'\b(?:карт[ауы]|стира|не \w+(?:ем|им)\b)', source['text'].lower()):out.append({'do': 'ask', 'values': values, 'words': day_words, **base})
             continue
         out.append({'do': 'create', 'values': values, **base})
     _missed(job, out, zone);_named(job, out, talk);out = _one_each(out)
@@ -291,7 +295,7 @@ def _named(job, out, talk):
     for o in out:
         if o['do'] != 'create' or o['values'].get('kind') != 'shoot':continue
         words = [w for w in _plain(o['values']['title']).split() if len(w) > 3 and not w.startswith('съем')]
-        if re.search(r'\d', o['values']['title']) or any(w[:max(4, len(w) - 3)] not in said for w in words):o['values']['title'] = _clean('Съёмка: ' + job['chat']['title'], 80) if job['chat'].get('title') else 'Съёмка'
+        if re.search(r'\d|\b(?:' + '|'.join(s for s, _ in dates_ru.WEEKDAYS) + ')', o['values']['title'].lower()) or any(w[:max(4, len(w) - 3)] not in said for w in words):o['values']['title'] = _clean('Съёмка: ' + job['chat']['title'], 80) if job['chat'].get('title') else 'Съёмка'
 
 def _one_each(out):
     """Two shoots on one day out of one message are one shoot told twice."""
@@ -304,6 +308,17 @@ def _one_each(out):
 
 STREET = re.compile(r'(?:\b(?:ул|пр-т|пер|наб|ш)\.? ?|\b(?:улица|проспект|переулок|набережная|бульвар|шоссе|площадь) )?\b(?!Январ|Феврал|Март|Апрел|Июн|Июл|Август|Сентябр|Октябр|Ноябр|Декабр)[А-ЯЁ][а-яё-]{3,}(?: [А-ЯЁ]?[а-яё-]{3,})?,? ?(?:д\.? ?|дом )?\d{1,3}(?:[кс/]\d+)?(?![\d:.]\d| ?(?:январ|феврал|март|апрел|ма[яй]|июн|июл|август|сентябр|октябр|ноябр|декабр|числ|час|мин|шт|тыс|руб|₽|%|челов|-?го\b|-?е\b))')
 STREET_NEAR = re.compile(r'\b(?:адрес|студи|ул\.|улиц|просп|пер\.|переул|наб\.|набереж|подъезд|корпус|вход|павильон|этаж|площадк)', re.I)
+
+def _pieces(job, zone):
+    """A date settled bit by bit: «20-го», «могу с 11», «ну давайте с 11». The last day and the last hour that are not questions, or None each."""
+    day = at = None
+    for m in job['new']:
+        if '?' in m['text'] or m['private']:continue
+        day = dates_ru.resolve_date(m['text'], datetime.fromisoformat(m['sent_at']).astimezone(zone)) or day
+        if len(m['text'].split()) <= 7 and not _arrival(m['text']) and re.search(r'\b(?:давай\w*|тогда|решили|в итоге|значит|начинаем)\b.*\b[вск] ', m['text'].lower()):at = dates_ru.resolve_time(m['text'])[0] or at
+    return day, at
+
+GIVES = re.compile(r'^(?!.*\b(?:техник|камер|свет|ключ|пропуск)\w*).*\b(?:отдам|отдадим|сдам|сдадим|смонтирую|доделаю|будет готов\w*)\b', re.I)
 
 def _missed(job, out, zone):
     """What the small model tends to drop though the message says it in so many words: an address, and the second promise of one message."""
@@ -325,16 +340,19 @@ def _missed(job, out, zone):
             if d.isoformat() != made['values']['day'] and not any(o['values'].get('day') == d.isoformat() and o['values'].get('kind') == 'shoot' for o in out) and not any(e['kind'] == 'shoot' and e['day'] == d.isoformat() for e in job['events']):out.append({**made, 'values': {**made['values'], 'day': d.isoformat()}})
         named = dates_ru.resolve_date(text, sent);off = [e for e in shoots if named and e['day'] == named.isoformat()] or (shoots if len(shoots) == 1 and not named else [])
         if len(off) == 1 and _called_off({}, [m]) and not _moved(text) and (named or re.search(r'съ[её]мк', text.lower())) and not any(o.get('event_id') == off[0]['id'] and o['do'] in ('cancel', 'update') for o in out):out.append({'do': 'cancel', 'event_id': off[0]['id'], 'values': {}, **base})
-        for p in PROMISE.finditer(text):
-            day = dates_ru.resolve_date(p['day'], sent)
+        promised = [(p['what'], p['day']) for p in PROMISE.finditer(text)] or ([(text, text)] if GIVES.search(text) and re.search(DATE, text, re.I) else [])
+        for what, when in promised:
+            day = dates_ru.resolve_date(when, sent)
             if not day or day < sent.date() or any(e['kind'] == 'deadline' and e['day'] == day.isoformat() for e in job['events']) or any(o['values'].get('kind') == 'deadline' and o['values'].get('day') == day.isoformat() for o in out):continue
-            out[:] = [o for o in out if not (o['do'] == 'update' and m['id'] in o['source'] and o['values'].get('day') == day.isoformat())]  # a promise about the edit does not move the shoot
-            out.append({'do': 'create', 'event_id': None, 'values': {'day': day.isoformat(), 'start_time': '', 'end_time': '', 'place': '', 'format': '', 'kind': 'deadline', 'title': 'Полный фильм' if 'фильм' in p['what'].lower() else _what(p['what'])}, **base})
+            out[:] = [o for o in out if not (o['do'] == 'update' and o['values'].get('day') == day.isoformat())]  # a promise about the edit does not move the shoot
+            out.append({'do': 'create', 'event_id': None, 'values': {'day': day.isoformat(), 'start_time': '', 'end_time': '', 'place': '', 'format': '', 'kind': 'deadline', 'title': 'Полный фильм' if 'фильм' in what.lower() else _what(what)}, **base})
 
 
 def _heard(m):return '' if m['private'] else f"\n\nИз разговора, {m['author_name']}: «{' '.join(m['text'].split())[:220]}»"
 
-def _clean(value, limit):return ' '.join(str(value or '').split()).strip(' .,«»"')[:limit]
+def _clean(value, limit):
+    text = ' '.join(str(value or '').split()).strip(' .,"')[:limit]
+    return text[1:-1] if text[:1] == '«' and text[-1:] == '»' and text.count('«') == 1 else text
 
 
 def _same(c, order_id, v):

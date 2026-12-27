@@ -28,7 +28,7 @@ def last_voice(p, text, topic):
 def start():
     scene('Ч1. Знакомство')
     with core.connect() as c:telegram_link.schema(c);chats.schema(c);people.schema(c);c.execute('INSERT INTO telegram_account VALUES(?,?)', (auth.create_user('owner', 'test-password-long', 'owner'), 61))
-    for p, role, words, want in ((VERA, 'manager', 'менеджер проектов', 'manager'), (STAS, 'employee', 'видеограф', 'camera editor dop'), (LIZA, 'employee', 'стилист', 'costume makeup'), (YURA, 'employee', 'главный по свету', 'gaffer'), (FEDYA, 'employee', 'монтажер', 'editor'), (MARK, 'employee', 'пишу и свожу звук', 'sound sound_post')):
+    for p, role, words, want in ((VERA, 'manager', 'менеджер проектов', 'manager'), (STAS, 'employee', 'видеограф', 'camera editor dop'), (LIZA, 'employee', 'стилист', 'stylist costume makeup'), (YURA, 'employee', 'главный по свету', 'gaffer'), (FEDYA, 'employee', 'монтажер', 'editor'), (MARK, 'employee', 'пишу и свожу звук', 'sound sound_post')):
         invite(p, role);p.bot(words);ok = p.press('Верно')
         with core.connect() as c:got = people.roles(c, p.tg, '')
         check(f'Роль: «{words}»', ok and set(got) & set(want.split()), got)
@@ -41,7 +41,7 @@ def look():
     VERA.say(LOOK, 'снимаем в среду?');STAS.say(LOOK, 'эту или следующую');VERA.say(LOOK, '20-го');LIZA.say(LOOK, 'могу с 11');STAS.say(LOOK, 'ну давайте с 11');VERA.say(LOOK, 'ок, фиксирую');work()
     check('Лукбук 20.01 с 11:00', one(LOOK, '2027-01-20', '11:00'), brief(events()));VERA.press('Подтвердить');VERA.press('Москва')
     VERA.say(LOOK, 'циклорама на Лесной 14к2, 3 этаж');work();VERA.press('Изменить');check('Адрес: Лесной 14к2', any('14к2' in e['place'] for e in of(LOOK)), brief(events()))
-    n = len(LOG);YURA.say(LOOK, 'беру 12 к за день, норм?');VERA.say(LOOK, 'норм');work();check('12 к на карточке денег', told(VERA, r'деньгах.*12', n), bot_said(n))
+    n = len(LOG);YURA.say(LOOK, 'беру 12 к за день, норм?');VERA.say(LOOK, 'норм');work();check('12 к на карточке денег', told(VERA, r'деньгах.*12', n), bot_said(n));VERA.press('Записать', 'деньгах')
     n = len(LOG);YURA.say(LOOK, 'Нужно заказать:\nNanlite Forza 500 - 2\nсофтбокс 120 - 2\nбумажный фон белый 2.72 - 1\nC-stand - 4\nпесок - 6');work();check('Список света из чата разобран', told(VERA, 'список', n), bot_said(n, VERA));VERA.press('✅', 'список')
     LIZA.say(LOOK, 'я приду к 9, надо отпарить вещи');work();check('Стилист приходит раньше, съёмка на месте', one(LOOK, '2027-01-20', '11:00'), brief(events()))
     STAS.voice(LOOK, 'Вер, слушай, давай на час позже начнём, я с другой съёмки еду');VERA.say(LOOK, 'хорошо, на час позже');work();work();VERA.press('Изменить');check('На час позже: 12:00', one(LOOK, '2027-01-20', '12:00'), brief(events()))

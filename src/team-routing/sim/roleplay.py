@@ -7,7 +7,7 @@ Result: log.json (everything each person saw and pressed), transcript.md, model.
 import argparse, json, os, pathlib, re, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
-ap = argparse.ArgumentParser();ap.add_argument('--out', required=True);ap.add_argument('--stub', action='store_true');ap.add_argument('--freezegun');ap.add_argument('--scenes', default='scenes', choices=['scenes', 'new', 'last', 'fresh'])
+ap = argparse.ArgumentParser();ap.add_argument('--out', required=True);ap.add_argument('--stub', action='store_true');ap.add_argument('--freezegun');ap.add_argument('--scenes', default='scenes', choices=['scenes', 'new', 'last', 'fresh', 'talks'])
 args = ap.parse_args()
 if args.freezegun:sys.path.insert(0, args.freezegun)
 sys.path.insert(0, str(HERE))
