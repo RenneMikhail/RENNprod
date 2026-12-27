@@ -282,8 +282,9 @@ def pick(text, own=()):
                       f'Вопрос: {text}\n\n' + '\n'.join(f"{i}. {_spoken(x)}" for i, x in enumerate(rows, 1)), {'type': 'object', 'additionalProperties': False, 'required': ['number'], 'properties': {'number': {'type': 'integer'}}}, 60)
     n = got.get('number');x = rows[n - 1] if type(n) is int and 1 <= n <= len(rows) else None
     near = lambda y:len(knowledge._stems(text) & knowledge._stems(_spoken(y)))
-    if x and near(x) >= 2:return x  # the question and the rule speak of the same two things: no need to doubt
-    tries = [y for y in (x, *(r for r in rows[:3] if r.get('when') and near(r) >= 2)) if y];seen = []
+    top = rows[0] if rows[0].get('when') and near(rows[0]) >= 2 else None  # advice for exactly this trouble
+    if x and near(x) >= 2 and (not top or x is top or near(x) > near(top)):return x  # the question and the rule speak of the same two things: no need to doubt
+    tries = [y for y in (top, x, *(r for r in rows[:3] if r.get('when') and near(r) >= 2)) if y];seen = []
     for y in tries:
         if y in seen:continue
         seen.append(y)

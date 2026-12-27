@@ -309,7 +309,7 @@ def _named(job, out, talk):
     for o in out:
         if o['do'] != 'create' or o['values'].get('kind') != 'shoot':continue
         words = [w for w in _plain(o['values']['title']).split() if len(w) > 3 and not w.startswith('съем')]
-        if re.search(r'\d|\b(?:' + '|'.join(s for s, _ in dates_ru.WEEKDAYS) + ')', o['values']['title'].lower()) or any(w[:max(4, len(w) - 3)] not in said for w in words):o['values']['title'] = _clean('Съёмка: ' + job['chat']['title'], 80) if job['chat'].get('title') else 'Съёмка'
+        if re.search(r'\d|\b(?:' + '|'.join(s for s, _ in dates_ru.WEEKDAYS) + ')', o['values']['title'].lower()) or any(w[:max(4, len(w) - 3)] not in said or w.startswith('мотор') for w in words):o['values']['title'] = _clean('Съёмка: ' + job['chat']['title'], 80) if job['chat'].get('title') else 'Съёмка'
 
 def _one_each(out):
     """Two shoots on one day out of one message are one shoot told twice."""

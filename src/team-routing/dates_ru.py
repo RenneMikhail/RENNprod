@@ -34,6 +34,7 @@ def _spell(word):
 
 def _chosen(t):
     """«не в пятницу, а в субботу» -> «в субботу»: the rejected half must not be read."""
+    t = re.sub(r'^.*?[.…,!-]+ ?(?:ой,? |ой нет,? )?нет,? (?=(?:лучше |давай\w* )?(?:в|во|на|к|с|\d|завтра|послезавтра)\b)', ' ', t)  # «завтра... нет, в среду»: the speaker has corrected themselves
     return re.sub(r'\bне (?:[^,]|,(?! ?а ))*?,? а ', ' ', t)
 
 
