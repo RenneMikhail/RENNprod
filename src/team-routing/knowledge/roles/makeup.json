@@ -75,13 +75,19 @@
   {
    "text": "Грим не посчитан в расписании, съёмка стартует позже",
    "basis": "midlands"
+  },
+  {
+   "text": "Грим не проверили на фоне через камеру: на ярком синем лицо выглядит розовее, чем в гримёрной",
+   "basis": "zheleznyakov",
+   "page": 131
   }
  ],
  "sources": [
   "mpa_makeup",
   "bc_dit",
   "midlands",
-  "petapixel"
+  "petapixel",
+  "zheleznyakov"
  ],
  "experts": [
   {

@@ -47,6 +47,15 @@
    "needs": [],
    "from_scale": "small",
    "kind": "ask"
+  },
+  {
+   "id": "story_producer.4",
+   "stage": "script",
+   "text": "Кто или что мешает герою? Это может быть болезнь, компания или явление.",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -78,7 +87,9 @@
   "wrapbook_story",
   "staffmeup",
   "ncta",
-  "postmag"
+  "postmag",
+  "simmons",
+  "safronova"
  ],
  "experts": [
   {
@@ -92,6 +103,23 @@
    "known": "Survivor, American Ninja Warrior",
    "text": "Когда героя увезли без камеры, историю собрали в монтаже. На площадке правило: камеры не выключать",
    "basis": "wofford"
+  }
+ ],
+ "rules": [
+  {
+   "text": "Чтобы история была про всех, рассказывайте про одного человека с точными деталями",
+   "basis": "simmons",
+   "page": 120
+  },
+  {
+   "text": "Разрозненные данные собирайте в сюжет: вводная, завязка, развитие, кульминация, развязка",
+   "basis": "safronova",
+   "page": 2
+  },
+  {
+   "text": "Конфликт берите из самой темы: проблема денежная, и герой борется с деньгами",
+   "basis": "safronova",
+   "page": 2
   }
  ]
 }

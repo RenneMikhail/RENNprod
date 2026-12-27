@@ -131,6 +131,15 @@
    "needs": [],
    "from_scale": "medium",
    "kind": "ask"
+  },
+  {
+   "id": "ad1.10",
+   "stage": "prep",
+   "text": "Знаки от звука во время дубля договорены: нормально, помеха, всё пропало?",
+   "fills": [],
+   "needs": [],
+   "from_scale": "medium",
+   "kind": "ask"
   }
  ],
  "estimate_lines": [
@@ -168,6 +177,11 @@
   {
    "text": "Заменили актёра в последнюю ночь и не прошли с ним схему движения",
    "basis": "yt_smolyar"
+  },
+  {
+   "text": "Сцену начали при солнце, а закончили в пасмурный день: кадры не склеятся по свету",
+   "basis": "sokolov_basic",
+   "page": 42
   }
  ],
  "sources": [
@@ -181,7 +195,10 @@
   "sostav",
   "workspace",
   "yt_smolyar",
-  "yt_roberts"
+  "yt_roberts",
+  "sokolov_basic",
+  "sokolov_montage3",
+  "lobrutto"
  ],
  "experts": [
   {
@@ -213,6 +230,13 @@
    "known": "Saving Private Ryan, Mission: Impossible",
    "text": "Знать, сколько минут нужно каждому цеху. Разворот камеры 15–30 минут. Прежде чем ответить, узнать, зачем спрашивают",
    "basis": "yt_roberts"
+  }
+ ],
+ "rules": [
+  {
+   "text": "В полнометражном игровом фильме обычно от 25 до 50 сцен. Новая сцена начинается, когда сменились место, время или герои",
+   "basis": "sokolov_montage3",
+   "page": 27
   }
  ]
 }

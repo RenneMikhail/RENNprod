@@ -92,6 +92,11 @@
     {
      "text": "Один путь сигнала",
      "basis": "bmg_sport"
+    },
+    {
+     "text": "Камеры стоят с двух противоположных сторон и меняют людей местами на экране. Автор показывает это на боксе",
+     "basis": "arnheim",
+     "page": 359
     }
    ]
   },
@@ -228,7 +233,8 @@
   "gaudelli",
   "khitrin",
   "bmg_sport",
-  "bmg_producer"
+  "bmg_producer",
+  "arnheim"
  ],
  "experts": [
   {
