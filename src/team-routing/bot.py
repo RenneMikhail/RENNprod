@@ -412,6 +412,33 @@ def saved_offset(update):
     with core.connect() as c:c.execute("INSERT INTO bot_meta VALUES('offset',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(str(offset),))
     return offset
 
+def private_update(u):
+    """One update of a private chat. Whatever is wrong with it, the next people in the queue must not wait for it."""
+    query=u.get('callback_query');msg=query.get('message',{}) if query else u.get('message',{})
+    ident=(query or u.get('message',{})).get('from',{}).get('id')
+    try:reply=process_update(u)
+    except sqlite3.OperationalError:raise  # the database is busy: try this update again
+    except Exception as e:
+        print('Private update skipped: '+type(e).__name__,flush=True);reply='Не получилось это сделать, ошибка на моей стороне. Остальное работает.'
+        if query:reply={'answer':reply}
+    quiet=isinstance(reply,dict) and 'answer' in reply
+    if query:answer_button(query,reply if quiet else None)
+    if quiet:return
+    import brand
+    if not query and msg.get('chat',{}).get('type')=='private':brand.greet(msg)
+    if not reply or msg.get('chat',{}).get('type')!='private' or msg['chat'].get('id')!=ident:return
+    import home,topics
+    payload={'chat_id':ident,**(reply if isinstance(reply,dict) else {'text':reply})}
+    with core.connect() as c:here=topics.thread(c,ident,topics.FORM) if msg.get('text') in ('Анкета','Профиль','/profile') else None
+    here=here or (msg.get('message_thread_id') if msg.get('is_topic_message') else None)
+    if here:payload['message_thread_id']=here
+    with core.connect() as c:payload.setdefault('reply_markup',home.menu(c,ident))
+    if payload.pop('_secret',None):payload['protect_content']=True
+    try:call('sendMessage',payload)
+    except RuntimeError as e:
+        if getattr(e,'code',None) not in (400,403):raise  # no network: try again; refused by Telegram for good (the person has stopped the bot): go on
+        print('Private reply refused: '+str(e.code),flush=True)
+
 def main():
     core.init();core.DB.parent.mkdir(parents=True,exist_ok=True);lock=open(core.DB.parent/'bot.lock','w')
     try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -434,24 +461,7 @@ def main():
                     except Exception as e:print('Group update skipped: '+type(e).__name__,flush=True);reply=None
                     if u.get('callback_query'):answer_button(u['callback_query'],reply)
                     offset=saved_offset(u);continue
-                reply=process_update(u)
-                query=u.get('callback_query');msg=query.get('message',{}) if query else u.get('message',{})
-                ident=(query or u.get('message',{})).get('from',{}).get('id')
-                quiet=isinstance(reply,dict) and 'answer' in reply
-                if query:answer_button(query,reply if quiet else None)
-                if quiet:offset=saved_offset(u);continue
-                import brand
-                if not query and msg.get('chat',{}).get('type')=='private':brand.greet(msg)
-                if reply and msg.get('chat',{}).get('type')=='private' and msg['chat'].get('id')==ident:
-                    payload={'chat_id':msg['chat']['id'],**(reply if isinstance(reply,dict) else {'text':reply})}
-                    import topics
-                    with core.connect() as c:here=topics.thread(c,ident,topics.FORM) if msg.get('text') in ('Анкета','Профиль','/profile') else None
-                    here=here or (msg.get('message_thread_id') if msg.get('is_topic_message') else None)
-                    if here:payload['message_thread_id']=here
-                    import home
-                    with core.connect() as c:payload.setdefault('reply_markup',home.menu(c,ident));(payload.update({'protect_content':True}) if payload.pop('_secret',None) else None)
-                    call('sendMessage',payload)
-                offset=saved_offset(u)
+                private_update(u);offset=saved_offset(u)
         except KeyboardInterrupt:break
         except Exception:print('Polling transport failure; retrying without sensitive details',flush=True);time.sleep(5)
 if __name__=='__main__':sys.exit(main())

@@ -81,9 +81,18 @@ class FormTests(Base):
         text = self.private('Обо мне')['text'];self.assertIn('Вера, №', text);self.assertIn('Гафер', text);self.tap('fm:e:grid');self.tap('fm:t:gaffer.1');self.tap('fm:g');self.tap('fm:ok');row, p = self.profile();self.assertEqual((row['id'], p['email'], p['grid']['gaffer'], p['rate']), ('old', 'a@b.c', {'gaffer.1': 3}, 10000))
 
     def test_buttons_of_the_menu_are_not_a_name_and_a_city(self):
-        with core.connect() as c:c.execute("INSERT INTO specialist(id,name,profile,telegram_id,created_at) VALUES('old','Предложения',?,555,'2000')", (json.dumps({'name': 'Предложения', 'roles': ['camera'], 'city': 'Занятость', 'rate': 10000}),))
-        text = self.private('Обо мне')['text'];self.assertIn('Имя не указано', text);self.assertNotIn('Занятость', text)
+        with core.connect() as c:c.execute("INSERT INTO specialist(id,name,profile,telegram_id,created_at) VALUES('old','Предложения',?,555,'2000')", (json.dumps({'name': 'Предложения', 'roles': ['camera'], 'city': 'Занятость', 'rate': '10 000'}),))
+        text = self.private('Обо мне')['text'];self.assertIn('Имя не указано', text);self.assertNotIn('Занятость', text);self.assertIn('10 000 ₽', text)
         self.tap('fm:go');self.tap('fm:ok');self.private('без своей');self.assertIn('городе', self.last()['text']);self.private('Предложения');self.private('Занятость');self.assertNotIn('Занятость', json.loads(self.rows('SELECT data FROM person_form')[0]['data']).values())
+
+    def test_an_error_in_one_message_does_not_stop_the_queue(self):
+        import bot
+        u = {'update_id': 1, 'message': {'message_id': 1, 'chat': {'id': 555, 'type': 'private'}, 'from': {'id': 555}, 'text': 'Обо мне'}}
+        with patch.object(bot, 'process_update', side_effect=ValueError('x')), patch.object(bot, 'call') as call:bot.private_update(u)
+        self.assertIn('ошибка на моей стороне', call.call_args[0][1]['text']);gone = RuntimeError('x');gone.code = 403
+        with patch.object(bot, 'process_update', return_value='ответ'), patch.object(bot, 'call', side_effect=gone):bot.private_update(u)
+        gone.code = 502
+        with patch.object(bot, 'process_update', return_value='ответ'), patch.object(bot, 'call', side_effect=gone):self.assertRaises(RuntimeError, bot.private_update, u)
 
     def test_a_question_and_a_reply_and_a_waiting_voice(self):
         self.tap('hm:crew');self.assertIsNone(self.private('я гафер', reply_to_message={'message_id': 5}));self.assertEqual(self.rows('SELECT step FROM person_form')[0]['step'], 'thinking');self.read()

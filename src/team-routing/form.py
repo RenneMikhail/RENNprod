@@ -129,10 +129,17 @@ def _button(text):
     import bot, home
     return text in home.COMMANDS or text in bot.BUTTONS
 
+def _number(v):
+    """The first questionnaire kept the price as words."""
+    try:n = float(str(v or 0).replace(' ', '').replace('\u00a0', '').replace(',', '.'))
+    except ValueError:return 0
+    return int(n) if 0 < n < 1e9 else 0
+
 def saved(c, ident):
     """The questionnaire as it is in the base; the old ones, with codes instead of the grid, become a grid of professions."""
     s = _specialist(c, ident);p = json.loads(s['profile']) if s else {}
     if _button(p.get('city')):p.pop('city')
+    p['rate'] = _number(p.get('rate'))
     grid = p.get('grid') or {r: {} for r in [*people.roles(c, ident), *([] if people.roles(c, ident) else p.get('roles') or [])] if r in _data()['roles']}
     return {**{k: p[k] for k in ('city', 'mobility', 'rate', 'rate_unit', 'currency', 'portfolio', 'own', 'answers') if p.get(k)}, 'grid': grid, **({'name': s['name']} if s and not _button(s['name']) else {})}
 
