@@ -6,7 +6,7 @@ message -> (voice -> text) -> agreement found by the model -> tentative event in
 The model only suggests (see agreements.py). Only the owner, the manager or the producer of the project can confirm.
 The group stays quiet: questions go to one person (decider), answers to commands are seen only by the one who asked, a confirmed agreement gets a small reaction.
 Nothing here talks to the network: messages to Telegram go through chat_outbox, see worker.py."""
-import json, sqlite3
+import re, json, sqlite3
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
@@ -19,6 +19,10 @@ MONTHS = ('января', 'февраля', 'марта', 'апреля', 'ма�
 CONFIRMERS = ('owner', 'manager', 'producer')
 DEFAULT_TZ = 'Europe/Moscow'
 MAX_VOICE = 20 * 1024 * 1024  # a bot cannot download more from Telegram
+YES = {'да', 'ок', 'окей', 'верно', 'да верно', 'все верно', 'да все верно', 'подтверждаю', 'да подтверждаю', 'правильно', 'да правильно', 'все правильно'}
+
+def _plain(text):return re.sub(r'[^a-zа-я0-9]+', ' ', str(text).lower().replace('ё', 'е')).strip()
+
 FIELDS = ('kind', 'title', 'day', 'start_time', 'end_time', 'place', 'format')
 
 
@@ -66,7 +70,7 @@ def forget_project(c, order_id):
     c.execute('DELETE FROM private_note WHERE chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?)', (order_id,))
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='gear_list'").fetchone():c.execute('DELETE FROM gear_list WHERE order_id=?', (order_id,))
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone():c.execute('DELETE FROM shoot_ask WHERE order_id=?', (order_id,))
-    for table in ('private_topic', 'project_archive', 'person_role'):
+    for table in ('private_topic', 'project_archive', 'person_role', 'team_question'):
         if c.execute('SELECT 1 FROM sqlite_master WHERE name=?', (table,)).fetchone():c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
     for table in ('proposal', 'tg_message', 'tg_chat'):c.execute(f'DELETE FROM {table} WHERE order_id=?', (order_id,))
 
@@ -255,6 +259,11 @@ def _whisper(c, message, text):
 def newer_note(c, tg_id, since, order=None):
     """A card or question about an event came after this moment, so plain words are for it. order: only of this project."""
     return bool(c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and c.execute('SELECT 1 FROM private_note WHERE tg_id=? AND sent_at>? AND (? IS NULL OR chat_id IN (SELECT chat_id FROM tg_chat WHERE order_id=?))', (tg_id, since, order, order)).fetchone())
+
+def is_card(c, message):
+    """A reply to a card or to a question about an event, not just the next words."""
+    replied = (message.get('reply_to_message') or {}).get('message_id')
+    return bool(replied and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and c.execute('SELECT 1 FROM private_note WHERE tg_id=? AND message_id=?', ((message.get('from') or {}).get('id'), replied)).fetchone())
 
 def private_message(c, message, order=None):
     """An answer to the bot in the private chat: text or voice, as a reply or simply next after the question. True when it was one."""

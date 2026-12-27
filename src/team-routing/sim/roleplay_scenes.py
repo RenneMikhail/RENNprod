@@ -86,7 +86,7 @@ def questions():
     q = DENIS.open();by_voice(DENIS, 'Две камеры, эф икс три, на общий и крупный', 'Фильм про мозг');now_ = DENIS.open();check('Оператор ответил на вопрос голосом', q and (not now_ or now_['id'] != q['id']), [(e['method'], e['text']) for e in LOG[-3:]])
     q = ANYA.open();check('У менеджера открыт вопрос', q, q and q['text'])
     ANYA.say(FILM, 'Просмотр материала с заказчиком в понедельник 25 января в 16:00, договорились');work();n = len(LOG);ANYA.bot('это герой, не я, спрошу у него', 'Фильм про мозг')
-    check('Ответ менеджера на вопрос не потерян, когда рядом карточка', q and rows('SELECT answer FROM shoot_ask WHERE id=?', q['id'])[0]['answer'], [e['text'][:200] for e in LOG[n:] if e['who'] == 'бот'])
+    check('Ответ менеджера на вопрос не потерян, когда рядом карточка', q and rows('SELECT status FROM shoot_ask WHERE id=?', q['id'])[0]['status'] in ('answered', 'later'), [e['text'][:200] for e in LOG[n:] if e['who'] == 'бот'])
     ANYA.press('Подтвердить', 'росмотр')
     scene('5. Вопросы каждому по его части, три дня подряд')
     for day in (12, 13, 14):

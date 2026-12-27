@@ -9,7 +9,9 @@ from knowledge import calc
 DAYS = 14            # earlier than this nobody knows the answers
 PER_DAY = 5          # questions to one person in one day
 HOURS = (10, 21)     # local time of the group; people may be two hours to the west
-DONT_KNOW = re.compile(r'(пока )?(не знаю|хз|без понятия|не ко мне|не моё|не мое|позже)[.! ]*$', re.I)
+LATER = re.compile(r'(?=.{0,90}$).*(?:\b(?:скину|пришлю|отвечу|напишу|уточню|узнаю|спрошу|посмотрю|гляну|проверю|скажу|подумаю)\b|^(?:чуть )?(?:позже|потом|вечером|завтра)\b)', re.I)  # a promise is not an answer
+FOR_CARD = re.compile(r'\b(?:отмен|перен[оеё]с|сдви|не так|неверно|неправильн|не в |на \d|в \d|к \d|с \d|до \d|\d[:.]\d\d|адрес|завтра|послезавтра|сегодня|понедельник|вторник|сред[уы]|четверг|пятниц|суббот|воскресень)', re.I)  # words that correct an event
+DONT_KNOW = re.compile(r'(пока |это )?(не знаю|хз|без понятия|не ко мне|не моё|не мое|позже)[.! ]*$', re.I)
 
 
 def schema(c):
@@ -18,6 +20,8 @@ def schema(c):
     CREATE UNIQUE INDEX IF NOT EXISTS one_open_ask ON shoot_ask(tg_id) WHERE status='asked' '''.split(';'):c.execute(one)  # executescript would commit the update that the bot is working on
 
 def _ready(c):return c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone()
+
+def open_for(c, ident, order=None):return c.execute("SELECT * FROM shoot_ask WHERE tg_id=? AND status='asked' AND (? IS NULL OR order_id=?)", (ident, order, order)).fetchone() if _ready(c) else None
 
 def _crew(c, chat):
     """({telegram id: role ids}, who decides). These are people who wrote in the group and agreed to a role; the one who decides also answers as the manager."""
@@ -87,16 +91,23 @@ def step(c, now=None):
                 q = next((q for q in wanted if q['ask'] in roles and q['id'] not in asked), None)
                 mode = c.execute("SELECT 1 FROM shoot_ask WHERE event_id=? AND tg_id=? AND status='answered' AND fills LIKE '%bitrate_mbps%'", (e['id'], ident)).fetchone()
                 if mode and BITRATE['id'] not in asked and not media(c, e):q = {**BITRATE, 'role': roles[0]}  # the mode is not in the table
-                if not q:_report(c, chat, e, ident, boss);continue
+                if not q and not c.execute("SELECT 1 FROM shoot_ask WHERE event_id=? AND tg_id=? AND status='later'", (e['id'], ident)).fetchone():_report(c, chat, e, ident, boss);continue
                 since = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(ZoneInfo('UTC')).isoformat()
                 if c.execute('SELECT COUNT(*) FROM shoot_ask WHERE tg_id=? AND asked_at>?', (ident, since)).fetchone()[0] >= PER_DAY:continue
+                again = c.execute("SELECT * FROM shoot_ask WHERE event_id=? AND tg_id=? AND status='later' AND asked_at<? ORDER BY id LIMIT 1", (e['id'], ident, since)).fetchone()
+                if again:
+                    c.execute("UPDATE shoot_ask SET status='asked',asked_at=? WHERE id=?", (core.now(), again['id']));_queue(c, chat, e, ident, again['id'], 'Вы обещали ответить позже.\n\n' + again['text'], again['fills'].split());sent = True;continue
+                if not q:continue
                 asked.add(q['id']);_send(c, chat, e, ident, q if q['role'] in roles else {**q, 'text': f"{q['text']}\n(Это вопрос для роли «{people.short(q['role']).lower()}», её в группе пока никто не взял.)"});sent = True
     return sent
 
 def _send(c, chat, e, ident, q):
     n = c.execute('INSERT INTO shoot_ask(event_id,order_id,chat_id,question,tg_id,text,fills,asked_at) VALUES(?,?,?,?,?,?,?,?)', (e['id'], chat['order_id'], chat['chat_id'], q['id'], ident, q['text'], ' '.join(q['fills']), core.now())).lastrowid
-    how = f"Пришлите список в группу «{chat['title']}», я разберу его сам." if 'gear_list' in q['fills'] else 'Ответьте здесь обычным текстом.'
-    chats.queue(c, ident, 'text', text=f"{_title(e)}\n\n{q['text']}\n\n{how}", _order=chat['order_id'], reply_markup={'inline_keyboard': [[{'text': 'Не знаю / не ко мне', 'callback_data': f'aq:s:{n}'}, {'text': 'Не спрашивать об этой съёмке', 'callback_data': f'aq:x:{n}'}]]})
+    _queue(c, chat, e, ident, n, q['text'], q['fills'])
+
+def _queue(c, chat, e, ident, n, text, fills):
+    how = f"Пришлите список в группу «{chat['title']}», я разберу его сам." if 'gear_list' in fills else 'Ответьте здесь обычным текстом.'
+    chats.queue(c, ident, 'text', text=f"{_title(e)}\n\n{text}\n\n{how}", _order=chat['order_id'], reply_markup={'inline_keyboard': [[{'text': 'Не знаю / не ко мне', 'callback_data': f'aq:s:{n}'}, {'text': 'Не спрашивать об этой съёмке', 'callback_data': f'aq:x:{n}'}]]})
 
 def _title(e):return f"🎬 {e['title']}, {e['day'][8:]}.{e['day'][5:7]}" + (f" в {e['start_time']}" if e['start_time'] else '')
 
@@ -122,10 +133,14 @@ def typed(c, ident, message, order=None):
     if c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone():
         replied = (message.get('reply_to_message') or {}).get('message_id')
         if replied and c.execute('SELECT 1 FROM private_note WHERE tg_id=? AND message_id=?', (ident, replied)).fetchone():return False
-        if not replied and chats.newer_note(c, ident, row['asked_at'], order):return False  # a newer card is waiting for these words
+        text = message['text'].strip()
+        if not replied and chats.newer_note(c, ident, row['asked_at'], order) and (chats._plain(text) in chats.YES or FOR_CARD.search(text)):return False  # a newer card is waiting for these words
     text = message['text'].strip()
-    if DONT_KNOW.match(text):c.execute("UPDATE shoot_ask SET status='skipped' WHERE id=?", (row['id'],))
+    status = 'skipped' if DONT_KNOW.match(text) else 'later' if LATER.match(text) else 'answered'
+    if status == 'skipped':c.execute("UPDATE shoot_ask SET status='skipped' WHERE id=?", (row['id'],))
+    elif status == 'later':c.execute("UPDATE shoot_ask SET status='later',answer='' WHERE id=?", (row['id'],))
     else:c.execute("UPDATE shoot_ask SET status='answered',answer=? WHERE id=?", (text[:2000], row['id']))
+    if status == 'later':chats.queue(c, ident, 'text', text='Хорошо, спрошу об этом завтра.', _order=row['order_id'])
     chats.queue(c, ident, 'react', str(message['message_id']), reaction=[{'type': 'emoji', 'emoji': '✍'}])
     return True
 

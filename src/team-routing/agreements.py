@@ -12,7 +12,7 @@ import ai, chats, dates_ru, people
 
 CONTEXT = 12   # earlier messages shown for understanding
 BATCH = 30     # new messages per call
-YES = {'да', 'ок', 'окей', 'верно', 'да верно', 'все верно', 'да все верно', 'подтверждаю', 'да подтверждаю', 'правильно', 'да правильно', 'все правильно'}
+YES = chats.YES
 
 SYSTEM = '''Ты секретарь съёмочной группы. Читаешь переписку и выписываешь договорённости, которые нужно внести в календарь: съёмки, встречи, созвоны, дедлайны. Отвечаешь только JSON.
 
@@ -50,12 +50,22 @@ SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['items']
 
 SMALL = {'в', 'во', 'на', 'к', 'ко', 'с', 'со', 'до', 'по', 'и'}
 
-def _plain(text):return re.sub(r'[^a-zа-я0-9]+', ' ', str(text).lower().replace('ё', 'е')).strip()
+_plain = chats._plain
 
-def _said(words, text):
-    """The quoted words must really be in the conversation; only a preposition or the ending of a number («30-е» and «30-го») may differ."""
+def _hours(text):
+    """The numbers of a text whichever way they are written: «в десять» gives 10, «до часу» 1 and 13."""
+    out = set()
+    for w in _plain(text).split():
+        n = 1 if w in ('час', 'часу') else dates_ru._number(w)
+        if n is not None:out |= {str(n)} | ({str(n + 12)} if 1 <= n <= 11 else {str(n - 12)} if 13 <= n <= 23 else set())
+    return out
+
+def _said(words, text, hours=False):
+    """The quoted words must really be in the conversation; only a preposition or the ending of a number («30-е» and «30-го») may differ.
+    hours: «10» in place of «десять» and «13» in place of «час» are the same time."""
     def split(x):return _plain(re.sub(r'(\d)-?(?:ого|его|ому|ему|го|му|ое|ее|ые|е|й|я|м|х)\b', r'\1', str(x).lower().replace('ё', 'е'))).split()
     want, have = split(words), set(split(text)) | set(split(dates_ru._norm(text)))  # «послезафтра» is heard as «послезавтра»
+    if hours:have |= _hours(text) | {'00'};want = [str(int(w)) if re.fullmatch(r'0\d', w) and w != '00' else w for w in want]
     return bool(want) and all(w in have or dates_ru._spell(w) in have or w in SMALL for w in want) and not set(want) <= SMALL
 
 
@@ -95,6 +105,15 @@ def _arrival(text, before=''):
     if re.search(r'\b(?:перен[оеё]с|сдви[гн]|начн|начин|снимаем|встречаемся|не в )', t):return False
     return bool(re.search(r'\b(?:подъе[дх]|приед|доед|подойд|прид[уе]|прибуд|подтян|опозда|задерж)\w*|\bбуд(?:у|ем)\b(?! \w+ть)', t))
 
+VISITS = {'Осмотр площадки': r'\bосмотр\w*|\b(?:тех)?скаут\w*', 'Просмотр материала': r'\b(?:про|от)смотр\w*|\bпоказ(?!ы)\w*', 'Примерка': r'\bпримерк\w*', 'Репетиция': r'\bрепети\w*', 'Кастинг': r'\bкастинг\w*|\bпроб[ыау]\b',
+          'Возврат техники': r'\bвозвра\w*', 'Получение техники': r'\b(?:забор|забира\w+|выдач\w+|получ\w+) (?:технику?\w*|свет\w*|камер\w*)', 'Созвон': r'\bсозв\w+|\bзум\w*'}
+
+def _other_visit(text, event):
+    """«Осмотр площадки завтра в 15» is not a new time of «Просмотр материала»: the name of the thing the message is about, when the known event is about something else."""
+    if not event:return None
+    named = [name for name, words in VISITS.items() if re.search(words, text.lower())]
+    return named[0] if len(named) == 1 and not re.search(VISITS[named[0]], event['title'].lower()) else None
+
 OTHER = {'call': r'\bсозв\w+|\bзум\w*|\bzoom\b', 'meeting': r'\bвстреч[ауеи]\b', 'deadline': r'\bдедлайн\w*'}
 
 def _other_event(text, event):
@@ -132,7 +151,8 @@ def take(c, chat):
     for event_id in set(cards.values()) - known:
         e = chats._event(c, event_id)
         if e and e['status'] != 'cancelled':events.append(e)
-    return {'chat': dict(chat), 'new': [dict(m) for m in ready], 'old': [dict(m) for m in old], 'events': [dict(e) for e in events], 'cards': cards, 'topics': topics, 'roles': {a: people.names(c, a, chat['order_id']) for a in {m['author_tg'] for m in [*ready, *old]}}}
+    used = {i for r in c.execute('SELECT source FROM proposal WHERE order_id=?', (chat['order_id'],)) for i in json.loads(r['source'] or '[]')}
+    return {'chat': dict(chat), 'used': used, 'new': [dict(m) for m in ready], 'old': [dict(m) for m in old], 'events': [dict(e) for e in events], 'cards': cards, 'topics': topics, 'roles': {a: people.names(c, a, chat['order_id']) for a in {m['author_tg'] for m in [*ready, *old]}}}
 
 
 def prompt(job):
@@ -172,17 +192,22 @@ def read(job):
         n = item.get('message');index = n - 1 if isinstance(n, int) and 1 <= n <= len(everything) else len(everything) - 1
         source = everything[index]
         day_words = item.get('day_words', '') if _said(item.get('day_words', ''), talk) else ''
-        time_words = item.get('time_words', '') if _said(item.get('time_words', ''), talk) else ''
+        said, action = source, item.get('action');quoted_time = str(item.get('time_words') or '')
+        if action != 'create' and said['id'] in job.get('used', ()) and said in job['old']:continue  # this message already has its card: nobody has said it again
+        time_words = quoted_time if _said(quoted_time, said['text'], hours=True) or _said(quoted_time, talk, hours=True) and not any(dates_ru.spoken_times(said['text'])) else ''
         # «Завтра» counts from the message that says it, which is not always the one the model points at.
         if day_words and not _said(day_words, source['text']):
             source = next((m for m in reversed(everything) if _said(day_words, m['text'])), source)
+        if action != 'cancel' and source is not said and _arrival(said['text']):source, day_words = said, ''  # the coming of one person, whatever day the model has added to it
+        elif action == 'update' and source is not said and dates_ru.resolve_date(day_words, date.today()) and not _said(day_words, said['text']):source, day_words = said, ''  # the day stands in an older message: only the rest has changed
         event_id = job['cards'].get(source['id']) or refs.get(str(item.get('ref', '')).strip())
         event = events.get(event_id)
-        action = item.get('action');other = _other_event(everything[index]['text'], event) if item.get('action') != 'cancel' else None
+        other = _other_event(said['text'], event) if action != 'cancel' else None
+        visit = _other_visit(said['text'], event) if action == 'update' and not job['cards'].get(said['id']) else None
+        if visit and not other:other = 'call' if visit == 'Созвон' else 'meeting'
         if other:  # «завтра в 16 созвон» does not move the shoot
-            said = everything[index]
             if source is not said or not dates_ru.resolve_date(day_words, datetime.fromisoformat(said['sent_at']).astimezone(zone)):source, day_words = said, said['text']
-            event_id = event = None;action = 'create';item.update(kind=other, title=chats.KINDS[other].capitalize(), place='', format='')
+            event_id = event = None;action = 'create';item.update(kind=other, title=visit or chats.KINDS[other].capitalize(), place=item.get('place', '') if visit and _place(item.get('place'), said['text']) else '', format='')
         if action != 'create' and not event:
             if action == 'cancel':continue
             action = 'create'
@@ -193,10 +218,14 @@ def read(job):
         if action == 'cancel':out.append({'do': 'cancel', 'values': {}, **base});continue
         sent = datetime.fromisoformat(source['sent_at']).astimezone(zone)
         asked = str(item.get('day_words') or '').strip()
-        day_words = _week_ahead(day_words, source['text'])
+        day_words = dates_ru.full_date(_week_ahead(day_words, source['text']), source['text'])
         day = dates_ru.resolve_date(day_words, sent, date.fromisoformat(event['day']) if event else None)
         if not day and action == 'create' and asked and not day_words and time_words and _said(time_words, source['text']) and '?' not in source['text']:day = dates_ru.resolve_date(source['text'], sent)  # the model invented the word, the message itself has the day
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
+        told_start, told_end = dates_ru.spoken_times(said['text'])  # what the message says in plain words is worth more than the model's retelling
+        if source is said and (told_start or told_end and (start or event and event['start_time'])):
+            start, end = told_start or start, told_end or (end if not told_start or end and end > told_start else None)
+            if end and end <= (start or event and event['start_time'] or ''):end = None
         if not start and action == 'create':  # the model glued «без четверти два» to the date
             lost = re.search(r'\bбез \w+(?: минут)? \w+(?: утра| дня| вечера| ночи)?', source['text'].lower())
             if lost:start = dates_ru.resolve_time(lost[0])[0]
@@ -215,6 +244,8 @@ def read(job):
         values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _place(item.get('place'), talk + ' ' + (event['place'] if event else '')),
                   'format': item.get('format') if item.get('format') in chats.FORMATS else ''}
         base['unclear'] = time_words if time_words and not start else ''
+        if action == 'update' and source is said and quoted_time and not time_words and not any((day, start, end)) and _hours(said['text']):  # a new time was heard and not understood: ask, never drop it
+            out.append({'do': 'ask', 'about': 'time', 'values': {'title': event['title']}, 'words': '', **base});continue
         if action == 'update':
             if day and day < sent.date():continue
             if not day and asked and (day_words or not _echo(asked, event, sent)):  # moved, but the date is unclear or misquoted: never lose it silently
@@ -239,7 +270,11 @@ def _clean(value, limit):return ' '.join(str(value or '').split()).strip(' .,«�
 
 
 def _same(c, order_id, v):
-    """An event we already have: same day and kind, and the time does not contradict."""
+    """An event we already have: same day and kind, and the time does not contradict. A call and a meeting at the same minute are one event."""
+    talk = ('call', 'meeting', 'other')
+    if v['start_time'] and v['kind'] in talk:
+        e = c.execute("SELECT * FROM calendar_event WHERE order_id=? AND status!='cancelled' AND day=? AND start_time=? AND kind IN ('call','meeting','other')", (order_id, v['day'], v['start_time'])).fetchone()
+        if e and _other_visit(v['title'], e) is None:return e
     for e in c.execute("SELECT * FROM calendar_event WHERE order_id=? AND status!='cancelled' AND day=? AND kind=?", (order_id, v['day'], v['kind'])):
         if not v['start_time'] or not e['start_time'] or v['start_time'] == e['start_time']:return e
     return None
@@ -254,7 +289,8 @@ def save(c, job, changes):
             v, args = ch['values'], {'quote': ch['quote'] + (f" (время не понял: «{ch['unclear']}», уточните)" if ch.get('unclear') else '') + (' (новое число не понял, дату не менял)' if ch.get('no_day') else ''), 'source': ch['source'], 'model': model}
             if ch['do'] == 'ask':
                 m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
-                chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, в группе договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «28 декабря в 12»." + _heard(m), ch.get('event_id') or '')
+                if ch.get('about') == 'time':chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, меняется время: {ch['values']['title']}. Во сколько теперь? Напишите, например: «с 10 до 13»." + _heard(m), ch['event_id'])
+                else:chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, в группе договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «28 декабря в 12»." + _heard(m), ch.get('event_id') or '')
                 made += 1;continue
             if ch['do'] == 'arrive':
                 event = chats._event(c, ch['event_id']);touched.add(event['id']);m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])

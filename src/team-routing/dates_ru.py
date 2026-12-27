@@ -63,6 +63,9 @@ def _ordinal_day(text):
     return (20 if m[1] == 'двадцать' else 30 if m[1] else 0) + unit
 
 
+def _weekdays(t):return {n for stem, n in WEEKDAYS if re.search(r'\b' + stem, t)} | {n for word, n in SHORT_DAYS.items() if re.search(r'\b' + word + r'\b', t)}
+
+
 def resolve_date(expr, sent, current=None):
     """expr: words from the chat, sent: local datetime of the message, current: the event's date for «на день позже»."""
     t = _chosen(_norm(expr))
@@ -87,10 +90,11 @@ def resolve_date(expr, sent, current=None):
     m = re.search(r'\b(\d{1,2})(?:-?(?:го|е|ого|числа))?\b', t)
     day = int(m[1]) if m and (month or re.search(r'\b\d{1,2}(?:-?(?:го|е|ого)\b| числа)', t)) else _ordinal_day(t)
     if month and day:
-        y = re.search(r'\b(20\d\d)\b', t)
-        return _make(int(y[1]), month, day) if y else _nearest(base, month, day)
+        named = _weekdays(t);y = re.search(r'\b(20\d\d)\b', t)
+        found = _make(int(y[1]), month, day) if y else _nearest(base, month, day)
+        return None if found and len(named) == 1 and found.weekday() not in named else found  # «в пятницу 23 января» when the 23rd is a Saturday: people must say which
     if re.search(r'\bпрошл', t):return None
-    days = {n for stem, n in WEEKDAYS if re.search(r'\b' + stem, t)} | {n for word, n in SHORT_DAYS.items() if re.search(r'\b' + word + r'\b', t)}
+    days = _weekdays(t)
     if len(days) > 1:return None  # «в пятницу или субботу», «с понедельника на вторник»: people must say which
     weekday = next((n for stem, n in WEEKDAYS if re.search(r'\b' + stem, t)), None)
     if weekday is None:weekday = next((n for word, n in SHORT_DAYS.items() if re.search(r'\b' + word + r'\b', t)), None)
@@ -113,6 +117,30 @@ def resolve_date(expr, sent, current=None):
         return base + timedelta(days=n * (7 if m[2].startswith('недел') else 1)) if n else None
     if day:return _coming_day(base, day)
     return None
+
+
+def full_date(words, text):
+    """The model quotes «в пятницу», the message says «в пятницу 22 января»: the number is put back. Two different numbers beside the day leave the words as they are."""
+    t = _norm(words);stem = next((s for s, _ in WEEKDAYS if s in t), None) or next((w for w in SHORT_DAYS if re.search(rf'\b{w}\b', t)), None)
+    if not stem or re.search(r'\d', t) or _ordinal_day(t):return words
+    number = r'\d{1,2}(?:-?(?:го|е|ого))? (?:' + '|'.join(MONTHS) + r')\w*|\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?|\d{1,2}-?(?:го|е|ого)\b|[а-я]+(?: [а-я]+)?(?:ого|его) (?:' + '|'.join(MONTHS) + r')\w*'
+    found = {next(x for x in m if x) for m in re.findall(rf'\b{stem}\w*,? \(?({number})|\b({number}),? \(?(?:в |во )?{stem}', _norm(text))}
+    return f'{words} {found.pop()}' if len(found) == 1 else words
+
+
+CLOCK = r'(\d{1,2}(?:[:.]\d\d)?|часу|час|' + '|'.join(sorted((w for w in NUMBERS if w != 'час'), key=len, reverse=True)) + r')(?= |$|,|\.|;|!|\))(?! ?(?:' + '|'.join(MONTHS) + r'|тыс|руб|человек|камер|метр|эта[жп]|дн|минут|процент|шт))'
+
+def spoken_times(text):
+    """(start, end) that a message names in plain words: «начинаем в десять», «дали до часу». None where it does not, or names two."""
+    t = re.sub(r'\bне (?=(?:в|до|с|к) )[^,]*,? а ', ' ', re.sub(r',? а не [^,.;]+', '', _norm(text)))  # «в десять, а не в девять»
+    starts = {m[1] for m in re.finditer(r'\b(?:начина\w+|начн\w+|начало|стартуем|старт)(?: съемк\w+)?(?: теперь| уже)? (?:в|с|на) ' + CLOCK, t)}
+    ends = {m[1] for m in re.finditer(r'(?<!не раньше )\b(?:до|по) ' + CLOCK, t)}
+    start = resolve_time('в ' + starts.pop())[0] if len(starts) == 1 else None
+    end = None
+    if len(ends) == 1:
+        end = resolve_time('в ' + ends.pop().replace('часу', 'час'))[0]
+        if start and end and end <= start:end = None
+    return start, end
 
 
 def _coming_day(base, day):

@@ -87,6 +87,11 @@ def handle(message,connection=None):
         import asks,chats,people
         import topics
         project=topics.order_of(c,message)
+        import answers
+        reply_to_card=chats.is_card(c,message)
+        if (message.get('voice') or message.get('video_note') or message.get('audio')) and not raw and (project or asks.open_for(c,ident) or answers._orders(c,ident,None)):
+            if message.get('voice') and (reply_to_card or not asks.open_for(c,ident,project)) and chats.private_message(c,message,project or None):return None
+            return answers.hear(c,message)
         if raw=='/role':people.start(c,ident,project or '');return None
         if project and raw in ('/done','/open'):return topics.set_archived(c,chats._principal(c,ident),project,raw=='/done')
         if raw=='/flow':
@@ -94,9 +99,13 @@ def handle(message,connection=None):
             return chain.show(c,ident,project) if project else 'Откройте топик проекта и отправьте /flow там: цепочка у каждого проекта своя.'
         if project and (not raw.startswith('/') and raw not in BUTTONS):  # words in the topic of a project belong to this project, not to the questionnaire
             import chain
-            if raw and (chain.typed(c,ident,message,project) or people.typed(c,ident,raw,project) or asks.typed(c,ident,message,project)) or chats.private_message(c,message,project):return None
-            return 'Сейчас по этому проекту вопросов к вам нет. Рабочие договорённости пишите в группу проекта, там их увидят все.'
+            if raw and (chain.typed(c,ident,message,project) or answers.typed(c,message,project)):return None
+            if raw and not reply_to_card and answers.ask(c,message,project):return None
+            if raw and (people.typed(c,ident,raw,project) or asks.typed(c,ident,message,project)) or chats.private_message(c,message,project):return None
+            if raw and answers.pass_on(c,message,project):return None
+            return 'Здесь можно спросить о проекте: когда, где, кто, что с техникой. Рабочие договорённости пишите в группу, там их увидят все.'
         busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
+        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and project is None and (answers.typed(c,message) or not reply_to_card and answers.ask(c,message)):return None
         if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw,project):return None
         if raw=='/answers':return asks.summary(c,ident)
         if raw=='/look':return None  # main() sends the pictures
@@ -421,6 +430,9 @@ def process_update(update):
         elif query and str(query.get('data','')).startswith('aq:'):
             import asks
             reply={'answer':asks.press(c,query)}
+        elif query and str(query.get('data','')).startswith('tq:'):
+            import answers
+            reply={'answer':answers.press(c,query)}
         elif query and str(query.get('data','')).startswith('lk:'):
             import brand
             reply={'answer':brand.press(c,query)}

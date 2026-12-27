@@ -114,7 +114,8 @@ def candidates(c,slot):
     for s in c.execute('SELECT * FROM specialist WHERE verified=1 ORDER BY id'):
         p=json.loads(s['profile'])
         if p.get('archived'):continue
-        if slot['role'] not in p['roles'] or not set(json.loads(slot['skills']))<=set(p['skills']):continue
+        if not all(p.get(k) for k in ('roles','tasks','city','mobility','currency','rate')):continue  # came by the link and has not filled the form: nothing to compare yet
+        if slot['role'] not in p['roles'] or not set(json.loads(slot['skills']))<=set(p.get('skills') or []):continue
         if p['city']!=o['city'] and p['mobility'] not in ['travel','remote']:continue
         if p['mobility']=='remote' and slot['role'] not in ['editor','generative','cg','designer']:continue
         if o['kind'] not in p['tasks'] or p['currency']!='RUB' or float(p['rate'])>slot['budget']:continue

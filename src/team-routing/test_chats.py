@@ -238,7 +238,7 @@ class AgreementTests(Base):
         self.assertEqual(self.rows('SELECT analyzed FROM tg_message')[0]['analyzed'], 1)
 
     def test_same_event_is_not_added_twice_but_new_details_are(self):
-        self.agreed();self.say('да, в понедельник, с 12 до 18')
+        self.agreed();self.say('да, в понедельник, в 12')
         self.analyze({'day_words': 'в понедельник', 'time_words': 'в 12'})
         self.assertEqual(len(self.rows('SELECT * FROM proposal')), 1)
         self.say('в понедельник с 12 до 18');self.analyze({'day_words': 'в понедельник', 'time_words': 'с 12 до 18'})
