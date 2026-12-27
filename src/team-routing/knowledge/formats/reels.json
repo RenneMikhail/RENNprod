@@ -230,6 +230,21 @@
   {
    "text": "Пачка из 5–10 роликов занимает 1–2 недели",
    "basis": "vidpros"
+  },
+  {
+   "text": "Для соцсетей хватает 1080p. 4K нужен для кропа и стабилизации, но файл в 3–4 раза тяжелее",
+   "basis": "blogger_workshop",
+   "page": 7
+  },
+  {
+   "text": "Текст и лицо в центральной трети кадра: верх и низ закрывает интерфейс площадки",
+   "basis": "blogger_workshop",
+   "page": 11
+  },
+  {
+   "text": "Нарисовать до съёмки 3–4 кадра: план, крупность и что происходит",
+   "basis": "blogger_workshop",
+   "page": 14
   }
  ],
  "sources": [
@@ -237,7 +252,8 @@
   "liddell_reels",
   "sme_batch",
   "vidpros",
-  "yt_bbc_phone"
+  "yt_bbc_phone",
+  "blogger_workshop"
  ],
  "experts": [
   {

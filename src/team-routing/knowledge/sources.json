@@ -1433,6 +1433,46 @@
    "level": "weak",
    "who": "Waves, производитель программ для звука",
    "kind": "book"
+  },
+  {
+   "id": "arnheim",
+   "title": "«Искусство и визуальное восприятие»",
+   "url": "https://www.ucpress.edu/books/art-and-visual-perception-second-edition/paper",
+   "level": "expert",
+   "who": "Рудольф Арнхейм, психолог искусства",
+   "kind": "book"
+  },
+  {
+   "id": "itten",
+   "title": "«Искусство цвета»",
+   "url": "https://monoskop.org/Itten",
+   "level": "expert",
+   "who": "Иоханнес Иттен, преподаватель Баухауса",
+   "kind": "book"
+  },
+  {
+   "id": "weinschenk",
+   "title": "«100 принципов дизайна», в основном о сайтах",
+   "url": "https://oreilly.com/library/view/100-things-every/9780132658638",
+   "level": "expert",
+   "who": "Сьюзан Уэйншенк, психолог",
+   "kind": "book"
+  },
+  {
+   "id": "blogger_workshop",
+   "title": "«Сними как блогер»",
+   "url": "",
+   "level": "weak",
+   "who": "Слайды воркшопа, автор не указан",
+   "kind": "book"
+  },
+  {
+   "id": "safronova",
+   "title": "«Сторителлинг как формат дата-историй», статья",
+   "url": "",
+   "level": "weak",
+   "who": "Н. С. Сафронова, Л. В. Иванова",
+   "kind": "book"
   }
  ],
  "levels": {

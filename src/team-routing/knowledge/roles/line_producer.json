@@ -135,6 +135,11 @@
   {
    "text": "В экспедицию не взяли мелочь вроде переходников к кабелю, на месте её нет",
    "basis": "yt_paevsky"
+  },
+  {
+   "text": "Одному человеку дали два дела сразу: ошибок много. Пришлось совместить: оставьте время их исправить",
+   "basis": "weinschenk",
+   "page": 134
   }
  ],
  "sources": [
@@ -150,7 +155,8 @@
   "yt_paevsky",
   "sokolov_montage3",
   "shklovsky",
-  "lobrutto"
+  "lobrutto",
+  "weinschenk"
  ],
  "experts": [
   {

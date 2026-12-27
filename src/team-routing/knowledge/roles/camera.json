@@ -134,7 +134,8 @@
   "sokolov_montage2",
   "sokolov_montage1",
   "kilpatrick",
-  "zheleznyakov"
+  "zheleznyakov",
+  "blogger_workshop"
  ],
  "experts": [
   {
@@ -186,6 +187,21 @@
    "text": "Сложную панораму разбейте на главные точки: в каждой решите композицию, свет и цвет, потом продумайте переходы",
    "basis": "zheleznyakov",
    "page": 127
+  },
+  {
+   "text": "На телефоне закрепите экспозицию и фокус долгим нажатием, потом поправьте яркость вручную",
+   "basis": "blogger_workshop",
+   "page": 4
+  },
+  {
+   "text": "Будет цветокоррекция: выключите HDR в телефоне",
+   "basis": "blogger_workshop",
+   "page": 4
+  },
+  {
+   "text": "Говорящая голова, крупный предмет и кадр с текстом требуют опоры. Бэкстейдж можно снимать с рук",
+   "basis": "blogger_workshop",
+   "page": 6
   }
  ]
 }
