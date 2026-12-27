@@ -58,9 +58,11 @@ def _swap(text):
     if g['new']:old = model(text[:m.start('new')].rsplit('вместо', 1)[0])  # the whole phrase before «вместо неё»
     return {'old': old, 'new': new} if old and new and _is_gear(old + ' ' + text) and old.lower() != new.lower() else None
 
+PHONE = re.compile(r'(?:\+?\d[ ()-]*){10,12}(?!\d)')
+
 def _find(m, back):
     """What one message settles, or None: (kind, message with the words, data)."""
-    text = m['text'].strip()
+    text = PHONE.sub('…', m['text'].strip());back = [{**b, 'text': PHONE.sub('…', b['text'])} for b in map(dict, back)] if any(PHONE.search(b['text']) for b in back) else back  # a telephone is not a sum
     if text.count('\n') >= 3:return None  # a list of equipment or a plan of the day has its own way
     if ASSENT.match(text):
         for b in back:

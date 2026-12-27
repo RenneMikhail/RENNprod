@@ -128,7 +128,7 @@ def _other_event(text, event):
 
 def _what(text):
     """The name of a deadline from the words of the promise."""
-    return next((name for name, words in (('Тизер', r'тизер'), ('Черновая сборка', r'чернов'), ('Финальный монтаж', r'финал'), ('Цветокоррекция', r'цветокор|цвет'), ('Правки', r'правк'), ('Монтаж', r'монтаж|сборк'), ('Материал', r'материал|исходник')) if re.search(words, text.lower())), chats.KINDS['deadline'].capitalize())
+    return next((name for name, words in (('Тизер', r'тизер'), ('Пилот', r'пилот'), ('Серия', r'\bсери[юия]\b|эпизод'), ('Превью', r'превью|обложк'), ('Афиша', r'афиш'), ('Субтитры', r'субтитр'), ('Рилс', r'рилс|\breels'), ('Трейлер', r'трейлер'), ('Черновая сборка', r'чернов'), ('Финальный монтаж', r'финал'), ('Цветокоррекция', r'цветокор|цвет'), ('Правки', r'правк'), ('Монтаж', r'монтаж|сборк'), ('Материал', r'материал|исходник')) if re.search(words, text.lower())), chats.KINDS['deadline'].capitalize())
 
 def _called_off(item, everything):
     """«Съёмка отменяется» is a decision even when the model did not mark it so. A question is not."""
@@ -205,7 +205,8 @@ def read(job):
         n = item.get('message');index = n - 1 if isinstance(n, int) and 1 <= n <= len(everything) else len(everything) - 1
         source = everything[index]
         day_words = item.get('day_words', '') if _said(item.get('day_words', ''), talk) else ''
-        said, action = source, item.get('action');quoted_time = str(item.get('time_words') or '')
+        if not day_words and str(item.get('day_words') or '').strip() and (heard := _heard_day(job, str(item['day_words']), zone)):source, day_words = heard, item['day_words']  # «двадцать шестое» came back as «26-го»
+        said, action = (everything[index] if day_words and source is not everything[index] else source), item.get('action');quoted_time = str(item.get('time_words') or '')
         if action != 'create' and said['id'] in job.get('used', ()) and said in job['old']:continue  # this message already has its card: nobody has said it again
         time_words = quoted_time if _said(quoted_time, said['text'], hours=True) or _said(quoted_time, talk, hours=True) and not any(dates_ru.spoken_times(said['text'])) else ''
         if action == 'update' and time_words and not any(_said(quoted_time, m['text'], hours=True) for m in job['new']):time_words = ''  # nobody has said this time now: it is copied from the list of events
@@ -213,6 +214,7 @@ def read(job):
         if day_words and not _said(day_words, source['text']):
             source = next((m for m in reversed(everything) if _said(day_words, m['text'])), source)
         if action != 'cancel' and source is not said and _arrival(said['text']):source, day_words = said, ''  # the coming of one person, whatever day the model has added to it
+        elif action == 'update' and source is not said and source['id'] not in job.get('used', ()) and ASSENT.match(said['text']) and len(said['text'].split()) <= 3:said = source  # the model pointed at the «ок» under the move
         elif action == 'update' and source is not said and dates_ru.resolve_date(day_words, date.today()) and not _said(day_words, said['text']):source, day_words = said, ''  # the day stands in an older message: only the rest has changed
         event_id = job['cards'].get(source['id']) or refs.get(str(item.get('ref', '')).strip())
         event = events.get(event_id)
@@ -277,13 +279,15 @@ def read(job):
                                 'values': {'day': '', 'start_time': '', 'end_time': '', 'place': _place(item['place'], told['text']), 'format': ''}})
                 continue
         if end and not start and (event['kind'] == 'deadline' if event else item.get('kind') == 'deadline'):start, end = end, None  # «до 18:00» of a deadline is its hour
-        values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _whose(_fuller(_place(item.get('place'), talk + ' ' + (event['place'] if event else '')), source['text'], *(m['text'] for m in job['new'])), source),
+        values = {'day': day.isoformat() if day else '', 'start_time': start or '', 'end_time': end or '', 'place': _whose(_tidy(_fuller(_place(item.get('place'), talk + ' ' + (event['place'] if event else '')), source['text'], *(m['text'] for m in job['new'])), source['text']), source),
                   'format': item.get('format') if item.get('format') in chats.FORMATS else ''}
         base['unclear'] = time_words if time_words and not start and not by_days else ''
         if action == 'update' and source is said and quoted_time and not time_words and not any((day, start, end)) and _hours(said['text']):  # a new time was heard and not understood: ask, never drop it
             out.append({'do': 'ask', 'about': 'time', 'values': {'title': event['title']}, 'words': '', **base});continue
         if action == 'update':
             if day and day < sent.date():continue
+            stems = lambda s:{w[:max(3, len(w) - 2)] for w in _plain(s).split() if w not in SMALL}
+            if event['place'] and values['place'] and stems(values['place']) <= stems(event['place']):values['place'] = ''  # the same address in fewer words
             if not day and asked and (day_words or not _echo(asked, event, sent)):  # moved, but the date is unclear or misquoted: never lose it silently
                 if not any(values.values()):out.append({'do': 'ask', 'values': {'title': event['title']}, 'words': day_words, **base});continue
                 base['no_day'] = True  # one message, not two: the card itself says that the date is not clear
@@ -359,12 +363,13 @@ def _missed(job, out, zone):
         if street and STREET_NEAR.search(text) and len(shoots) == 1 and not any(_plain(street[0]) in _plain(o['values'].get('place')) for o in out) and _plain(street[0]) not in _plain(shoots[0]['place']):
             place = _clean(re.sub(r'^.*?\bадрес\w*[^:]{0,20}: ?', '', re.split(r'(?<=[а-яё\d»]{3})[.!] (?=[А-ЯЁ])', text)[0], flags=re.I), 160);place = re.sub(r',[^,]*\b(?:скину|пришлю|отправлю|напишу|уточню)\b.*$', '', place)
             mine = next((o for o in out if o['do'] in ('update', 'create') and m['id'] in o['source'] and (o['event_id'] == shoots[0]['id'] or o['values'].get('kind') == 'shoot')), None)
-            place = _fuller(place, text)
+            place = _fuller(_tidy(place, text), text)
             if mine:mine['values']['place'] = place
             else:out.append({'do': 'update', 'event_id': shoots[0]['id'], 'values': {'day': '', 'start_time': '', 'end_time': '', 'place': place, 'format': ''}, **base})
         sent = datetime.fromisoformat(m['sent_at']).astimezone(zone)
         days = dates_ru.several_days(text, sent)
         made = next((o for o in out if o['do'] == 'create' and o['values'].get('kind') == 'shoot' and m['id'] in o['source'] and o['values'].get('day') in {d.isoformat() for d in days}), None)
+        if made and len(days) > 1 and 'своя карточка' not in made['quote']:made['quote'] += f' … Дней съёмки {len(days)}, на каждый своя карточка'
         for d in days if made else ():
             if d.isoformat() != made['values']['day'] and not any(o['values'].get('day') == d.isoformat() and o['values'].get('kind') == 'shoot' for o in out) and not any(e['kind'] == 'shoot' and e['day'] == d.isoformat() for e in job['events']):out.append({**made, 'values': {**made['values'], 'day': d.isoformat()}})
         named = dates_ru.resolve_date(text, sent);off = [e for e in shoots if named and e['day'] == named.isoformat()] or (shoots if len(shoots) == 1 and not named else [])
@@ -401,6 +406,14 @@ def _clause(text, *words):
         if len(hit) == 1 and re.search(r'съ[её]мк|сним|встреч|созв|' + '|'.join(VISITS.values()), hit[0]):return hit[0]
     return text.lower()
 
+def _tidy(place, text):
+    """«Обещают дождь, снимаем в студии на Ленина 8» is not an address: it begins at the studio or at the street. A place of gathering is named as one."""
+    if place and re.search(r'\bсбор\w* [^,.;!?]*' + re.escape(place.lower()), text.lower()) and not re.search(r'\d|студи|снима|съ[её]мк', place.lower()):return 'сбор ' + place
+    street = STREET.search(place)
+    if not street or street.start() < 12 or not re.search(r'\bснима|\bбуд|\bдожд|\bпере[ен]|\bдавай|\bтеперь|\bедем', place[:street.start()].lower()):return place
+    v = re.search(VENUE, place[:street.start()], re.I)
+    return place[v.start() if v else street.start():]
+
 def _whose(place, m):
     """«В нашем офисе» of a client and of the manager are two offices: the card says who wrote it."""
     return f"{place} (пишет {m['author_name']})" if place and len(place.split()) <= 2 and re.search(r'офис|студи|дом|мастерск|зал', place.lower()) and re.search(r'\b(?:в|на) наш\w+\b|\bу нас\b|\bу меня\b|\bко мне\b|\bк нам\b', m['text'].lower()) else place
@@ -421,6 +434,15 @@ def _sum(words, text):
     """«Беру 12 к за день» is money, although the model has read «в 12»."""
     n = re.search(r'\d{1,3}', words)
     return bool(n) and bool(re.search(rf'\b{n[0]} ?(?:тыс\w*|руб\w*|₽|€|\$|евро|[кk](?= за|[,.!?]|$))', text, re.I)) and len(re.findall(rf'\b{n[0]}\b', text)) == 1
+
+ASSENT = re.compile(r'(?:да|ок|окей|ага|угу|хорошо|норм\w*|давай\w*|договорились|принято|принял\w*|подходит|согласен|согласна|супер|отлично|\+|👍)(?!\w)', re.I)
+
+def _heard_day(job, words, zone):
+    """The new message that names the same day in other words, or None."""
+    for m in reversed(job['new']):
+        sent = datetime.fromisoformat(m['sent_at']).astimezone(zone);day = dates_ru.resolve_date(words, sent)
+        if day and dates_ru.resolve_date(m['text'], sent) == day:return m
+    return None
 
 def _also(job, before, day, zone):
     """The words of another message that name the day, so that the card explains itself."""

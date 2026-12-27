@@ -319,7 +319,7 @@ FACTS['bill'] = _bill
 def finish(c, q, kind, said=None):
     if kind == 'craft':found = wise(said) if said else None
     elif YESNO.search(q['text']) and kind not in ('files', 'waiting', 'cost'):
-        rare = _talk(c, q['order_id'], _stems(q['text']), 2);found = 'Об этом писали в группе:\n' + rare if rare else None  # a list or an address does not answer «есть ли»
+        own = _special('other', q['text']);rare = _talk(c, q['order_id'], own, (len(own) + 1) // 2) if own else _talk(c, q['order_id'], _stems(q['text']), 2);found = 'Об этом писали в группе:\n' + rare if rare else None  # a list or an address does not answer «есть ли»
     else:found = find(c, q['tg_id'], q['order_id'], kind, q['text'])
     if not found:return _forward(c, q['id'], craft=kind == 'craft')
     c.execute("UPDATE team_question SET status='known',answer=? WHERE id=?", (found[:2000], q['id']))

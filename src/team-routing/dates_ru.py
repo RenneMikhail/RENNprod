@@ -219,7 +219,7 @@ def _shift(current, minutes):
 
 def resolve_time(expr, current=None):
     """(start, end): 'HH:MM' or None each. «с 10 до 18», «в 12», «к пяти вечера», «в половине шестого», «на час позже»."""
-    t = _chosen(_norm(expr))
+    t = re.sub(r'\bмежду (.{1,14}?) и ', r'с \1 до ', _chosen(_norm(expr)))
     t = re.sub(r'\b\d{1,2}(?:-?(?:го|е|ого))? (?:' + '|'.join(MONTHS) + r')\w*', ' ', t)  # «28 декабря в 12»: the date is not the hour
     t = re.sub(r'\b(\d{1,2})-(00|15|30|45)\b', r'\1:\2', t)
     if not t.strip() or re.search(r'\b(?:тысяч|тыс|руб|доллар|евро|человек|камер)|[$€₽]', t):return None, None

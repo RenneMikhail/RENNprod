@@ -60,6 +60,15 @@ class PracticeTest(unittest.TestCase):
         s = facts._swap('вместо 35 мм возьму 24-70');self.assertIn('35', s['old']);self.assertIn('24-70', s['new'])
         self.assertEqual(a._whose('офис', {'text': 'в нашем офисе', 'author_name': 'Алла'}), 'офис (пишет Алла)');self.assertEqual(a._whose('Лесная 5', {'text': 'у нас', 'author_name': 'Алла'}), 'Лесная 5')
 
+    def test_a_day_in_other_words(self):
+        from zoneinfo import ZoneInfo
+        import agreements as a
+        j = {'new': [{'id': i, 'text': t, 'sent_at': '2027-01-11T10:00:00+03:00'} for i, t in enumerate(('ну что, двадцать шестое?', 'двадцать шестое', 'и час?', 'двенадцать'))]}
+        self.assertEqual(a._heard_day(j, '26-го', ZoneInfo('Europe/Moscow'))['id'], 1);self.assertIsNone(a._heard_day(j, '27-го', ZoneInfo('Europe/Moscow')))
+        self.assertEqual(dates_ru.resolve_time('между 10 и 13'), ('10:00', '13:00'))
+        self.assertEqual(a._tidy('обещают дождь, снимаем в студии на Ленина 8', ''), 'студии на Ленина 8');self.assertEqual(a._tidy('у метро', '29-го сбор в 8 утра у метро, мотор сразу'), 'сбор у метро')
+        self.assertFalse(facts.MONEY.search(facts.PHONE.sub('…', 'телефон 8 900 000 11 22')));self.assertEqual(knowledge.sayings('что делать с шумной вентиляцией?', ())[0]['id'], 'pr5')
+
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])
 
