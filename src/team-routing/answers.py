@@ -39,6 +39,7 @@ BRING = re.compile(r'^(?:а |ну |слушай,? )*(?:скинь|скиньте
 
 def is_question(text):
     text = ' '.join(text.split())
+    if CRAFT.search(text) and re.search(r'^(?:\w+,? ){0,2}(?:посоветуй|подскажи|как|что делать|стоит ли)', text, re.I):return True
     if len(text) < 70 and about(text) and (BRING.match(text) or ',' not in text and re.search(r'^(?:\w+ ){1,3}(?:во сколько|ко скольки|где|когда|куда|какой|какая)\b', text, re.I)):return True  # «сбор во сколько завтра», «скинь адрес»
     return bool(text) and len(text) <= 400 and (text.rstrip(' )').endswith('?') or bool(ASKING.match(text)) or len(text) < 120 and bool(about(text)) and any(re.search(ASKED_ALOUD.pattern + '$', x.strip(), re.I) for x in re.split('[,.!]', text)))
 

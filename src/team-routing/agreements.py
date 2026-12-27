@@ -349,6 +349,10 @@ def _missed(job, out, zone):
             if d.isoformat() != made['values']['day'] and not any(o['values'].get('day') == d.isoformat() and o['values'].get('kind') == 'shoot' for o in out) and not any(e['kind'] == 'shoot' and e['day'] == d.isoformat() for e in job['events']):out.append({**made, 'values': {**made['values'], 'day': d.isoformat()}})
         named = dates_ru.resolve_date(text, sent);off = [e for e in shoots if named and e['day'] == named.isoformat()] or (shoots if len(shoots) == 1 and not named else [])
         if len(off) == 1 and _called_off({}, [m]) and not _moved(text) and (named or re.search(r'съ[её]мк', text.lower())) and not any(o.get('event_id') == off[0]['id'] and o['do'] in ('cancel', 'update') for o in out):out.append({'do': 'cancel', 'event_id': off[0]['id'], 'values': {}, **base})
+        visits = [name for name, words in VISITS.items() if re.search(words, text.lower())];hour = dates_ru.resolve_time(re.sub(DATE, ' ', text, flags=re.I))[0] if len(visits) == 1 else None
+        if hour and re.search(r'\b(?:в|к|с) (?:\d|час|пол|\w+ (?:утра|дня|вечера))|\d:\d\d', text.lower()) and named and named >= sent.date() and not re.search(r'съ[её]мк|снима', text.lower()) and m['id'] not in job['cards'] and not _moved(text) and not _called_off({}, [m]) and not any(e['kind'] != 'shoot' and e['day'] == named.isoformat() for e in job['events']) and not any(o['do'] == 'create' and o['values'].get('kind') != 'shoot' and o['values'].get('day') == named.isoformat() for o in out):
+            out[:] = [o for o in out if not (o['do'] == 'update' and m['id'] in o['source'])]  # a fitting with its own day and hour does not move the shoot
+            out.append({'do': 'create', 'event_id': None, 'values': {'day': named.isoformat(), 'start_time': hour, 'end_time': '', 'place': '', 'format': '', 'kind': 'call' if visits[0] == 'Созвон' else 'meeting', 'title': visits[0]}, **base})
         promised = [(p['what'], p['day']) for p in PROMISE.finditer(text)] or ([(text, text)] if GIVES.search(text) and re.search(DATE, text, re.I) else [])
         for what, when in promised:
             day = dates_ru.resolve_date(when, sent)

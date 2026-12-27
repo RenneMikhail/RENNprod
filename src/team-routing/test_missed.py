@@ -45,8 +45,12 @@ class Missed(unittest.TestCase):
         change = {**item, 'action': 'update', 'ref': 'E1', 'day_words': '', 'time_words': 'до шести'}
         self.assertEqual([o['do'] for o in read('Оль, я могу только до шести, потом у меня концерт', items=[change])], ['arrive'])
         self.assertNotEqual([o['do'] for o in read('снимаем только до шести', items=[change])], ['arrive'])
+    def test_a_fitting_is_not_a_new_time_of_the_shoot(self):
+        change = {'action': 'update', 'ref': 'E1', 'kind': 'shoot', 'title': 'Съёмка', 'day_words': 'во вторник', 'time_words': 'в 13:00', 'place': '', 'format': '', 'agreed': True, 'message': 1}
+        for items in ([change], []):got = read('примерка у меня в мастерской во вторник в 13:00, актриса придёт', items=items);self.assertEqual([(o['do'], o['values']['kind'], o['values']['title'], o['values']['start_time']) for o in got], [('create', 'meeting', 'Примерка', '13:00')])
+        self.assertEqual(read('репетировали вчера до 13:00'), [])
     def test_question_without_a_mark(self):
-        for text in ('Слушай, а адрес какой, я забыла', 'а во сколько съёмка', 'в какой день снимаем-то в итоге'):self.assertTrue(answers.is_question(text), text)
+        for text in ('Слушай, а адрес какой, я забыла', 'а во сколько съёмка', 'в какой день снимаем-то в итоге', 'посоветуй, как снять перебивки на интервью'):self.assertTrue(answers.is_question(text), text)
         for text in ('две камеры, на общий и крупный', 'свет ставит тот, кто приехал', 'это герой, не я. спрошу у него'):self.assertFalse(answers.is_question(text), text)
         self.assertTrue(answers.YESNO.search('парковка есть?'))
 
