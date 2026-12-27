@@ -80,6 +80,11 @@ class FormTests(Base):
         with core.connect() as c:c.execute("INSERT INTO specialist(id,name,profile,telegram_id,created_at) VALUES('old','Вера',?,555,'2000')", (json.dumps({'name': 'Вера', 'roles': ['camera', 'gaffer'], 'city': 'Москва', 'rate': 10000, 'email': 'a@b.c'}),))
         text = self.private('Обо мне')['text'];self.assertIn('Вера, №', text);self.assertIn('Гафер', text);self.tap('fm:e:grid');self.tap('fm:t:gaffer.1');self.tap('fm:g');self.tap('fm:ok');row, p = self.profile();self.assertEqual((row['id'], p['email'], p['grid']['gaffer'], p['rate']), ('old', 'a@b.c', {'gaffer.1': 3}, 10000))
 
+    def test_a_story_replaces_professions_of_the_old_questionnaire(self):
+        with core.connect() as c:c.execute("INSERT INTO specialist(id,name,profile,telegram_id,created_at) VALUES('old','Вера',?,555,'2000')", (json.dumps({'name': 'Вера', 'roles': ['camera', 'gaffer', 'fpv', 'manager'], 'city': 'Москва', 'rate': 10000}),))
+        self.tap('fm:go');self.assertIn('Расскажите о себе', self.last()['text']);self.tap('fm:add');self.tap('fm:a:gaffer');self.tap('fm:g');self.private('монтирую в давинчи и снимаю интервью оператором');self.read()
+        self.assertEqual(set(json.loads(self.rows('SELECT data FROM person_form')[0]['data'])['grid']), {'camera', 'editor', 'gaffer'})
+
     def test_buttons_of_the_menu_are_not_a_name_and_a_city(self):
         with core.connect() as c:c.execute("INSERT INTO specialist(id,name,profile,telegram_id,created_at) VALUES('old','Предложения',?,555,'2000')", (json.dumps({'name': 'Предложения', 'roles': ['camera'], 'city': 'Занятость', 'rate': '10 000'}),))
         text = self.private('Обо мне')['text'];self.assertIn('Имя не указано', text);self.assertNotIn('Занятость', text);self.assertIn('10 000 ₽', text)

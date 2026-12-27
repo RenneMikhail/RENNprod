@@ -141,7 +141,7 @@ def saved(c, ident):
     if _button(p.get('city')):p.pop('city')
     p['rate'] = _number(p.get('rate'))
     grid = p.get('grid') or {r: {} for r in [*people.roles(c, ident), *([] if people.roles(c, ident) else p.get('roles') or [])] if r in _data()['roles']}
-    return {**{k: p[k] for k in ('city', 'mobility', 'rate', 'rate_unit', 'currency', 'portfolio', 'own', 'answers') if p.get(k)}, 'grid': grid, **({'name': s['name']} if s and not _button(s['name']) else {})}
+    return {**{k: p[k] for k in ('city', 'mobility', 'rate', 'rate_unit', 'currency', 'portfolio', 'own', 'answers') if p.get(k)}, 'grid': grid, **({} if p.get('grid') else {'old': list(grid)}), **({'name': s['name']} if s and not _button(s['name']) else {})}
 
 def _say(c, ident, screen, message_id=None):
     if message_id:chats.queue(c, ident, 'replace', str(message_id), **screen)
@@ -153,7 +153,7 @@ def begin(c, ident, roles=()):
     if roles:
         for r in roles:d['grid'].setdefault(r, {})
         step = 'skill:' + roles[0]
-    else:step = 'grid' if d['grid'] else 'story'
+    else:step = 'grid' if d['grid'] and not d.get('old') else 'story'  # the old questionnaire knew no skills: the story comes first
     _put(c, ident, step, d);_say(c, ident, screen(c, ident))
 
 def edit(c, ident, field):
@@ -325,7 +325,9 @@ def press(c, query):
     if what == 'b':show(_back(c, ident, step, d));return ''
     if what == 'add':to = 'add'
     elif what == 'd' and _of(arg):to = 'dept:' + arg
-    elif what in ('a', 'r') and skills(arg):d['grid'].setdefault(arg, {});to = 'skill:' + arg
+    elif what in ('a', 'r') and skills(arg):
+        if what == 'a':d['old'] = [x for x in d.get('old', []) if x != arg]
+        d['grid'].setdefault(arg, {});to = 'skill:' + arg
     elif what == 'g':to = 'grid'
     elif what == 'x' and arg in d['grid']:del d['grid'][arg];to = 'grid'
     elif what == 't' and _skill(arg):
@@ -360,7 +362,10 @@ def finish(c, ident, story, got=None, city=''):
     """got None: the model is off, the dictionary answers alone."""
     r, d = state(c, ident)
     if not r or r['step'] != 'thinking' or d['story'] != story:return  # something was added meanwhile: read again
-    people.schema(c);text = story[-1];_merge(d, read(text));_merge(d, got or {})
+    people.schema(c);text = story[-1];heard = read(text);_merge(d, heard);_merge(d, got or {})
+    if heard or got:  # the story replaces professions ticked in the old questionnaire, except those that already have a skill
+        for role in d.pop('old', []):
+            if role not in heard and role not in (got or {}) and not d['grid'].get(role, True):del d['grid'][role]
     if city and not d.get('city'):d['city'] = city
     if d['grid']:_put(c, ident, 'grid', d);_say(c, ident, screen(c, ident));return
     d['own'] = [*d.get('own', []), text[:200]][-20:];_put(c, ident, 'add', d)
