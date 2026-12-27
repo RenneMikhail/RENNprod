@@ -61,6 +61,7 @@ def line(text):
         for pattern in (rf'[\s,:–—-]*\(?\b(\d{{1,3}})\s*{UNIT}\)?\s*$', r'(?:\s|(?<=[^\d\s]))[xх×*]\s*(\d{1,3})\s*$', r'(?:\s[-–—]|:)\s*(\d{1,3})\s*$', rf'^\s*(\d{{1,3}})\s*(?:[xх×]|{UNIT})\s+', rf'\b(\d{{1,3}})\s*{UNIT}'):
             m = re.search(pattern, name, re.I)
             if m:qty = int(m[1]);name = (name[:m.start()] + ' ' + name[m.end():]).strip();break
+    if qty is None and not row and (m := re.fullmatch(r'(.*[a-zа-яё]) (\d{1,3})', name.strip(), re.I)) and department(m[1]) in ('light', 'grip', 'electric', 'transport', 'consumables', 'media'):name, qty = m[1], int(m[2])  # «C-stand 10», but «SmallHD 7» is a size
     name = ' '.join(name.split()).strip(' .,;:–—-•')
     if not 2 <= len(name) <= 160 or len(re.findall(r'[a-zа-яё]', name, re.I)) < 2 or qty == 0:return None
     return {'name': name, 'qty': qty or 1, 'known': qty is not None, 'price': price}

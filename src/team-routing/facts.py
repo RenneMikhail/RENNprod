@@ -15,6 +15,8 @@ SWAP = re.compile(r'(?P<old>[\w .-]{2,40}?)[^.!?\n]{0,30}?,? ?\bвместо (?:
 ADD = re.compile(r'\b(?:добавь\w*|докинь\w*|доп\w* возьм\w*|возьмите|возьми|закажите ещ[её]|нуж(?:ен|на|но|ны) ещ[её]|ещ[её] нуж\w+)\s+(?:пожалуйста,? )?(?:ещ[её] )?(?P<what>[^.!?\n]{3,120})', re.I)
 CUT = re.compile(r'\b(?:сборк\w*|верси\w*|монтаж\w*|чернов\w*|финал\w*|драфт\w*|cut|v\d+)\b', re.I)
 MARK = re.compile(r'(?<!\d)(?:\d{1,2}:)?\d{1,2}[:.]\d{2}(?!\d)')
+REMARK = re.compile(r'титр|перебив|пауз|склейк|звук|музык|убер|убра|встав|замен|длинн|коротк|цвет|лого|план|т[её]мн|светл|кадр|обреж|сократ|рано|поздно|оставь|громк|тих|опечат', re.I)
+MONTH = re.compile(r'\b(?:январ|феврал|март|апрел|ма[яй]\b|июн|июл|август|сентябр|октябр|ноябр|декабр|съ[её]мк|созвон|встреч)', re.I)
 NAMES = {'money': 'Деньги', 'swap': 'Замена', 'add': 'Дополнение к списку', 'erase': 'Карты', 'cut': 'Монтаж', 'marks': 'Правки'}
 
 
@@ -58,7 +60,11 @@ def _find(m, back):
     if text.count('\n') >= 3:return None  # a list of equipment or a plan of the day has its own way
     if ASSENT.match(text):
         for b in back:
-            if b['author_tg'] == m['author_tg'] or REFUSE.match(b['text']):continue
+            if b['author_tg'] == m['author_tg']:continue
+            if REFUSE.match(b['text']):
+                first = next((x for x in back if x['id'] < b['id'] and MONEY.search(x['text'])), None) if re.search(NUMBER, b['text']) else None  # «нет, давай 2000»: the last number stands
+                if first:return 'money', b, {'before': quote(first), 'yes': text[:200]}
+                return None
             if ERASE.search(b['text']):return 'erase', b, {'yes': text[:200]}
             if s := _swap(b['text']):return 'swap', b, {**s, 'yes': text[:200]}
             if MONEY.search(b['text']):return 'money', b, {'yes': text[:200]}
@@ -66,7 +72,7 @@ def _find(m, back):
         if ERASE.search(text) and not re.search(r'\bне\b', text, re.I) and re.search(r'\b(?:можно|можете|стирай\w*|чисти\w*|форматируй\w*|разреша\w*)\b', text, re.I):return 'erase', m, {}
         if re.search(r'\bдоговорились|\bитого|\bфиксируем|\bрешили', text, re.I) and MONEY.search(text):return 'money', m, {}
         if (a := ADD.search(text)) and any(_is_gear(x['name']) for x in _things(a['what'])):return 'add', m, {'items': _things(a['what'])}
-    if len(MARK.findall(text)) and any('http' in b['text'] and CUT.search(b['text']) for b in back) or len(MARK.findall(text)) >= 2 and re.search(r'титр|перебив|пауз|склейк|звук|музык|убер|убрать|вставь|замен|длинн|коротк', text, re.I):return 'marks', m, {}
+    if MARK.search(text) and REMARK.search(text) and not MONTH.search(text) and (len(MARK.findall(text)) >= 2 or any('http' in b['text'] and CUT.search(b['text']) for b in back)):return 'marks', m, {}
     if 'http' in text and CUT.search(text) and not re.search(r'референс|пример', text, re.I):return 'cut', m, {'link': re.search(r'https?://\S+', text)[0]}
     return None
 
@@ -96,14 +102,14 @@ def _take(c, chat, m, kind, words, data):
     status = 'yes' if kind in ('cut', 'marks') else 'yes' if kind == 'erase' and sure else 'asked'
     if kind == 'money':data['to'] = m['author_tg']
     if kind == 'cut':data['n'] = 1 + c.execute("SELECT COUNT(*) FROM project_fact WHERE order_id=? AND kind='cut'", (order,)).fetchone()[0]
-    text = quote(words) + (f"\n{m['author_name']}: «{data['yes']}»" if data.get('yes') else '')
+    text = (data['before'] + '\n' if data.get('before') else '') + quote(words) + (f"\n{m['author_name']}: «{data['yes']}»" if data.get('yes') else '')
     try:n = c.execute('INSERT INTO project_fact(order_id,chat_id,kind,quote,data,by_tg,by_name,message_id,status,at) VALUES(?,?,?,?,?,?,?,?,?,?)', (order, chat['chat_id'], kind, text, json.dumps(data, ensure_ascii=False), words['author_tg'], words['author_name'], words['id'], status, core.now())).lastrowid
     except core.sqlite3.IntegrityError:return False
     if kind == 'marks':
         to = [i for i in _with(c, order, 'editor', 'colorist', 'sound_post') if i != m['author_tg']] or ([boss] if boss and boss != m['author_tg'] else [])
         for i in to:_say(c, i, order, f"Правки к монтажу, {m['author_name']}:\n\n" + _list(m['text']), [('Принял', f'pf:g:{n}')])
     elif kind == 'cut':
-        for i in dict.fromkeys(x for x in [boss, *_with(c, order, 'producer', 'director')] if x and x != m['author_tg']):_say(c, i, order, f"{m['author_name']} прислал(а) монтаж, версия {data['n']}:\n{data['link']}", [('Принять версию', f'pf:o:{n}'), ('Есть правки', f'pf:e:{n}')])
+        for i in dict.fromkeys(x for x in [boss, *_with(c, order, 'producer', 'director')] if x and x != m['author_tg']):_say(c, i, order, f"Монтаж, версия {data['n']}. Автор: {m['author_name']}\n{data['link']}", [('Принять версию', f'pf:o:{n}'), ('Есть правки', f'pf:e:{n}')])
     elif status == 'yes':_erased(c, order, m['author_name'], words, m)
     elif boss:
         what = {'money': 'Записать договорённость о деньгах?', 'swap': f"Замена техники: {data.get('old')} → {data.get('new')}. Записать в список?", 'add': 'Добавить в список техники?\n' + '\n'.join(f"• {i['name']}: {i['qty']}" for i in data.get('items', [])), 'erase': 'Можно стирать карты?'}[kind]

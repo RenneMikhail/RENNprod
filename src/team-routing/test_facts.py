@@ -23,7 +23,7 @@ class Settled(Base):
         self.tap(f"pf:y:{f['id']}", 71);self.assertEqual(self.facts('money')[0]['status'], 'asked')
         self.tap(f"pf:y:{f['id']}", 2);self.assertEqual(self.facts('money')[0]['status'], 'yes')
     def test_small_talk_settles_nothing(self):
-        self.go((71, 'Кирилл', 'Ставлю камеру на штатив, 3 минуты'), (2, 'Аня', 'да'), (71, 'Кирилл', 'Можно формат 16:9?'), (2, 'Аня', 'да, можно'), (71, 'Кирилл', 'Нужен ещё кофе'), (71, 'Кирилл', 'Не стирай карту пока'))
+        self.go((71, 'Кирилл', 'Ставлю камеру на штатив, 3 минуты'), (2, 'Аня', 'да'), (71, 'Кирилл', 'Можно формат 16:9?'), (2, 'Аня', 'да, можно'), (71, 'Кирилл', 'Нужен ещё кофе'), (71, 'Кирилл', 'Премьера 1 марта в 12:00, до этого просмотр в 10:00'), (71, 'Кирилл', 'Не стирай карту пока'))
         self.assertEqual(self.rows('SELECT * FROM project_fact'), [])
     def test_erase_is_recorded_only_by_the_one_who_decides(self):
         self.go((71, 'Кирилл', 'Можно карту форматировать?'), (72, 'Паша', 'да'));self.assertEqual(self.facts('erase')[0]['status'], 'asked')

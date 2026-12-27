@@ -32,7 +32,7 @@ def start():
     scene('Н1. Новые люди называют себя по-своему')
     with core.connect() as c:telegram_link.schema(c);chats.schema(c);people.schema(c);c.execute('INSERT INTO telegram_account VALUES(?,?)', (auth.create_user('owner', 'test-password-long', 'owner'), 21))
     for p, role, words, want in ((LENA, 'manager', 'веду проекты', 'manager'), (TIM, 'employee', 'камера', 'dop camera'), (SVETA, 'employee', 'звуковик', 'sound'), (GLEB, 'employee', 'осветитель, старший', 'gaffer lighting'), (NINA, 'employee', 'визажист', 'makeup'), (MAX, 'employee', 'режу видосы', 'editor'), (IGOR, 'employee', 'прокат техники', 'rental'), (ZHENYA, 'employee', 'реж', 'director')):
-        invite(p, role);p.bot(words);ok = p.press('Верно')
+        invite(p, role);p.bot(words);ok = p.press('Верно') or p.press(p.role)
         with core.connect() as c:got = people.roles(c, p.tg, '')
         check(f'Роль: «{words}»', ok and set(got) & set(want.split()), got)
 

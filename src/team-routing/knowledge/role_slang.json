@@ -4,7 +4,7 @@
   "=опер": ["camera"], "=оп": ["camera"], "=опр": ["camera", "dop"], "камера": ["camera"], "снимаю": ["camera"], "стедикам": ["camera"], "стэдикам": ["camera"], "=ронин": ["camera"], "=роним": ["camera"],
   "звукарь": ["sound"], "звуковик": ["sound"], "петличк": ["sound"], "пишу звук": ["sound"],
   "водила": ["driver"], "=шофер": ["driver"], "=вожу": ["driver"],
-  "монтирую": ["editor"], "монтажка": ["editor"], "режу видео": ["editor"], "рилсмейкер": ["camera", "editor"], "мобилограф": ["camera", "editor"], "делаю рилсы": ["camera", "editor"], "рилсы": ["camera", "editor"],
+  "монтирую": ["editor"], "монтажка": ["editor"], "режу": ["editor"], "=реж": ["director"], "рилсмейкер": ["camera", "editor"], "мобилограф": ["camera", "editor"], "делаю рилсы": ["camera", "editor"], "рилсы": ["camera", "editor"],
   "фокус": ["ac1"], "светотехник": ["lighting"], "ставлю свет": ["gaffer"], "свет ставлю": ["gaffer"], "светом": ["gaffer"],
   "цвет делаю": ["colorist"], "крашу": ["colorist"], "=цвет": ["colorist"],
   "прическ": ["makeup"], "=грим": ["makeup"], "=мейк": ["makeup"], "мейкап": ["makeup"], "волосы": ["makeup"],
