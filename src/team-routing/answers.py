@@ -146,7 +146,12 @@ def _stems(text):
     words = [w for w in re.findall(r'[а-яa-z0-9-]{4,}', text.lower().replace('ё', 'е')) if w not in STOP]
     return [w[:max(4, len(w) - 2)] for w in words]
 
-FACTS = {'when': _when, 'place': _place, 'who': _who, 'gear': _gear, 'files': _files, 'deadline': _deadline, 'cost': _cost, 'waiting': _waiting}
+def _return(c, ident, order, text):
+    """When the equipment is given out and comes back: what the rental answered, else what was said in the group."""
+    row = c.execute("SELECT answer FROM shoot_ask WHERE order_id=? AND question='rental.3' AND status='answered' ORDER BY id DESC LIMIT 1", (order,)).fetchone() if c.execute("SELECT 1 FROM sqlite_master WHERE name='shoot_ask'").fetchone() else None
+    return 'Рентал: ' + row['answer'] if row else _talk(c, order, ['возврат', 'вернуть', 'забираем', 'забрать технику', 'выдач']) or None
+
+FACTS = {'return': _return, 'when': _when, 'place': _place, 'who': _who, 'gear': _gear, 'files': _files, 'deadline': _deadline, 'cost': _cost, 'waiting': _waiting}
 
 def find(c, ident, order, kind, text):
     """The answer from the facts of the project, or None."""
@@ -159,7 +164,7 @@ def find(c, ident, order, kind, text):
 
 # ---------- the talk with a person ----------
 
-def _say(c, ident, order, text, **more):chats.queue(c, ident, 'text', text=text[:3900], _order=order, **more)
+def _say(c, ident, order, text, **more):chats.queue(c, ident, 'text', text=text[:3900], _order=order or None, **more)
 
 def _keys(n):return {'reply_markup': {'inline_keyboard': [[{'text': 'Спросить менеджера', 'callback_data': f'tq:m:{n}'}]]}}
 

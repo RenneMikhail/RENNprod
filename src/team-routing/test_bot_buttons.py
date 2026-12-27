@@ -11,7 +11,7 @@ class ButtonTests(unittest.TestCase):
   with core.connect() as c:return dict(c.execute('SELECT * FROM bot_state WHERE telegram_id=42').fetchone())
  def click(self,action,nonce=None,ident=42):
   self.i+=1;p=json.loads(self.state()['payload']);q={'id':str(self.i),'from':{'id':ident},'message':{'message_id':100,'chat':{'id':42,'type':'private'}},'data':(nonce or p['_ui_nonce'])+':'+action};u={'update_id':self.i,'callback_query':q};return bot.process_update(u),u
- def roles(self):self.send('/start');self.send('TEST');self.send('Москва')
+ def roles(self):self.send('/form');self.send('TEST');self.send('Москва')
  def test_multiselect_and_repeat(self):
   self.roles();before=self.state()['step'];result,u=self.click('0');self.assertEqual(bot.process_update(u),result)
   self.assertEqual(json.loads(self.state()['payload'])['_selected'],['camera']);self.assertEqual(self.state()['step'],before)
@@ -19,7 +19,7 @@ class ButtonTests(unittest.TestCase):
  def test_empty_stale_and_other_actor(self):
   self.roles();nonce=json.loads(self.state()['payload'])['_ui_nonce'];step=self.state()['step'];self.click('done');self.assertEqual(self.state()['step'],step)
   self.click('0',ident=99);self.assertEqual(json.loads(self.state()['payload'])['_selected'],[])
-  self.send('/start');self.send('TEST');self.send('Москва');self.click('0',nonce=nonce);self.assertEqual(json.loads(self.state()['payload'])['_selected'],[])
+  self.send('/form');self.send('TEST');self.send('Москва');self.click('0',nonce=nonce);self.assertEqual(json.loads(self.state()['payload'])['_selected'],[])
  def test_new_roles_and_keyboard(self):
   self.roles()
   with core.connect() as c:ui=bot.prompt(42,c)

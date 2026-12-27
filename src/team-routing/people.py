@@ -59,7 +59,7 @@ def _ask(c, ident, roles, own='', seen='', order=''):
     roles = roles[:3]
     if not roles and not own:
         _set(c, ident, 'words', order=order);project = c.execute('SELECT title FROM orders WHERE id=?', (order,)).fetchone() if order else None
-        text, keys = f"Кто вы в проекте «{project['title']}»? Можно назвать несколько ролей, например: «оператор и гафер»." if project else 'Чем вы занимаетесь на съёмках? Напишите своими словами, например: «гафер, иногда оператор».', None
+        text, keys = f"Кто вы в проекте «{project['title']}»? Можно назвать несколько ролей, например: «оператор и гафер»." if project else 'Чем вы занимаетесь на съёмках? Напишите своими словами, например: «гафер, иногда оператор». Можно первые три буквы, я подскажу.', None
     else:
         _set(c, ident, 'asked', roles, own, order)
         if roles:text = f"Вы {' и '.join(short(r).lower() for r in roles)}, верно?\n\n" + '\n'.join('• ' + knowledge.load(f'roles/{r}')['does'] for r in roles)
@@ -67,6 +67,12 @@ def _ask(c, ident, roles, own='', seen='', order=''):
         text += (f'\n\nТак я понял по {seen}.' if seen else '') + '\n\nЕсли неверно, напишите своими словами, чем занимаетесь.'
         keys = {'inline_keyboard': [[{'text': '✅ Верно', 'callback_data': 'pr:y:' + order}, {'text': 'Напишу иначе', 'callback_data': 'pr:n:' + order}]]}
     chats.queue(c, ident, 'text', text=text, _order=order, **({'reply_markup': keys} if keys else {}))
+
+def _offer(c, ident, roles, order=''):
+    """«опр»: the professions that begin so, as buttons."""
+    _set(c, ident, 'words', order=order)
+    keys = [{'text': short(r), 'callback_data': f'pr:r:{order}:{r}'} for r in roles]
+    chats.queue(c, ident, 'text', text='Кто из них? Если никого, напишите профессию целиком.', _order=order, reply_markup={'inline_keyboard': [keys[i:i + 2] for i in range(0, len(keys), 2)]})
 
 def look(c, ident, profile):
     """First question. profile: the answer of Telegram getChat, or {} when it is not available."""
@@ -82,8 +88,9 @@ def typed(c, ident, text, order=None):
     row = c.execute("SELECT order_id,status,updated_at FROM person_role WHERE telegram_id=? AND status IN ('words','asked','thinking') AND (? IS NULL OR order_id=?) ORDER BY updated_at DESC", (ident, order, order)).fetchone()
     if not row:return False
     if chats.newer_note(c, ident, row['updated_at'], order):return False  # a newer question about a shoot is waiting for these words
-    roles = _roles_in(text)
-    if roles:_ask(c, ident, roles, order=row['order_id'])
+    roles = [] if SOMEBODY_ELSES.search(text) else knowledge.roles_typed(text);near = [] if roles and len(text.strip()) > 4 else [r for r in dict.fromkeys(roles + knowledge.suggest(text))]
+    if len(near) > 1:_offer(c, ident, near, row['order_id'])
+    elif roles or near:_ask(c, ident, roles or near, order=row['order_id'])
     else:_set(c, ident, 'thinking', own=' '.join(text.split()), order=row['order_id'])  # unusual words: the model will look
     return True
 
@@ -97,6 +104,8 @@ def understand(own):
 def press(c, query):
     user, message = query.get('from') or {}, query.get('message') or {};ident = user.get('id');schema(c)
     parts = str(query.get('data')).split(':');order = parts[2] if len(parts) > 2 else ''
+    if parts[1] == 'r' and len(parts) == 4 and parts[3] in knowledge.names('roles') and (message.get('chat') or {}).get('id') == ident and c.execute("SELECT 1 FROM person_role WHERE telegram_id=? AND order_id=? AND status IN ('words','asked')", (ident, order)).fetchone():
+        _set(c, ident, 'asked', [parts[3]], order=order);parts[1] = 'y'  # the button is the person's own «yes»
     row = c.execute("SELECT * FROM person_role WHERE telegram_id=? AND order_id=? AND status='asked'", (ident, order)).fetchone()
     if not row or (message.get('chat') or {}).get('id') != ident:return 'Вопрос устарел. Изменить роль: /role'
     close = lambda text:chats.queue(c, ident, 'replace', str(message.get('message_id')), text=text)
@@ -107,4 +116,8 @@ def press(c, query):
     if s:
         p = json.loads(s['profile']);p['roles'] = list(dict.fromkeys(x for x in (knowledge.load(f'roles/{r}')['legacy'] for r in roles) if x));p['role_words'] = names(c, ident)
         c.execute('UPDATE specialist SET profile=? WHERE id=?', (json.dumps(p, ensure_ascii=False), s['id']))
-    close(f'Записал: {names(c, ident, order)}. Буду обращаться к вам только с вопросами по вашей части. Изменить роль: /role');return 'Записал'
+    close(f'Записал: {names(c, ident, order)}. Буду обращаться к вам только с вопросами по вашей части.')
+    if not order:
+        import home
+        home.role_known(c, ident)
+    return 'Записал'

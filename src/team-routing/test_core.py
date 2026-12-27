@@ -112,7 +112,7 @@ class RoutingTests(unittest.TestCase):
             def send(i,text):
                 u={'update_id':i,'message':{'chat':{'id':12345,'type':'private'},'from':{'id':12345,'username':'test_only'},'text':text}}
                 return bot.process_update(u)
-            first=send(100,'/start');self.assertEqual(first,send(100,'/start'))
+            first=send(100,'/form');self.assertEqual(first,send(100,'/form'))
             answers=['TEST bot','Москва','camera','interview','shoot','city','none','shift12','10000','RUB','ru','bot-test@example.invalid','-','Europe/Moscow','https://example.invalid/test','Camera operator','ДА']
             for i,answer in enumerate(answers,101):reply=send(i,answer)
             self.assertIn('Анкета сохранена',reply)

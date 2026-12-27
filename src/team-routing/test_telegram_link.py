@@ -11,20 +11,20 @@ class TelegramLinkTests(unittest.TestCase):
    telegram_link.consume(code,42,c)
    for n in range(12):
     import json
-    c.execute('INSERT INTO intake VALUES(?,?,?,?)',(f'request-{n:02}','client',json.dumps({'city':'Москва','service':'reels','contact':'SECRET_PHONE','idea':'PRIVATE_BRIEF','budget':999999}),f'2026-10-{n+1:02}'))
+    c.execute('INSERT INTO intake VALUES(?,?,?,?)',(f'request-{n:02}','client',json.dumps({'city':'Москва','service':'reels','contact':'SECRET_PHONE','idea':f'BRIEF-{n:02}','budget':999999}),f'2026-10-{n+1:02}'))
   reply=self.requests()['text']
-  self.assertIn('request-11',reply);self.assertNotIn('request-00',reply)
+  self.assertIn('BRIEF-11',reply);self.assertNotIn('BRIEF-00',reply);self.assertNotIn('request-',reply)  # words, not numbers
   self.assertEqual(reply.count('Москва'),10)
-  for secret in ('SECRET_PHONE','PRIVATE_BRIEF','999999'):self.assertNotIn(secret,reply)
-  self.assertNotIn('request-11',self.requests(43,43))
+  for word in ('SECRET_PHONE','999999'):self.assertIn(word,reply)  # only for those who may take the request
+  self.assertNotIn('BRIEF-11',str(self.requests(43,43)))
   self.assertIsNone(self.requests(42,99))
   with auth.connect() as c:c.execute("UPDATE account SET role='manager',permissions='[]'")
-  self.assertIn('request-11',self.requests())
+  self.assertIn('BRIEF-11',str(self.requests()))
   with auth.connect() as c:c.execute("UPDATE account SET role='employee',permissions='[\"tasks:read\"]'")
-  self.assertNotIn('request-11',self.requests())
+  self.assertNotIn('BRIEF-11',str(self.requests()))
   with auth.connect() as c:c.execute("UPDATE account SET role='owner'")
   with auth.connect() as c:c.execute('UPDATE account SET active=0')
-  self.assertNotIn('request-11',self.requests())
+  self.assertNotIn('BRIEF-11',str(self.requests()))
  def test_request_status_buttons_permissions_and_stale_clicks(self):
   import intake_delivery
   with core.connect() as c:

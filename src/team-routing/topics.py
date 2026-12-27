@@ -70,7 +70,7 @@ def _title(c, order_id):
 
 def _hello(c, tg_id, order_id):
     if order_id == FORM:
-        chats.queue(c, tg_id, 'text', text='Здесь ваша анкета: чем вы занимаетесь, город, техника, ставка. Изменить роль: /role. Заполнить анкету целиком: кнопка «Анкета». Для каждого проекта будет свой топик.', _order=FORM)
+        chats.queue(c, tg_id, 'text', text='Здесь ваша анкета и всё, что не про один проект. Профессия, город и ставка: кнопки «Ещё», «Обо мне». Для каждого проекта будет свой топик.', _order=FORM)
         people.schema(c)
         if not c.execute("SELECT 1 FROM person_role WHERE telegram_id=? AND order_id=''", (tg_id,)).fetchone():people.start(c, tg_id)
         return

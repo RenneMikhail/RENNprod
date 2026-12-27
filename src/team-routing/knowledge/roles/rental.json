@@ -1,0 +1,26 @@
+{
+ "id": "rental",
+ "name": "Рентал, прокат техники",
+ "short": "Рентал",
+ "legacy": "",
+ "department": "transport",
+ "from_scale": "small",
+ "who_else": "producer",
+ "words": ["рентал", "прокат техники", "аренда техники", "сдаю технику", "сдаем технику", "технику в аренду", "=прокат", "rental house", "equipment rental", "=rental", "прокатчик"],
+ "does": "Сдаёт технику: подбирает аналоги, подтверждает бронь, выдаёт и принимает",
+ "decides": ["какие аналоги есть на замену", "когда выдача и возврат"],
+ "questions": [
+  {"id": "rental.1", "stage": "prep", "text": "Вся техника из списка забронирована? Чего нет и чем замените?", "fills": ["rental"], "needs": ["gear_list"], "from_scale": "small", "kind": "ask"},
+  {"id": "rental.2", "stage": "prep", "text": "Сколько стоит весь список за смену и со скидкой?", "fills": ["gear_cost"], "needs": ["gear_list"], "from_scale": "small", "kind": "ask"},
+  {"id": "rental.3", "stage": "confirm", "text": "Во сколько выдача и до скольки возврат? По какому адресу?", "fills": ["gear_volume"], "needs": ["gear_list"], "from_scale": "small", "kind": "ask"}
+ ],
+ "estimate_lines": ["Аренда техники", "доставка"],
+ "makes": ["gear_cost"],
+ "gets": ["gear_list"],
+ "mistakes": [],
+ "sources": ["luzi_rental", "marino_rental"],
+ "experts": [
+  {"who": "Evan Luzi", "known": "ассистент камеры, автор The Black and Blue", "text": "Проверять комплект лучше прямо в рентале: неисправное там же заменят. Проверяют всё до последнего кабеля", "basis": "luzi_rental"},
+  {"who": "John Marino", "known": "рентал JMR Digital Cinema", "text": "Перед выездом проверьте каждый объектив и камеру на стенде рентала. Заранее спросите про замену и связь в нерабочее время", "basis": "marino_rental"}
+ ]
+}

@@ -133,7 +133,7 @@ class GroupTests(Base):
         self.assertEqual(self.rows('SELECT * FROM tg_message'), [])
 
     def test_private_chat_still_works(self):
-        self.assertIn('Задания', self.update(message={'message_id': 1, 'chat': {'id': 9, 'type': 'private'}, 'from': {'id': 9}, 'text': 'привет'}))
+        self.assertIn('С чем вы пришли', self.update(message={'message_id': 1, 'chat': {'id': 9, 'type': 'private'}, 'from': {'id': 9}, 'text': 'привет'})['text'])
         self.assertIsNone(self.update(edited_message={'message_id': 1, 'chat': {'id': 9, 'type': 'private'}, 'from': {'id': 9}, 'text': 'x'}))
 
 

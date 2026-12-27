@@ -42,11 +42,13 @@ def form(person):
 def coming():
     scene('1. Первый вход: каждый открывает бота')
     with core.connect() as c:telegram_link.schema(c);chats.schema(c);people.schema(c);c.execute('INSERT INTO telegram_account VALUES(?,?)', (auth.create_user('owner', 'test-password-long', 'owner'), 1))
-    SERGEY.bot('/start');SERGEY.bot('Здравствуйте! Хочу ролик для своей кофейни, сколько это стоит?');SERGEY.bot('Я клиент');SERGEY.bot('/cancel');SERGEY.bot('Здравствуйте, сколько стоит снять ролик?')
-    DENIS.bot('/start');n = form(DENIS);check('Анкета оператора: шагов до конца', n <= 8, n)
-    DENIS.bot('Профиль')
+    SERGEY.bot('/start');SERGEY.bot('Здравствуйте! Хочу ролик для своей кофейни, сколько это стоит?')
+    for t in ('Москва', 'ну к середине февраля', 'тысяч 150'):SERGEY.bot(t)
+    made = rows("SELECT payload FROM intake WHERE payload LIKE '%кофейни%'");check('Клиент оставил заявку без анкеты команды', made and '150' in made[0]['payload'], SERGEY.last()['text'][:300]);SERGEY.bot('Мой заказ')
+    n = len(LOG);DENIS.bot('/start');DENIS.press('Я из команды');DENIS.bot('опр');DENIS.press('постановщик');DENIS.press('Москва');DENIS.bot('25к')
+    check('Анкета оператора: шагов до конца', 'Готово' in DENIS.last()['text'], [e['text'] for e in LOG[n:] if e['who'] != 'бот']);DENIS.bot('Профиль')
     invite(ANYA, 'manager');invite(ILYA, 'manager')
-    invite(DENIS, 'employee');DENIS.press('Верно')
+    invite(DENIS, 'employee')
     ANYA.bot('менеджер');ANYA.press('Верно')
     ILYA.bot('продюссер');ILYA.press('Верно')
     invite(RUSLAN, 'employee');RUSLAN.bot('свет ставлю');RUSLAN.press('Верно')
@@ -117,7 +119,7 @@ def freely():
 
 def forgotten_form():
     scene('7а. Начал анкету и бросил')
-    RUSLAN.bot('Анкета');RUSLAN.bot('Руслан');RUSLAN.bot('Москва');go(20, '18:00');RUSLAN.bot('Съёмки');check('Меню работает при брошенной анкете', 'Выберите ваши' not in RUSLAN.last()['text'], RUSLAN.last()['text'][:200]);RUSLAN.bot('/cancel')
+    RUSLAN.bot('/form');RUSLAN.bot('Руслан');RUSLAN.bot('Москва');go(20, '18:00');RUSLAN.bot('Съёмки');check('Меню работает при брошенной анкете', 'Выберите ваши' not in RUSLAN.last()['text'], RUSLAN.last()['text'][:200]);RUSLAN.bot('/cancel')
     scene('7б. Правка карточки своими словами')
     ANYA.say(FILM, 'Денис, Руслан, осмотр площадки завтра в 15, встречаемся у входа');DENIS.say(FILM, 'ок');work();ANYA.bot('нет, в 16', 'Фильм про мозг')
     check('Осмотр исправлен на 16:00', [e for e in events() if (e['day'], e['start_time']) == ('2027-01-21', '16:00')], brief(events()));ANYA.bot('да, верно', 'Фильм про мозг')
@@ -177,13 +179,13 @@ def client_side():
     try:core.route(o);check('Подбор работает, когда в базе есть люди без полной анкеты', True)
     except Exception as e:check('Подбор работает, когда в базе есть люди без полной анкеты', False, repr(e))
 
-ROLE_WORDS = {'рентал': None, 'сдаю технику в аренду': None, 'опер': 'camera', 'оператр': 'camera', 'звукарь': 'sound', 'водила': 'driver', 'снимаю и сам монтирую': 'camera editor', 'фокус пуллер': 'ac1', 'стедикам': 'camera grip', 'помощник гафера': 'lighting', 'продюссер': 'producer', 'мантажер': 'editor', 'делаю рилсы': 'camera editor', 'заказчик, кофейня': 'client', 'грим и волосы': 'makeup', 'ассистент режиссера': 'ad1', 'флорист': 'props art', 'веду соцсети': 'publisher', 'никто, просто посмотреть': None, 'бухгалтер': None}
+ROLE_WORDS = {'рентал': 'rental', 'сдаю технику в аренду': 'rental', 'опер': 'camera', 'оператр': 'camera', 'звукарь': 'sound', 'водила': 'driver', 'снимаю и сам монтирую': 'camera editor', 'фокус пуллер': 'ac1', 'стедикам': 'camera grip', 'помощник гафера': 'lighting', 'продюссер': 'producer', 'мантажер': 'editor', 'делаю рилсы': 'camera editor', 'заказчик, кофейня': 'client', 'грим и волосы': 'makeup', 'ассистент режиссера': 'ad1', 'флорист': 'props art', 'веду соцсети': 'publisher', 'никто, просто посмотреть': None, 'бухгалтер': None}
 def role_words():
     scene('13. Роль своими словами')
     for text, want in ROLE_WORDS.items():
-        try:got = people._roles_in(text) or people.understand(text)
+        try:got = knowledge.roles_typed(text) or people.understand(text)
         except ai.BadAnswer:got = ['ответ не разобран']
-        check(f'роль «{text}»', (not got) if want is None else set(got) & set(want.split()) and not set(got) - set(want.split()), f"{got}, " + ('словарь' if people._roles_in(text) else 'модель'))
+        check(f'роль «{text}»', (not got) if want is None else set(got) & set(want.split()) and not set(got) - set(want.split()), f"{got}, " + ('словарь' if knowledge.roles_typed(text) else 'модель'))
 
 def play():
     for part in (coming, gathering, questions, equipment, freely, forgotten_form, shoot_day, cutting, two_projects, client_side, role_words):

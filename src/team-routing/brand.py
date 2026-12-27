@@ -55,8 +55,8 @@ def press(c, query):
     if ((query.get('message') or {}).get('chat') or {}).get('id') != ident:return 'Кнопка недоступна.'
     if on:c.execute('INSERT OR REPLACE INTO bot_meta VALUES(?,?)', (f'look:{ident}', core.now()))
     else:c.execute('DELETE FROM bot_meta WHERE key=?', (f'look:{ident}',))
-    import chats
-    chats.queue(c, ident, 'text', text='Готово: кнопки теперь в цвет вашей темы.' if on else 'Готово: кнопки снова обычные.', reply_markup=bot.MENU)
+    import chats, home
+    chats.queue(c, ident, 'text', text='Готово: кнопки теперь в цвет вашей темы.' if on else 'Готово: кнопки снова обычные.', reply_markup=home.menu(c, ident))
     return 'Готово'
 
 def paint(payload):

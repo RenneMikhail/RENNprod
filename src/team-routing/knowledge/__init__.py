@@ -2,7 +2,7 @@
 
 The data is in the JSON files of this folder; the numbers are counted in calc.py. Nothing here reads the database or the network.
 The language model gets only the slice it needs (one role, one kind of shoot), never the whole folder."""
-import functools, json, pathlib, re
+import difflib, functools, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
 SMALL, MEDIUM = 4, 12  # people on the set: up to 4 is a small shoot, up to 12 a medium one, more is a large one
@@ -62,6 +62,39 @@ def roles_of(text):
             helper = re.search(ASSISTANT + r'(?: to| of| the)*\s$', text[:at]) or re.match(r"(?:['’]s)?\s(?:ассистент|assistant)", text[word:])
             taken.append((at, at - length, None if helper else role))
     return list(dict.fromkeys(role for _, _, role in sorted(taken, key=lambda t: t[:2]) if role))
+
+def _all_words():
+    """{word: role ids} of the dictionary and of the slang, only the words that are long enough to look for a slip of the finger."""
+    out = {}
+    for role in names('roles'):
+        for w in load(f'roles/{role}')['words']:out.setdefault(w.lstrip('='), [role])
+    for w, roles in load('role_slang')['words'].items():out.setdefault(w.lstrip('='), roles)
+    return out
+
+def roles_typed(text):
+    """What a person answered to «чем вы занимаетесь»: slang and slips of the finger count here, unlike in names and profiles, where «Гафар» is not a gaffer."""
+    found = roles_of(text);text = _norm(text);words = re.findall(r'[a-zа-я0-9-]+', text)
+    if re.search(ASSISTANT, text):return found
+    slang = load('role_slang')['words'];extra = [(at, r) for w, roles in slang.items() if (at := _find(text, w)) is not None for r in roles]
+    known = _all_words()
+    for w in words:
+        if len(w) < 5 or roles_of(w) or any(_find(w, k) is not None for k in slang):continue  # the word is known as it is
+        near = difflib.get_close_matches(w, [k for k in known if ' ' not in k and k[0] == w[0] and abs(len(k) - len(w)) < 3], 1, .8)
+        if near:extra += [(text.find(w), r) for r in known[near[0]]]
+    places = [(min((at for w in load(f'roles/{r}')['words'] if (at := _find(text, w)) is not None), default=0), r) for r in found]
+    return list(dict.fromkeys(r for _, r in sorted(places + extra, key=lambda x: x[0])))[:3]
+
+def suggest(text, limit=6):
+    """The first letters of a profession, «ОПР» or «мон»: role ids to offer as buttons. The letters may skip some («опр» is «оператор»), but the first one stands."""
+    text = _norm(text).strip(' .')
+    if not re.fullmatch(r'[a-zа-я0-9-]{2,6}', text):return []
+    straight, loose = [], []
+    for w, roles in _all_words().items():
+        first = w.split()[0]
+        if first.startswith(text):straight.append((len(first), w, roles))
+        elif len(text) >= 3 and first[0] == text[0] and re.search('^' + '.*?'.join(map(re.escape, text)), first):loose.append((len(first), w, roles))
+    pick = lambda rows: [r for _, _, roles in sorted(rows, key=lambda x: x[:2]) for r in roles]
+    return list(dict.fromkeys(pick(straight) or pick(loose)))[:limit]
 
 def scale(people):return 'small' if people <= SMALL else 'medium' if people <= MEDIUM else 'large'
 

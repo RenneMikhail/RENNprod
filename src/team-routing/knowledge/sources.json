@@ -4,6 +4,18 @@
  "how": "Страницы прочитаны через автоматический пересказ, не вручную от начала до конца. Для важного решения откройте ссылку. Страницы самого Netflix не открылись: правила копий и нейросетей взяты у тех, кто их цитирует. Ролики YouTube (id начинается с yt_): прочитана расшифровка, картинку не смотрели; русские расшифровки автоматические, с ошибками. level: кто говорит (см. levels). Подпись inference у факта значит: вывод автора базы, источника нет.",
  "sources": [
   {
+   "id": "luzi_rental",
+   "title": "theblackandblue.com",
+   "url": "https://theblackandblue.com/?p=8477",
+   "level": "expert"
+  },
+  {
+   "id": "marino_rental",
+   "title": "studentfilmmakers.com",
+   "url": "https://www.studentfilmmakers.com/production-equipment-rental-advice/",
+   "level": "weak"
+  },
+  {
    "id": "netflix_3copies",
    "title": "tapeandmedia.com",
    "url": "https://tapeandmedia.com/blog/lto-netflix-data-management",
