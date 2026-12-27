@@ -185,8 +185,9 @@ def several_days(text, sent):
 
 def before_noon(text, start):
     """«сбор в 5:30, мотор в 7» is an early morning, although «в 5:30» alone means the afternoon."""
-    if not start or not '13' <= start[:2] <= '18' or not re.search(r'\b(?:сбор|выезд|мотор|рассвет|подъем)', _norm(text)):return start
+    if not start or not '13' <= start[:2] <= '18' or not re.search(r'\b(?:сбор|выезд|мотор|рассвет|подъем|туман|восход)', _norm(text)):return start
     hours = [int(h) for h in re.findall(r'\b(?:в|к|с|до) (\d{1,2})(?:[:.]\d\d)?\b', _norm(text))];early = int(start[:2]) - 12
+    if early in hours and early >= 4 and not re.search(r'вечер|\bдня\b|закат|гост|зрител', _norm(text)) and (early >= 5 and start[3:] != '00' or re.search(r'рассвет|туман|восход', _norm(text))):return f'{early:02d}{start[2:]}'  # «сбор в 6:30» of a crew is the morning
     return f'{early:02d}{start[2:]}' if early in hours and any(early < h <= 12 for h in hours[hours.index(early) + 1:]) else start
 
 

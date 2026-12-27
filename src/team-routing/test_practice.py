@@ -40,8 +40,20 @@ class PracticeTest(unittest.TestCase):
     def test_parts_of_one_message(self):
         import agreements as a
         self.assertIn('репетиция', a._clause('Репетиция 20-го в 18:00, съёмка на следующий день в 12:00', '20-го', 'в 18:00'));self.assertNotIn('съёмка', a._clause('Репетиция 20-го в 18:00, съёмка на следующий день в 12:00', '20-го', 'в 18:00'))
-        self.assertEqual(a._fuller('Бауманская 7', 'клиника на Бауманской 7, третий этаж'), 'Бауманская 7, третий этаж');self.assertTrue(a.ONE_MORE.search('добавляем второй день'))
+        self.assertEqual(a._fuller('Бауманская 7', 'клиника на Бауманской 7, третий этаж'), 'Клиника, Бауманская 7, третий этаж');self.assertTrue(a.ONE_MORE.search('добавляем второй день'))
         self.assertEqual(facts._things('в список ещё два софтбокса и кольцевую')[0], {'name': 'софтбокса', 'qty': 2})
+
+    def test_which_day_and_hour(self):
+        from zoneinfo import ZoneInfo
+        import agreements as a
+        z = ZoneInfo('Europe/Moscow');row = lambda *texts:{'new': [{'id': i, 'text': t, 'sent_at': '2027-01-11T10:00:00+03:00', 'author_name': 'А', 'private': 0} for i, t in enumerate(texts)]}
+        j = row('в среду в час дня снимаем', 'в эту или следующую?', 'в следующую, 20-го', 'ок');self.assertEqual(a._which(j, j['new'][0], 'в среду', z), date(2027, 1, 20))
+        j = row('в среду снимаем', 'в эту или следующую?', 'в следующую');self.assertEqual(a._which(j, j['new'][0], 'в среду', z), date(2027, 1, 20))
+        j = row('26 января, во сколько вам удобно?', 'После обеда, часа в три', 'Отлично, в 15:00 ждём вас');self.assertEqual(a._only_day(j, j['new'][2], z), date(2027, 1, 26))
+        self.assertTrue(a._sum('в 12', 'беру 12 к за день, норм?'));self.assertFalse(a._sum('в 12', 'в 12 к метро'))
+        self.assertEqual(dates_ru.before_noon('30 января сбор в 6:30, снимаем туман', '18:30'), '06:30');self.assertEqual(dates_ru.before_noon('сбор гостей в 6', '18:00'), '18:00')
+        self.assertEqual(a._fuller('Лесная 14к2', 'Циклорама на Лесной 14к2'), 'Циклорама, Лесная 14к2')
+        self.assertTrue(facts.MONEY.search('свет и я за 40'));self.assertFalse(facts.MONEY.search('доедем за 40 минут'))
 
     def test_the_special_word_of_a_question(self):
         self.assertEqual(answers._special('place', 'где парковаться?'), ['парков|стоянк']);self.assertEqual(answers._special('place', 'где снимаем?'), [])

@@ -107,7 +107,7 @@ def _arrival(text, before=''):
     return bool(re.search(r'\b(?:подъе[дх]|приед|доед|подойд|прид[уе]|прибуд|подтян|опозда|задерж)\w*|\bбуд(?:у|ем)\b(?! \w+ть)', t))
 
 VISITS = {'Осмотр площадки': r'\bосмотр\w*|\b(?:тех)?скаут\w*|\b(?:по)?смотреть (?:на )?(?:зал|площадк|локац|студи|помещен|мест)\w*', 'Просмотр материала': r'\b(?:про|от)смотр\w*|\bпоказ(?!ы)\w*', 'Примерка': r'\bпримерк\w*', 'Репетиция': r'\bрепети\w*', 'Кастинг': r'\bкастинг\w*|\bпроб[ыау]\b',
-          'Возврат техники': r'\bвозвра\w*', 'Получение техники': r'\b(?:забор|забира\w+|выдач\w+|получ\w+) (?:технику?\w*|свет\w*|камер\w*)', 'Созвон': r'\bсозв\w+|\bзум\w*'}
+          'Возврат техники': r'\bвозвра\w*', 'Получение техники': r'\b(?:забор|забира\w+|выдач\w+|получ\w+) (?:технику?\w*|свет\w*|камер\w*)', 'Вылет': r'\bвылет\w*|\bрейс\b', 'Поезд': r'\bпоезд(?:ом|а|е)?\b', 'Созвон': r'\bсозв\w+|\bзум\w*'}
 
 def _other_visit(text, event):
     """«Осмотр площадки завтра в 15» is not a new time of «Просмотр материала»: the name of the thing the message is about, when the known event is about something else."""
@@ -242,6 +242,10 @@ def read(job):
         if action == 'update' and event and event['kind'] == 'shoot' and day and day.isoformat() != event['day'] and ONE_MORE.search(said['text']) and not _moved(said['text']):  # «добавляем второй день» leaves the first one where it is
             action = 'create';item.update(kind='shoot', title=event['title']);base['event_id'] = event_id = event = None
         if not day and action == 'create' and asked and not day_words and time_words and _said(time_words, source['text']) and '?' not in source['text']:day = dates_ru.resolve_date(source['text'], sent)  # the model invented the word, the message itself has the day
+        if not day and action == 'create' and asked and not day_words:day = _only_day(job, source, zone)  # «26 января, во сколько вам удобно?» … «в 15:00 ждём вас»
+        if action == 'create' and day:day = _which(job, source, day_words, zone) or day
+        if time_words and _sum(time_words, said['text']):time_words = ''
+        if action == 'create' and not time_words and re.search(r'\d{1,2} (?:утра|вечера|дня|ночи)\b|\d:\d\d|\bв \d{1,2}\b', day_words):time_words = re.sub(DATE, ' ', day_words, flags=re.I)  # «вторник, 10 утра» came whole as the day
         start, end = dates_ru.resolve_time(time_words, event['start_time'] if event else None)
         by_days, by_hours = dates_ru.shifts(said['text']) if event else ('', '')  # «на день раньше»: the model counts, and counts badly
         if by_days:day, day_words = dates_ru.resolve_date(by_days, sent, date.fromisoformat(event['day'])), by_days;start = end = None if not by_hours else start
@@ -399,8 +403,34 @@ def _clause(text, *words):
 def _fuller(place, text):
     """«Бауманская 7, третий этаж»: the floor, the entrance and the flat stay with the address."""
     last = place.split()[-1] if place else ''
+    if re.search(r'\d', place) and not re.search(VENUE, place, re.I) and (v := re.search(VENUE + r',? (?:на |в |по адресу )?(?:ул\w*\.? )?' + re.escape(place.split()[0][:max(4, len(place.split()[0]) - 2)]), text, re.I)):place = f"{next(name for stem, name in VENUES.items() if v[1].lower().startswith(stem)).capitalize()}, {place}"
     m = last and re.search(re.escape(last) + r'((?:,? ?[^,.;!?]{0,20}\b(?:этаж|подъезд|вход|квартир|кв|корпус|корп|бокс|павильон|зал)\b[^,.;!?]{0,25})+)', text, re.I)
     return _clean(place + ('' if m[1].startswith(',') else ' ') + m[1].rstrip(), 160).replace('  ', ' ') if m and _plain(m[1]) not in _plain(place) else place
+
+def _sum(words, text):
+    """«Беру 12 к за день» is money, although the model has read «в 12»."""
+    n = re.search(r'\d{1,3}', words)
+    return bool(n) and bool(re.search(rf'\b{n[0]} ?(?:тыс\w*|руб\w*|₽|€|\$|евро|[кk](?= за|[,.!?]|$))', text, re.I)) and len(re.findall(rf'\b{n[0]}\b', text)) == 1
+
+def _only_day(job, source, zone):
+    """The one day that the new messages before this one name, else None."""
+    days = set()
+    for m in job['new']:
+        if m is source:break
+        if (d := dates_ru.resolve_date(m['text'], datetime.fromisoformat(m['sent_at']).astimezone(zone))) and re.search(DATE, m['text'], re.I):days.add(d)
+    return days.pop() if len(days) == 1 else None
+
+def _which(job, source, words, zone):
+    """«В среду» — «в эту или следующую?» — «в следующую, 20-го»: the answer names the day."""
+    stem = next((s for s, _ in dates_ru.WEEKDAYS if s in dates_ru._norm(words)), '');rows = job['new'];found = None
+    for ask, answer in zip(rows, rows[1:]):
+        if source in rows and rows.index(ask) >= rows.index(source) - 1 and '?' in ask['text'] and re.search(r'\bэт[уо]\w*|следующ|какого числа|какое число|котор', ask['text'].lower()) and '?' not in answer['text'] and len(answer['text'].split()) <= 7:
+            said = answer['text'] if re.search(next((s for s, _ in dates_ru.WEEKDAYS if s in dates_ru._norm(answer['text'])), 'нет дня'), dates_ru._norm(answer['text'])) else f"{next((w for w in dates_ru._norm(words).split() if stem and w.startswith(stem)), '')} {answer['text']}"
+            found = dates_ru.resolve_date(said, datetime.fromisoformat(answer['sent_at']).astimezone(zone)) or found
+    return found
+
+VENUE = r'\b(циклорам\w*|студи\w*|клиник\w*|павильон\w*|кафе|ресторан\w*|офис\w*|цех\w*|лофт\w*|усадьб\w*|отел\w*|школ\w*|мастерск\w*|склад\w*)'
+VENUES = {'циклорам': 'циклорама', 'студи': 'студия', 'клиник': 'клиника', 'ресторан': 'ресторан', 'офис': 'офис', 'цех': 'цех', 'лофт': 'лофт', 'усадьб': 'усадьба', 'отел': 'отель', 'школ': 'школа', 'мастерск': 'мастерская', 'склад': 'склад', 'павильон': 'павильон', 'кафе': 'кафе'}
 
 def _heard(m):return '' if m['private'] else f"\n\nИз разговора, {m['author_name']}: «{' '.join(m['text'].split())[:220]}»"
 
@@ -426,11 +456,11 @@ def save(c, job, changes):
     c.execute('BEGIN IMMEDIATE')
     try:
         for ch in changes:
-            v, args = ch['values'], {'quote': ch['quote'] + (f" (время не понял: «{ch['unclear']}», уточните)" if ch.get('unclear') else '') + (' (новое число не понял, дату не менял)' if ch.get('no_day') else ''), 'source': ch['source'], 'model': model}
+            v, args = ch['values'], {'quote': ch['quote'] + (f" (время не понял: «{ch['unclear']}», уточните)" if ch.get('unclear') else '') + (' … Новый день из этих слов не ясен, дата осталась прежней' if ch.get('no_day') else ''), 'source': ch['source'], 'model': model}
             if ch['do'] == 'ask':
                 m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
                 if ch.get('about') == 'time':chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, меняется время: {ch['values']['title']}. Во сколько теперь? Напишите, например: «с 10 до 13»." + _heard(m), ch['event_id'])
-                else:chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, в группе договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «{_example(chat['tz'])} в 12»." + _heard(m), ch.get('event_id') or '')
+                else:chats.tell(c, chat['chat_id'], chat['order_id'], f"Похоже, в группе договорились: {v['title']}" + (f", «{ch['words']}»" if ch['words'] else '') + ". Какое это число? Напишите, например: «" + _example(chat['tz']) + " в 12»." + _heard(m), ch.get('event_id') or '')
                 made += 1;continue
             if ch['do'] == 'arrive':
                 event = chats._event(c, ch['event_id']);touched.add(event['id']);m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
