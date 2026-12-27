@@ -17,6 +17,7 @@ class Reading(unittest.TestCase):
         self.assertNotIn('camera', form.read('Я гафер, камеру не снимаю и оператором не работаю'));self.assertEqual(form.read('Помогаю ставить хлопушку, ассистент'), {'ac2': {'ac2.1': 2}});self.assertEqual(form.read('флорист'), {})
 
     def test_money(self):
+        self.assertEqual(form.read('Раньше был администратором, сейчас монтирую'), {'editor': {}})
         for text, want in {'25к за смену': (25000, 'RUB', 'shift12'), '300 евро за ролик': (300, 'EUR', 'task'), '2 500 в час': (2500, 'RUB', 'hour'), '40 тысяч': (40000, 'RUB', ''), 'как договоримся': None}.items():
             with self.subTest(text):self.assertEqual(form.money(text), want)
         d = {};form._facts(d, 'снимаю в 4к, 6к и 60 кадров');self.assertEqual(d, {});form._facts(d, 'работы vimeo.com/anna, беру 200 евро за смену');self.assertEqual((d['rate'], d['currency'], d['portfolio']), (200, 'EUR', 'https://vimeo.com/anna'))
@@ -78,6 +79,11 @@ class FormTests(Base):
     def test_an_old_questionnaire_becomes_a_grid(self):
         with core.connect() as c:c.execute("INSERT INTO specialist(id,name,profile,telegram_id,created_at) VALUES('old','Вера',?,555,'2000')", (json.dumps({'name': 'Вера', 'roles': ['camera', 'gaffer'], 'city': 'Москва', 'rate': 10000, 'email': 'a@b.c'}),))
         text = self.private('Обо мне')['text'];self.assertIn('Вера, №', text);self.assertIn('Гафер', text);self.tap('fm:e:grid');self.tap('fm:t:gaffer.1');self.tap('fm:g');self.tap('fm:ok');row, p = self.profile();self.assertEqual((row['id'], p['email'], p['grid']['gaffer'], p['rate']), ('old', 'a@b.c', {'gaffer.1': 3}, 10000))
+
+    def test_buttons_of_the_menu_are_not_a_name_and_a_city(self):
+        with core.connect() as c:c.execute("INSERT INTO specialist(id,name,profile,telegram_id,created_at) VALUES('old','Предложения',?,555,'2000')", (json.dumps({'name': 'Предложения', 'roles': ['camera'], 'city': 'Занятость', 'rate': 10000}),))
+        text = self.private('Обо мне')['text'];self.assertIn('Имя не указано', text);self.assertNotIn('Занятость', text)
+        self.tap('fm:go');self.tap('fm:ok');self.private('без своей');self.assertIn('городе', self.last()['text']);self.private('Предложения');self.private('Занятость');self.assertNotIn('Занятость', json.loads(self.rows('SELECT data FROM person_form')[0]['data']).values())
 
     def test_a_question_and_a_reply_and_a_waiting_voice(self):
         self.tap('hm:crew');self.assertIsNone(self.private('я гафер', reply_to_message={'message_id': 5}));self.assertEqual(self.rows('SELECT step FROM person_form')[0]['step'], 'thinking');self.read()

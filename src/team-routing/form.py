@@ -44,11 +44,15 @@ def _level(text):return LEARN if LEARNS.search(text) else HELP if HELPS.search(t
 
 def _clauses(text):return [x.strip() for x in re.split(r'[.,;!?\n]+|\s(?:но|а)\s', text) if x.strip()]
 
+def _off(clause, text):
+    """What the person does not do, or did before and has replaced: «раньше был администратором, сейчас ищу локации»."""
+    return bool(NOT.search(clause) or re.search(r'\bраньше\b', clause, re.I) and re.search(r'\b(?:сейчас|теперь)\b', text, re.I) and not re.search(r'\b(?:сейчас|теперь)\b', clause, re.I))
+
 def _said(text, word):return knowledge._find(knowledge._norm(text), word.lstrip('!')) is not None
 
 def read(text):
     """The dictionary: {role: {skill: level}}. A skill counts only for a profession the person has named, or when its word names the profession itself."""
-    clauses = [x for x in _clauses(text) if not NOT.search(x)];named = {};out = {}
+    clauses = [x for x in _clauses(text) if not _off(x, text)];named = {};out = {}
     slang = knowledge.load('role_slang')['words'];short = len(text.split()) <= 4
     for x in clauses:
         roles = knowledge.roles_typed(x) if short else list(dict.fromkeys(knowledge.roles_of(x) + [r for w, rs in slang.items() if _said(x, w) for r in rs]))
@@ -66,7 +70,7 @@ def read(text):
 def _quoted(text, quote):
     """The quote is really there and the person does not say the opposite."""
     low, q = knowledge._norm(text), knowledge._norm(quote)
-    return bool(q) and len(q) >= 2 and q in low and not any(NOT.search(x) for x in _clauses(text) if q in knowledge._norm(x))
+    return bool(q) and len(q) >= 2 and q in low and not any(_off(x, text) for x in _clauses(text) if q in knowledge._norm(x))
 
 def understand(text):
     """The model: professions first, then the skills of these professions only, so that the list it chooses from stays short. -> ({role: {skill: level}}, city)"""
@@ -82,7 +86,8 @@ def understand(text):
         for x in got['items']:
             q = x.get('quote', '')
             if x.get('id') in ids and _quoted(text, q):out[x['id'].split('.')[0]][x['id']] = _level(next((y for y in _clauses(text) if knowledge._norm(q) in knowledge._norm(y)), q))
-    return out, city
+    sure = read(text);kept = {r: have for r, have in out.items() if have or r in sure}  # a profession without one skill and without its own word is a guess: «живу в Казани» is not about locations
+    return kept, city
 
 def money(text):
     """«25к за смену», «300 евро за ролик» -> (25000, 'RUB', 'shift12' or '')."""
@@ -119,11 +124,17 @@ def active(c, ident, project=None):
 
 def draft(c, ident):r, d = state(c, ident);return bool(r and (d.get('grid') or d.get('story')))
 
+def _button(text):
+    """The first questionnaire took presses of the menu for answers: such a name or city is no answer."""
+    import bot, home
+    return text in home.COMMANDS or text in bot.BUTTONS
+
 def saved(c, ident):
     """The questionnaire as it is in the base; the old ones, with codes instead of the grid, become a grid of professions."""
     s = _specialist(c, ident);p = json.loads(s['profile']) if s else {}
+    if _button(p.get('city')):p.pop('city')
     grid = p.get('grid') or {r: {} for r in [*people.roles(c, ident), *([] if people.roles(c, ident) else p.get('roles') or [])] if r in _data()['roles']}
-    return {**{k: p[k] for k in ('city', 'mobility', 'rate', 'rate_unit', 'currency', 'portfolio', 'own', 'answers') if p.get(k)}, 'grid': grid, **({'name': s['name']} if s else {})}
+    return {**{k: p[k] for k in ('city', 'mobility', 'rate', 'rate_unit', 'currency', 'portfolio', 'own', 'answers') if p.get(k)}, 'grid': grid, **({'name': s['name']} if s and not _button(s['name']) else {})}
 
 def _say(c, ident, screen, message_id=None):
     if message_id:chats.queue(c, ident, 'replace', str(message_id), **screen)
@@ -203,7 +214,7 @@ def _cities():
     import home
     return home.CITIES
 def _of(dept):return [r for r in _data()['roles'] if _dept(r) == dept]
-def _names(d, s):return [x for x in dict.fromkeys([d.get('name') or (s['name'] if s else ''), d.get('tg_name', ''), d.get('nick', '')]) if x][:3]
+def _names(d, s):return [x for x in dict.fromkeys([d.get('name') or (s['name'] if s and not _button(s['name']) else ''), d.get('tg_name', ''), d.get('nick', '')]) if x][:3]
 
 
 # ---------- moving on ----------
@@ -254,7 +265,7 @@ def about(c, ident):
     """The saved questionnaire with the buttons to change each part, or None."""
     people.schema(c);s = _specialist(c, ident);d = saved(c, ident)
     if not s or not d['grid'] and not d.get('own'):return None
-    return {'text': f"{s['name']}, №{number(c, s['id'])}\n\n{_summary(d)}\n\n" + ('Анкета проверена студией.' if s['verified'] else 'Анкету ещё не проверили.'),
+    return {'text': f"{d.get('name') or 'Имя не указано'}, №{number(c, s['id'])}\n\n{_summary(d)}\n\n" + ('Анкета проверена студией.' if s['verified'] else 'Анкету ещё не проверили.'),
             **_keys([('Навыки', 'fm:e:grid'), ('Имя', 'fm:e:name')], [('Город', 'fm:e:city'), ('Ставка', 'fm:e:rate')], [('Где работаю', 'fm:e:mobility'), ('Портфолио', 'fm:e:portfolio')], [('Продолжить анкету', 'fm:go')] if draft(c, ident) else [])}
 
 
