@@ -143,7 +143,7 @@ class QuestionsTests(unittest.TestCase):
             for q in knowledge.load(f'roles/{name}')['questions']:
                 if q['kind'] == 'card':continue
                 known = fields - set(q['fills']) | set(q['needs'])
-                with self.subTest(question=q['id']):self.assertIn(q['id'], {x['id'] for x in knowledge.questions([name], 30, q['stage'], known)})
+                with self.subTest(question=q['id']):self.assertIn(q['id'], {x['id'] for x in knowledge.questions([name], 30, q['stage'], known, next(iter(knowledge.load('question_scope')['only'].get(q['id'], [])), None))})
 
 
 if __name__ == '__main__':unittest.main()

@@ -2,7 +2,7 @@
 
 The data is in the JSON files of this folder; the numbers are counted in calc.py. Nothing here reads the database or the network.
 The language model gets only the slice it needs (one role, one kind of shoot), never the whole folder."""
-import difflib, functools, json, pathlib, re
+import difflib, functools, json, math, pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
 SMALL, MEDIUM = 4, 12  # people on the set: up to 4 is a small shoot, up to 12 a medium one, more is a large one
@@ -96,6 +96,45 @@ def suggest(text, limit=6):
     pick = lambda rows: [r for _, _, roles in sorted(rows, key=lambda x: x[:2]) for r in roles]
     return list(dict.fromkeys(pick(straight) or pick(loose)))[:limit]
 
+def _stems(text):return {w[:max(4, len(w) - 3)] for w in re.findall(r'[a-zа-я0-9]{4,}', _norm(text)) if w not in COMMON}
+
+COMMON = set('есть если когда какой какая какие какое можно нужно надо лучше чтобы этот этого быть будет будут снимать снимаем сделать делать сколько почему зачем подскажи подскажите пожалуйста хочу меня тебя себя вообще просто между после перед через'.split())
+
+@functools.lru_cache(maxsize=1)
+def _sayings():
+    """Every rule of a book, word of a named person and known mistake, once, with its word beginnings; and how rare each beginning is."""
+    out, count = {}, {}
+    for role in names('roles'):
+        r = load(f'roles/{role}')
+        for kind in ('rules', 'experts', 'mistakes'):
+            for x in r.get(kind) or []:
+                if x.get('basis') == 'inference' or x['text'] in out:continue  # only what somebody has really said
+                out[x['text']] = {'text': x['text'], 'who': x.get('who', ''), 'role': role, 'basis': x['basis'], 'page': x.get('page'), 'mistake': kind == 'mistakes'}
+    rows = [(x, _stems(x['text'])) for x in out.values()]
+    for _, stems in rows:
+        for w in stems:count[w] = count.get(w, 0) + 1
+    return rows, {w: math.log(len(rows) / n) for w, n in count.items()}
+
+def sayings(question, own=(), limit=10):
+    """What the base may say about a question of the craft, the closest first. The words only bring the candidates: whether one of them answers is for the model to pick, and the text is shown as it is written."""
+    want = _stems(question);rows, rare = _sayings();same = lambda a, b: a == b or len(min(a, b, key=len)) >= 4 and (a.startswith(b) or b.startswith(a))
+    scored = []
+    for x, stems in rows:
+        score = sum(max((rare[h] for h in stems if same(w, h)), default=0) for w in want)
+        if score:scored.append((-(score + (1 if x['role'] in own else 0)), len(scored), x))
+    return [x for _, _, x in sorted(scored)[:limit]]
+
+def source_name(basis):return next((s['title'] for s in load('sources')['sources'] if s['id'] == basis), basis)
+
+def question(ident):
+    """The question by its id, with its role and stage."""
+    role = ident.split('.')[0]
+    return next((q for q in load(f'roles/{role}')['questions'] if q['id'] == ident), None) if role in names('roles') else None
+
+def format_of(text):
+    """The kind of the shoot by the words of its title, or None."""
+    text = _norm(text);return next((f for f, words in load('format_words')['words'] for w in words if re.search(rf'(?<![a-zа-я]){re.escape(w)}', text)), None)
+
 def scale(people):return 'small' if people <= SMALL else 'medium' if people <= MEDIUM else 'large'
 
 def who_answers(role, present):
@@ -122,6 +161,7 @@ def questions(present, people, stage, known=(), format=None):
         if ask is None or name not in present and name not in needed:continue
         for q in load(f'roles/{name}')['questions']:
             fills = set(q['fills']) - set(q['needs'])
+            if format not in load('question_scope')['only'].get(q['id'], [format]):continue  # the kind of the shoot is unknown: only what every shoot needs
             if q['kind'] == 'card' or q['stage'] != stage or name not in present and levels.index(q['from_scale']) > size:continue
             if not set(q['needs']) <= known or fills and fills <= known | asked:continue
             asked |= fills;out.append({'id': q['id'], 'text': q['text'], 'kind': q['kind'], 'fills': [f for f in q['fills'] if f in fills], 'about': [f for f in q['fills'] if f not in fills], 'role': name, 'ask': ask})

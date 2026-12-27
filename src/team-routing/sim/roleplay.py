@@ -136,7 +136,7 @@ class Person:
             q = self.open()
             if not q:return
             text = next((a for key, a in self.answers if key in q['question'] + ' ' + q['text']), None)
-            if text is None:NOTES.append(f"{now()} {self.name}: нет ответа на {q['question']} {q['text']}");self.press('Не знаю', q['text'][:40])
+            if text is None:NOTES.append(f"{now()} {self.name}: нет ответа на {q['question']} {q['text']}");self.press('Не ко мне', q['text'][:40])
             else:self.bot(text, q['title'])
 
 

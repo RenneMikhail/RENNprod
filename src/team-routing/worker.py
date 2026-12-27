@@ -4,7 +4,7 @@ One company is one data folder. The graphics card is shared, so all companies on
 import fcntl, json, os, re, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, answers, asks, bot, chain, chats, config, core, edits, flow, gcal, gear, kits, people, topics
+import agreements, ai, answers, asks, bot, chain, chats, config, core, edits, facts, flow, gcal, gear, kits, people, topics
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
@@ -132,6 +132,12 @@ def asks_next():
     return False  # the next question waits for an answer, so there is never a queue here
 
 
+def facts_next():
+    """Money, replaced equipment, «стирай карту» and remarks to the cut in the talk of the groups. Only code, no model."""
+    with core.connect() as c:chats.schema(c);people.schema(c);gear.schema(c);facts.step(c)
+    return False
+
+
 def chain_next():
     """Something unforeseen on a shoot: the model picks a written way out, a person decides."""
     with core.connect() as c:
@@ -149,11 +155,16 @@ def question_next():
     """A question of the crew the code did not understand: the model says what it is about, the answer still comes from the database."""
     with core.connect() as c:chats.schema(c);people.schema(c);q = None if _limit(c, 'llm') else answers.take(c)
     if not q:return False
-    kind = 'other'
+    kind, said = 'other', None
     try:
-        with Turn():began = time.time();kind = answers.understand(q['text']);_used('llm', time.time() - began)
+        with Turn():
+            began = time.time();kind = 'craft' if q['status'] == 'craft' else answers.understand(q['text'])
+            if kind == 'craft':
+                with core.connect() as c:own = people.roles(c, q['tg_id'], q['order_id'])
+                said = answers.pick(q['text'], own)
+            _used('llm', time.time() - began)
     except ai.BadAnswer:pass
-    with core.connect() as c:answers.finish(c, q, kind)
+    with core.connect() as c:answers.finish(c, q, kind, said)
     return True
 
 
@@ -226,11 +237,12 @@ def flush():
         elif row['kind'] == 'file':
             with core.connect() as c:e = chats._event(c, row['ref']);name, caption, table = gear.document(c, e, payload['doc'])
             order = e['order_id']
+        elif row['kind'] == 'copy':method = 'copyMessage';payload['message_id'] = int(row['ref'])
         elif row['kind'] == 'react':method = 'setMessageReaction';payload['message_id'] = int(row['ref'])
         elif row['kind'] == 'whisper':payload['ephemeral_message_parameters'] = {'receiver_user_id': int(row['ref'])}
-        if method != 'setMessageReaction':payload['link_preview_options'] = {'is_disabled': True}
+        if method not in ('setMessageReaction', 'copyMessage'):payload['link_preview_options'] = {'is_disabled': True}
         try:
-            if method == 'sendMessage' and row['chat_id'] > 0:  # into the topic of the project
+            if method in ('sendMessage', 'copyMessage') and row['chat_id'] > 0:  # into the topic of the project
                 if note and order is None:
                     with core.connect() as c:t = c.execute('SELECT order_id FROM tg_chat WHERE chat_id=?', (note['chat'],)).fetchone();order = t['order_id'] if t else None
                 here = topics.ensure(row['chat_id'], order)
@@ -276,7 +288,7 @@ def outage(down):
 def step():
     """One round. Each part fails on its own."""
     busy = False;off = []
-    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('llm', chain_next), ('stt', private_voice_next), ('llm', question_next), ('asks', asks_next), ('topics', topics.step), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
+    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('llm', chain_next), ('stt', private_voice_next), ('llm', question_next), ('facts', facts_next), ('asks', asks_next), ('topics', topics.step), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
         try:
             result = part()
             if name in ('stt', 'llm', 'translate'):busy = busy or result

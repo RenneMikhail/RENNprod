@@ -217,9 +217,24 @@ def press(c, actor, message, parts):
     c.execute('INSERT INTO estimate(event_id,format,city,items,updated_at,updated_by,discount) VALUES(?,?,?,?,?,?,?) ON CONFLICT(event_id) DO UPDATE SET items=excluded.items,updated_at=excluded.updated_at,updated_by=excluded.updated_by',
               (e['id'], e['format'], city, json.dumps(fresh, ensure_ascii=False), core.now(), actor['id'], saved['discount'] if saved else kits.usual_discount(c)))
     c.execute("UPDATE gear_list SET status='saved',event_id=?,decided_by=? WHERE id=?", (e['id'], actor['id'], g['id']))
-    done(f"Сохранил к съёмке «{e['title']}», {chats.when(e)}. Позиций в списке: {len(fresh)}.\n\nНиже файлы для каждого. Перешлите, кому нужно.")
-    for kind in DOCS:chats.queue(c, message['chat']['id'], 'file', e['id'], doc=kind)
+    done(f"Сохранил к съёмке «{e['title']}», {chats.when(e)}. Позиций в списке: {len(fresh)}." + _deliver(c, e, message['chat']['id']))
     return 'Сохранено'
+
+
+def _deliver(c, e, boss):
+    """Each document goes to the person it is made for. The one who decides gets the full list, and those that have nobody to go to."""
+    import people
+    people.schema(c);crew = {}
+    for r in c.execute('SELECT DISTINCT author_tg FROM tg_message WHERE order_id=? AND private=0', (e['order_id'],)).fetchall():
+        for role in people.roles(c, r['author_tg'], e['order_id']):crew.setdefault(role, set()).add(r['author_tg'])
+    chats.queue(c, boss, 'file', e['id'], doc='producer');out = []
+    for kind, wanted in (('gaffer', ('gaffer',)), ('logistics', ('logistics', 'driver', 'rental'))):
+        to = next((crew[r] for r in wanted if crew.get(r)), set()) - {boss}
+        for ident in to or {boss}:chats.queue(c, ident, 'file', e['id'], doc=kind)
+        out.append(f"{'Свет и питание' if kind == 'gaffer' else 'Список без цен'}: " + (', '.join(sorted(_name(c, i) for i in to)) + ', отправил' if to else 'некому, перешлите сами'))
+    return '\n\n' + '\n'.join(out)
+
+def _name(c, ident):return (c.execute('SELECT author_name FROM tg_message WHERE author_tg=? ORDER BY id DESC LIMIT 1', (ident,)).fetchone() or {'author_name': 'участник'})['author_name']
 
 
 # ---------- documents ----------

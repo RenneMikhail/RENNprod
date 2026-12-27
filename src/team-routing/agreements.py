@@ -114,13 +114,24 @@ def _other_visit(text, event):
     named = [name for name, words in VISITS.items() if re.search(words, text.lower())]
     return named[0] if len(named) == 1 and not re.search(VISITS[named[0]], event['title'].lower()) else None
 
+HANDS_IN = re.compile(r'\b(?:сдам|сдадим|сда[её]м|отдам|отдадим|пришлю|скину|будет готов\w*|доделаю|закончу)\b.*\b(?:в |к |до |завтра|послезавтра|сегодня)|\b(?:чернов\w*|сборк\w*|монтаж|цветокор|финал\w*)\b.*\b(?:сдам|отдам|пришлю|скину|готов\w*|будет)\b', re.I)
 OTHER = {'call': r'\bсозв\w+|\bзум\w*|\bzoom\b', 'meeting': r'\bвстреч[ауеи]\b', 'deadline': r'\bдедлайн\w*'}
 
 def _other_event(text, event):
     """The kind of event the message names when it is clearly not the known one, else None."""
     if not event or re.search(r'съ[её]м|снима|съем', text.lower()):return None
+    if event['kind'] != 'deadline' and HANDS_IN.search(text):return 'deadline'
     kinds = [k for k, words in OTHER.items() if re.search(words, text.lower())]
     return kinds[0] if kinds and event['kind'] not in kinds and event['kind'] in ('shoot', *OTHER) else None
+
+def _what(text):
+    """The name of a deadline from the words of the promise."""
+    return next((name for name, words in (('Черновая сборка', r'чернов'), ('Финальный монтаж', r'финал'), ('Цветокоррекция', r'цветокор|цвет'), ('Правки', r'правк'), ('Монтаж', r'монтаж|сборк'), ('Материал', r'материал|исходник')) if re.search(words, text.lower())), chats.KINDS['deadline'].capitalize())
+
+def _called_off(item, everything):
+    """«Съёмка отменяется» is a decision even when the model did not mark it so. A question is not."""
+    n = item.get('message');text = everything[n - 1]['text'] if isinstance(n, int) and 1 <= n <= len(everything) else everything[-1]['text']
+    return bool(re.search(r'\b(?:отменя[ею]\w*|отменил\w*|отмена|отменяем|не будет|сорвал\w*)\b', text.lower())) and '?' not in text and not re.search(r'\bне отмен|\bесли\b', text.lower())
 
 def _echo(words, event, sent):
     """The model copied the date of the known event or of the message itself: nobody has moved anything."""
@@ -184,7 +195,7 @@ def read(job):
     answer = ai.ask_json(SYSTEM, text, SCHEMA)
     zone = ZoneInfo(job['chat']['tz']);events = {e['id']: e for e in job['events']};talk = ' '.join(m['text'] for m in everything);out = []
     for item in answer['items'][:6]:
-        if not isinstance(item, dict) or not item.get('agreed'):continue
+        if not isinstance(item, dict) or not item.get('agreed') and not (item.get('action') == 'cancel' and _called_off(item, everything)):continue
         words = str(item.get('day_words') or '')
         if _plain(words) in ('нет', 'не сказано', 'не указано'):item['day_words'] = ''
         elif words and dates_ru.resolve_time(words)[0] and not dates_ru.resolve_date(words, date.today(), date.today()):  # «нет, в 14» is an hour, not a day
@@ -195,6 +206,7 @@ def read(job):
         said, action = source, item.get('action');quoted_time = str(item.get('time_words') or '')
         if action != 'create' and said['id'] in job.get('used', ()) and said in job['old']:continue  # this message already has its card: nobody has said it again
         time_words = quoted_time if _said(quoted_time, said['text'], hours=True) or _said(quoted_time, talk, hours=True) and not any(dates_ru.spoken_times(said['text'])) else ''
+        if action == 'update' and time_words and not any(_said(quoted_time, m['text'], hours=True) for m in job['new']):time_words = ''  # nobody has said this time now: it is copied from the list of events
         # «Завтра» counts from the message that says it, which is not always the one the model points at.
         if day_words and not _said(day_words, source['text']):
             source = next((m for m in reversed(everything) if _said(day_words, m['text'])), source)
@@ -207,7 +219,7 @@ def read(job):
         if visit and not other:other = 'call' if visit == 'Созвон' else 'meeting'
         if other:  # «завтра в 16 созвон» does not move the shoot
             if source is not said or not dates_ru.resolve_date(day_words, datetime.fromisoformat(said['sent_at']).astimezone(zone)):source, day_words = said, said['text']
-            event_id = event = None;action = 'create';item.update(kind=other, title=visit or chats.KINDS[other].capitalize(), place=item.get('place', '') if visit and _place(item.get('place'), said['text']) else '', format='')
+            event_id = event = None;action = 'create';item.update(kind=other, title=visit or _what(said['text']) if other == 'deadline' or visit else chats.KINDS[other].capitalize(), place=item.get('place', '') if visit and _place(item.get('place'), said['text']) else '', format='')
         if action != 'create' and not event:
             if action == 'cancel':continue
             action = 'create'
@@ -255,6 +267,7 @@ def read(job):
         if day and day < sent.date():continue
         kind = item.get('kind') if item.get('kind') in chats.KINDS else 'other'
         if kind in ('deadline', 'other') and values['format'] and not re.search(r'сда[её]|сдат|сдач|дедлайн|срок|монтаж|чернов|отда|пришл|скин', source['text'].lower()):kind = 'shoot'
+        if kind in ('meeting', 'other') and re.search(r'\bсозв[оа]н', (str(item.get('title')) + ' ' + source['text']).lower()):kind = 'call'
         values.update(kind=kind, title=_clean(item.get('title'), 80) or chats.KINDS[kind])
         if not day:  # agreed, but the date is not clear: ask people, do not guess
             if asked:out.append({'do': 'ask', 'values': values, 'words': day_words, **base})

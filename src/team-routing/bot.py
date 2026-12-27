@@ -88,11 +88,17 @@ def handle(message,connection=None):
     if message.get('chat',{}).get('type')!='private' or message.get('from',{}).get('is_bot') or message.get('chat',{}).get('id')!=message.get('from',{}).get('id'):return None
     ident=message['from']['id'];raw=message.get('text','').strip();text=raw
     with (core.nullcontext(connection) if connection else core.connect()) as c:
-        shoot_reply=shoot_message(message,c)
-        if shoot_reply is not None:return shoot_reply
         import asks,chats,people
         import topics
         project=topics.order_of(c,message)
+        if message.get('photo') or message.get('document'):
+            import shoots
+            shoots.schema(c);replied=(message.get('reply_to_message') or {}).get('message_id');sid=_operator(ident,c)
+            if not (replied and shoots.notice_for_reply(c,ident,replied)):
+                if asks.photo(c,ident,message,project or None):return None
+                if project and not (sid and c.execute("SELECT 1 FROM shoot WHERE operator_id=? AND status IN ('brief','ready','filming')",(sid,)).fetchone()) and asks.show(c,ident,message,project):return 'Отправил менеджеру.'
+        shoot_reply=shoot_message(message,c)
+        if shoot_reply is not None:return shoot_reply
         import answers,home
         reply_to_card=chats.is_card(c,message)
         if (message.get('voice') or message.get('video_note') or message.get('audio')) and not raw and (project or asks.open_for(c,ident) or answers._orders(c,ident,None)):
@@ -447,6 +453,9 @@ def process_update(update):
         elif query and str(query.get('data','')).startswith('tq:'):
             import answers
             reply={'answer':answers.press(c,query)}
+        elif query and str(query.get('data','')).startswith('pf:'):
+            import facts
+            reply={'answer':facts.press(c,query)}
         elif query and str(query.get('data','')).startswith('hm:'):
             import home
             reply={'answer':home.press(c,query)}
