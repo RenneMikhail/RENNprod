@@ -97,37 +97,15 @@ class RoutingTests(unittest.TestCase):
     def test_unknown_and_working_hours(self):
         core.route('unknown',self.db);self.assertEqual(self.rows("SELECT status FROM orders WHERE id='unknown'")[0]['status'],'human_review')
         d=core.deadline_work(1,'Europe/Moscow',core.datetime.fromisoformat('2026-10-23T15:30:00+00:00'));self.assertTrue(d.startswith('2026-10-26'))
-    def test_old_draft_without_pay_unit_returns_to_question(self):
+    def test_busy_time_from_the_bot(self):
         with patch.object(core,'DB',self.db):
-            payload={'name':'TEST old','city':'Москва','roles':['camera'],'skills':['interview'],'tasks':['shoot'],'mobility':'city','equipment':'none','rate':10000,'currency':'RUB','languages':['ru'],'email':'old-draft@example.invalid','phone':'','telegram':'','timezone':'Europe/Moscow','portfolio':'https://example.invalid/old','portfolio_role':'camera','contact_verified':False}
-            with core.connect() as c:
-                c.execute('INSERT INTO bot_state VALUES(?,?,?)',(12346,len(bot.FIELDS)-1,json.dumps(payload,ensure_ascii=False)))
-            u={'update_id':216,'message':{'chat':{'id':12346,'type':'private'},'from':{'id':12346,'username':'test_only'},'text':'ДА'}}
-            reply=bot.process_update(u)
-            self.assertIn('вопрос про оплату',reply)
-            self.assertEqual(self.rows('SELECT COUNT(*) n FROM specialist WHERE telegram_id=12346')[0]['n'],0)
-
-    def test_full_bot_registration_and_duplicate_update(self):
-        with patch.object(core,'DB',self.db):
-            def send(i,text):
-                u={'update_id':i,'message':{'chat':{'id':12345,'type':'private'},'from':{'id':12345,'username':'test_only'},'text':text}}
-                return bot.process_update(u)
-            first=send(100,'/form');self.assertEqual(first,send(100,'/form'))
-            answers=['TEST bot','Москва','camera','interview','shoot','city','none','shift12','10000','RUB','ru','bot-test@example.invalid','-','Europe/Moscow','https://example.invalid/test','Camera operator','ДА']
-            for i,answer in enumerate(answers,101):reply=send(i,answer)
-            self.assertIn('Анкета сохранена',reply)
-            self.assertEqual(reply,send(117,'ДА'))
-            row=self.rows('SELECT * FROM specialist WHERE telegram_id=12345')[0]
-            self.assertEqual(row['verified'],0);self.assertFalse(json.loads(row['profile'])['contact_verified'])
-            self.assertIn('Занятость сохранена',send(118,'/busy 2099-12-02T10:00|2099-12-02T12:00|Europe/Moscow'))
-            block=self.rows('SELECT id FROM availability WHERE specialist_id=?',(row['id'],))[0]['id']
-            self.assertIn('отменена',send(119,'/unblock '+block))
+            def send(i,text):return bot.process_update({'update_id':i,'message':{'message_id':i,'chat':{'id':12345,'type':'private'},'from':{'id':12345,'username':'test_only'},'text':text}})
+            with core.connect() as c:c.execute("INSERT INTO specialist(id,name,profile,telegram_id,created_at) VALUES('bot-test','TEST bot','{}',12345,'x')")
+            self.assertIn('Занятость сохранена',send(118,'/busy 2099-12-02T10:00|2099-12-02T12:00|Europe/Moscow'));self.assertEqual(send(118,'/busy 2099-12-02T10:00|2099-12-02T12:00|Europe/Moscow')[:9],'Занятость')
+            block=self.rows("SELECT id FROM availability WHERE specialist_id='bot-test'")[0]['id'];self.assertIn('отменена',send(119,'/unblock '+block))
     def test_stale_terms_and_unauthorized_reply(self):
         core.route('simple',self.db);o=self.rows('SELECT * FROM offer')[0]
         with self.assertRaises(ValueError):core.respond(o['id'],'stranger','accept',1,'bad-actor',self.db)
         with core.connect(self.db) as c:c.execute("UPDATE orders SET version=2 WHERE id='simple'")
         with self.assertRaises(ValueError):core.respond(o['id'],o['specialist_id'],'accept',1,'old-version',self.db)
-    def test_bot_validation(self):
-        self.assertEqual(bot.parse_field('roles','camera, editor'),['camera','editor'])
-        with self.assertRaises(ValueError):bot.parse_field('roles','#expert')
 if __name__=='__main__':unittest.main(verbosity=2)

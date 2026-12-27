@@ -1,7 +1,8 @@
 """The studio's own models: a language model and speech recognition, both behind plain HTTP addresses.
 Any OpenAI-compatible server fits (Ollama, llama.cpp, vLLM), so moving from the Mac to a rented server is a change of settings.
 Chats and voices never leave our machines: an address outside the local network is refused unless RENN_AI_ALLOW_HOSTS names it."""
-import ipaddress, json, re, urllib.error, urllib.request, uuid
+import ipaddress, json, os, re, subprocess, time, urllib.error, urllib.request, uuid
+from pathlib import Path
 from urllib.parse import urlparse
 import config
 
@@ -67,6 +68,21 @@ def ask_json(system, user, schema, max_tokens=900):
     raise BadAnswer('Модель не вернула ответ по схеме')
 
 
+_woken = 0.0
+
+def wake_stt():
+    """Speech recognition is a separate program and may have stopped. RENN_STT_START is a script that starts it and does nothing when it is running already; not more often than every ten minutes."""
+    global _woken
+    script = config.get('RENN_STT_START')
+    if not script or time.monotonic() - _woken < 600 and _woken:return False
+    _woken = time.monotonic();env = {**os.environ, 'PATH': os.environ.get('PATH', '') + ':/opt/homebrew/bin:/usr/local/bin'}
+    if config.get('RENN_AI_KEY'):env['MLX_ASR_API_KEY'] = config.get('RENN_AI_KEY')
+    path = Path(script).expanduser()
+    try:subprocess.Popen(['/bin/bash', str(path)], cwd=path.parent, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:return False
+    return True
+
+
 def transcribe(raw, filename):
     """Text of a voice message. whisper.cpp server (/inference) and OpenAI-style servers (/v1/audio/transcriptions) take the same form."""
     url = config.get('RENN_STT_URL')
@@ -77,7 +93,8 @@ def transcribe(raw, filename):
     mark = uuid.uuid4().hex
     body = b''.join(f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
     body += f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\nContent-Type: application/octet-stream\r\n\r\n'.encode() + raw + f'\r\n--{mark}--\r\n'.encode()
-    result = _post(url, body, {'Content-Type': 'multipart/form-data; boundary=' + mark}, int(config.get('RENN_STT_TIMEOUT', '600')))
+    try:result = _post(url, body, {'Content-Type': 'multipart/form-data; boundary=' + mark}, int(config.get('RENN_STT_TIMEOUT', '600')))
+    except Unavailable:wake_stt();raise
     text = result.get('text') if isinstance(result, dict) else None
     if not isinstance(text, str):raise BadAnswer('Распознавание не вернуло текст')
     return ' '.join(text.split())

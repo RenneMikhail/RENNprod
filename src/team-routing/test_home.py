@@ -16,11 +16,6 @@ class HomeTests(Base):
         ident = self.rows('SELECT id FROM intake')[0]['id'];self.update(callback_query={'id': 'q', 'from': {'id': 2}, 'data': f'intake:{ident}:new', 'message': {'message_id': 9, 'chat': {'id': 2, 'type': 'private'}}});self.assertIn('взял ваш заказ', self.told(555)[-1])
         self.private('А можно снять утром?');self.assertIn('А можно снять утром?', self.told(2)[-1]);n = self.rows('SELECT id FROM team_question')[0]['id'];self.tap(f'tq:a:{n}', 2);self.private('Да, с 8 утра', 2);self.assertIn('Да, с 8 утра', self.told(555)[-1])
 
-    def test_three_letters_and_three_answers_make_a_questionnaire(self):
-        self.tap('hm:crew');self.private('опр');worker.flush();keys = [b for row in self.sent[-1][1]['reply_markup']['inline_keyboard'] for b in row];self.assertEqual([b['text'] for b in keys], ['Оператор', 'Оператор-постановщик'])
-        self.tap(keys[0]['callback_data']);self.tap('hm:c:0');self.assertIn('Готово', self.private('25к')['text'])
-        p = json.loads(self.rows('SELECT profile FROM specialist WHERE telegram_id=555')[0]['profile']);self.assertEqual((p['roles'], p['city'], p['rate'], p['tasks']), (['camera'], 'Москва', 25000, ['shoot']));self.assertEqual(self.labels(555)[0], 'Мои съёмки')
-
     def test_the_menu_of_each_person(self):
         self.bind();self.assertIn('Заявки', self.labels(2));self.assertEqual(self.labels(555), ['Заказать съёмку', 'Я из команды'])
         with core.connect() as c:people.schema(c);people._set(c, 70, 'confirmed', ['rental']);people._set(c, 71, 'confirmed', ['editor'])
@@ -36,7 +31,7 @@ class HomeTests(Base):
         self.assertEqual(self.rows('SELECT 1 FROM availability WHERE active=1'), [])
 
     def test_the_menu_works_in_the_middle_of_a_questionnaire(self):
-        self.tap('hm:crew');self.private('гафер');worker.flush();self.tap('pr:y:');self.private('Мои съёмки');self.assertNotIn('Сколько берёте', str(self.private('Тверь')))
+        self.tap('hm:crew');self.assertIn('съёмок нет', self.private('Мои съёмки')['text'].lower())
 
 
 class RoleWords(unittest.TestCase):

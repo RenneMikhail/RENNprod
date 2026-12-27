@@ -10,6 +10,9 @@ def alive(pid):
     except OSError:return False
 def main():
     DATA.mkdir(parents=True,exist_ok=True);action=sys.argv[1] if len(sys.argv)>1 else 'status'
+    if action=='start':
+        import ai
+        if ai.wake_stt():print('speech recognition: starting')
     for name in ['server','bot','worker']:
         file=DATA/(name+'.pid');pid=int(file.read_text()) if file.exists() else None
         if action=='stop':

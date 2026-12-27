@@ -4,7 +4,7 @@ One company is one data folder. The graphics card is shared, so all companies on
 import fcntl, json, os, re, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import agreements, ai, answers, asks, bot, chain, chats, config, core, edits, facts, flow, gcal, gear, kits, people, topics
+import agreements, ai, answers, asks, bot, chain, chats, config, core, edits, facts, flow, form, gcal, gear, home, kits, people, topics
 
 PAUSE = 60          # seconds of silence in the group before the talk is read
 LONGEST_WAIT = 300  # a lively group is read at least this often
@@ -168,16 +168,36 @@ def question_next():
     return True
 
 
+def form_next():
+    """A story for the questionnaire. When the model is off the dictionary reads it alone: the person is waiting."""
+    with core.connect() as c:chats.schema(c);people.schema(c);job = form.take(c);tired = _limit(c, 'llm')
+    if not job:return False
+    ident, story = job;got, city = None, ''
+    if not tired:
+        try:
+            with Turn():
+                began = time.time()
+                try:got, city = form.understand(story[-1])
+                finally:_used('llm', time.time() - began)
+        except (ai.BadAnswer, ai.Unavailable):pass
+    with core.connect() as c:form.finish(c, ident, story, got, city)
+    return True
+
+
 def private_voice_next():
     """A voice in the private chat becomes text and goes the same way as typed words."""
     if not config.get('RENN_STT_URL'):return False
-    with core.connect() as c:answers.schema(c);v = None if _limit(c, 'stt') else c.execute("SELECT * FROM private_voice WHERE status='queued' ORDER BY id LIMIT 1").fetchone()
+    with core.connect() as c:answers.schema(c);v = None if _limit(c, 'stt') else c.execute("SELECT * FROM private_voice WHERE status IN ('queued','waiting') ORDER BY id LIMIT 1").fetchone()
     if not v:return False
     m = json.loads(v['message']);file = m.get('voice') or m.get('video_note') or m.get('audio');text = None
     try:
         info = bot.call('getFile', {'file_id': file['file_id']});raw = bot.download(info['file_path'], chats.MAX_VOICE)
         with Turn():began = time.time();text = ai.transcribe(raw, os.path.basename(info['file_path']));_used('stt', time.time() - began)
-    except ai.Unavailable:raise
+    except ai.Unavailable:
+        with core.connect() as c:  # the person sees only 👀 and does not know why it is quiet
+            for w in c.execute("SELECT * FROM private_voice WHERE status='queued'").fetchall():
+                c.execute("UPDATE private_voice SET status='waiting' WHERE id=?", (w['id'],));chats.queue(c, w['tg_id'], 'text', text='Расшифровка голосовых сейчас не работает. Я сохранил ваше сообщение и отвечу, когда она включится. Быстрее будет написать текстом.', _order=topics.order_of(c, json.loads(w['message'])))
+        raise
     except OSError as e:
         if getattr(e, 'code', None) is None:raise
     except Exception:pass
@@ -240,6 +260,8 @@ def flush():
         elif row['kind'] == 'copy':method = 'copyMessage';payload['message_id'] = int(row['ref'])
         elif row['kind'] == 'react':method = 'setMessageReaction';payload['message_id'] = int(row['ref'])
         elif row['kind'] == 'whisper':payload['ephemeral_message_parameters'] = {'receiver_user_id': int(row['ref'])}
+        if method == 'sendMessage' and row['chat_id'] > 0 and 'reply_markup' not in payload:
+            with core.connect() as c:payload['reply_markup'] = home.menu(c, row['chat_id'])  # a topic shows the menu only after a message that brings it
         if method not in ('setMessageReaction', 'copyMessage'):payload['link_preview_options'] = {'is_disabled': True}
         try:
             if method in ('sendMessage', 'copyMessage') and row['chat_id'] > 0:  # into the topic of the project
@@ -288,7 +310,7 @@ def outage(down):
 def step():
     """One round. Each part fails on its own."""
     busy = False;off = []
-    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('llm', chain_next), ('stt', private_voice_next), ('llm', question_next), ('facts', facts_next), ('asks', asks_next), ('topics', topics.step), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
+    for name, part in (('telegram', flush), ('stt', transcribe_next), ('llm', analyze_next), ('llm', gear_next), ('llm', person_next), ('llm', form_next), ('llm', chain_next), ('stt', private_voice_next), ('llm', question_next), ('facts', facts_next), ('asks', asks_next), ('topics', topics.step), ('translate', translate_next), ('telegram', flush), ('google', gcal.flush)):
         try:
             result = part()
             if name in ('stt', 'llm', 'translate'):busy = busy or result

@@ -47,35 +47,7 @@ def call(method,payload=None,kind='application/json'):
         if method=='editMessageText' and e.code==400 and 'message is not modified' in description:return True
         err=RuntimeError('Telegram transport/API failure (details suppressed)');err.code=e.code;err.no_thread=e.code==400 and 'thread not found' in description.lower();raise err from None
     except Exception:raise RuntimeError('Telegram transport/API failure (details suppressed)') from None
-FIELDS=[('name','Как вас зовут?'),('city','Ваш город?'),('roles','Роли (коды через запятую): '+', '.join(core.ROLES)),('skills','Навыки (коды через запятую): '+', '.join(core.SKILLS)),('tasks','Типы задач (коды через запятую): '+', '.join(core.TASKS)),('mobility','Формат: city / travel / remote'),('equipment','Техника: none / camera / camera_audio / studio'),('rate_unit','Как оплачивается работа? Выберите кнопкой.'),('rate','Ставка — число, в выбранной единице. Точные условия подтверждаются в предложении.'),('currency','Валюта: RUB / EUR / USD'),('languages','Языки через запятую: ru, en, es, ka'),('email','Email для резерва (обязателен, подтверждение пока не подключено)'),('phone','Телефон (необязательно; отправьте - для пропуска)'),('timezone','Часовой пояс: Europe/Moscow, Europe/Madrid, Asia/Tbilisi, America/New_York или UTC'),('portfolio','Ссылка на портфолио (https://...)'),('portfolio_role','Ваша собственная роль в работах портфолио'),('consent','Согласны сохранить анкету в локальной базе RENN Prod для рассмотрения проектного сотрудничества? Ответьте ДА. Контакты не подтверждаются автоматически, квалификацию проверит человек; задания/доход не гарантируются.')]
-CONSENT_TEXT=('Согласны сохранить анкету в локальной базе RENN Prod для рассмотрения проектного сотрудничества?\n'
-    'Ответьте <b>ДА</b>.\nКонтакты не подтверждаются автоматически, квалификацию проверит человек.\n'
-    '<i>(Задания и доход не гарантируются.)</i>')
 BUTTONS={'Предложения':'/offers','Работа для меня':'/offers','Заявки':'/requests','Отмена':'/cancel'}  # the other buttons of the menu are in home.py
-
-def parse_field(field,text):
-    t=text.strip()
-    if len(t)>2500:raise ValueError('Слишком длинный ответ')
-    if field=='rate_unit':
-        if t not in core.RATE_UNITS:raise ValueError('Выберите вариант кнопкой')
-        return t
-    allowed={'roles':core.ROLES,'skills':core.SKILLS,'tasks':core.TASKS,'languages':['ru','en','es','ka']}
-    if field in allowed:
-        xs=[x.strip() for x in t.split(',') if x.strip()]
-        if not xs or not set(xs)<=set(allowed[field]):raise ValueError('Выберите перечисленные коды через запятую')
-        return xs
-    if field in ['mobility','equipment','currency']:
-        values={'mobility':['city','travel','remote'],'equipment':['none','camera','camera_audio','studio'],'currency':['RUB','EUR','USD']}
-        if t not in values[field]:raise ValueError('Выберите один из перечисленных вариантов')
-    if field=='rate':
-        if not math.isfinite(float(t)) or float(t)<=0:raise ValueError('Нужно положительное число')
-    if field=='email' and '@' not in t:raise ValueError('Укажите email')
-    if field=='timezone':core.ZoneInfo(t)
-    if field=='portfolio' and not t.startswith(('https://','http://')):raise ValueError('Нужна https:// ссылка')
-    if field=='consent' and t.upper() not in ['ДА','YES']:raise ValueError('Для сохранения нужно ДА; для удаления черновика нажмите «Отмена»')
-    if not t:raise ValueError('Пустой ответ')
-    if field=='name' and t.startswith('/'):raise ValueError('Имя не может начинаться с /')
-    return '' if field=='phone' and t=='-' else t
 
 def when_text(value,tz='Europe/Moscow'):
     """2027-02-05T11:00:00+00:00 -> «пт, 5 февраля, 14:00»."""
@@ -88,7 +60,7 @@ def handle(message,connection=None):
     if message.get('chat',{}).get('type')!='private' or message.get('from',{}).get('is_bot') or message.get('chat',{}).get('id')!=message.get('from',{}).get('id'):return None
     ident=message['from']['id'];raw=message.get('text','').strip();text=raw
     with (core.nullcontext(connection) if connection else core.connect()) as c:
-        import asks,chats,people,team
+        import asks,chats,form,people,team
         import topics
         project=topics.order_of(c,message)
         if message.get('photo') or message.get('document'):
@@ -103,6 +75,7 @@ def handle(message,connection=None):
         if shoot_reply is not None:return shoot_reply
         import answers,home
         reply_to_card=chats.is_card(c,message)
+        if (message.get('voice') or message.get('audio')) and not raw and not reply_to_card and form.active(c,ident,project):return answers.hear(c,message)
         if project and not raw and not reply_to_card and any(message.get(k) for k in team.MEDIA) and not (message.get('voice') and asks.open_for(c,ident,project)) and team.hear(c,message,project):return None
         if (message.get('voice') or message.get('video_note') or message.get('audio')) and not raw and (project or asks.open_for(c,ident) or answers._orders(c,ident,None)):
             if message.get('voice') and (reply_to_card or not asks.open_for(c,ident,project)) and chats.private_message(c,message,project or None):return None
@@ -113,7 +86,11 @@ def handle(message,connection=None):
         if raw and not raw.startswith('/') and raw not in BUTTONS:
             said=team.typed(c,ident,raw,chats._name(message['from']))
             if said:return said
-        if raw=='/role':people.start(c,ident,project or '');return None
+            if not reply_to_card and form.active(c,ident,project) and not (raw.endswith('?') and answers.is_question(raw)) and form.typed(c,ident,raw,message,project):return None
+        if raw=='/role':
+            if project:people.start(c,ident,project)
+            else:form.edit(c,ident,'grid') if form.about(c,ident) else form.begin(c,ident)
+            return None
         if project and raw in ('/done','/open'):return topics.set_archived(c,chats._principal(c,ident),project,raw=='/done')
         if raw=='/flow':
             import chain
@@ -127,19 +104,18 @@ def handle(message,connection=None):
             if raw and (people.typed(c,ident,raw,project) or asks.typed(c,ident,message,project)) or chats.private_message(c,message,project):return None
             if raw and answers.pass_on(c,message,project):return None
             return 'Здесь можно спросить о проекте: когда, где, кто, что с техникой. Рабочие договорённости пишите в группу, там их увидят все.'
-        busy_form=c.execute('SELECT 1 FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form:
+        if raw and not raw.startswith('/') and raw not in BUTTONS:
             said=home.step(c,ident,raw,message)
             if said is not None:return said if isinstance(said,dict) else {'text':said}
             who=home.kind(c,ident)
             if who=='guest':home.schema(c);return home.start_client(c,ident,raw) if home.CLIENT_WORDS.search(raw) else home.welcome(c,ident)
             if who=='client':return home._pass(c,ident,raw,chats._name(message['from']))
-        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and project is None and (answers.typed(c,message) or not reply_to_card and answers.ask(c,message)):return None
-        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and not message.get('reply_to_message') and people.typed(c,ident,raw,project):return None
+        if raw and not raw.startswith('/') and raw not in BUTTONS and project is None and (answers.typed(c,message) or not reply_to_card and answers.ask(c,message)):return None
+        if raw and not raw.startswith('/') and raw not in BUTTONS and not reply_to_card and people.typed(c,ident,raw,project):return None
         if raw=='/answers':return asks.summary(c,ident)
         if raw=='/look':return None  # main() sends the pictures
-        if raw and not raw.startswith('/') and raw not in BUTTONS and not busy_form and asks.typed(c,ident,message,project):return None
-        if (message.get('reply_to_message') or not busy_form and raw not in BUTTONS) and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and chats.private_message(c,message):return None
+        if raw and not raw.startswith('/') and raw not in BUTTONS and asks.typed(c,ident,message,project):return None
+        if (message.get('reply_to_message') or raw not in BUTTONS) and c.execute("SELECT 1 FROM sqlite_master WHERE name='private_note'").fetchone() and chats.private_message(c,message):return None
         if not text:return 'Отправьте текстовый ответ или нажмите «Обо мне».'
         text=BUTTONS.get(raw,raw)
         code=text.partition(' ')[2].strip() if text.split(' ')[0]=='/start' else ''
@@ -187,9 +163,7 @@ def handle(message,connection=None):
         if text.split(' ')[0] in ['/form','/cancel']:
             c.execute('DELETE FROM bot_state WHERE telegram_id=?',(ident,))
             if text=='/cancel':return 'Черновик удалён. Сохранённый профиль остаётся в базе; удаление через владельца. Кнопка «Обо мне» начнёт заново.'
-            p={'telegram':'@'+message['from'].get('username','') if message['from'].get('username') else '', 'contact_verified':False}
-            c.execute('INSERT INTO bot_state VALUES(?,0,?)',(ident,json.dumps(p)))
-            return 'Подробная анкета, её видит только студия. Прервать: /cancel. '+FIELDS[0][1]
+            form.begin(c,ident);return None
         if text=='/requests':
             import auth,telegram_link
             actor=telegram_link.principal(ident,c)
@@ -239,26 +213,7 @@ def handle(message,connection=None):
         if text=='/profile':
             s=c.execute('SELECT name,verified FROM specialist WHERE telegram_id=?',(ident,)).fetchone()
             return (s['name']+' · '+('квалификация проверена владельцем' if s['verified'] else 'ожидает проверки квалификации')+'; контакты не подтверждены') if s else 'Анкеты ещё нет. Нажмите «Анкета».'
-        st=c.execute('SELECT * FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-        if not st:return 'Спросите о проекте обычными словами: когда, где, кто, что с техникой. Анкета: «Ещё», «Обо мне».'
-        step=st['step'];p=json.loads(st['payload'])
-        unit_at=[f for f,_ in FIELDS].index('rate_unit')
-        if step>unit_at and 'rate_unit' not in p:
-            # Drafts saved before the pay-unit question was inserted: ask it before continuing.
-            c.execute('UPDATE bot_state SET step=?,payload=? WHERE telegram_id=?',(unit_at,st['payload'],ident))
-            return 'В анкету добавлен вопрос про оплату. '+FIELDS[unit_at][1]
-        field=FIELDS[step][0]
-        try:p[field]=parse_field(field,text)
-        except Exception:return 'Ответ не принят. '+FIELDS[step][1]
-        if step==len(FIELDS)-1:
-            p.pop('consent',None)
-            for key in ['_ui_nonce','_ui_step','_selected']:p.pop(key,None)
-            try:sid=core.register(p,telegram_id=ident,dbconn=c)
-            except Exception:return 'Анкета не сохранена. Проверьте поля или начните заново кнопкой «Анкета».'
-            c.execute('DELETE FROM bot_state WHERE telegram_id=?',(ident,))
-            return 'Анкета сохранена в локальной базе RENN Prod. ID: '+sid+'. Квалификацию проверит человек; контакты не подтверждены. Спасибо! Кнопка «Профиль» покажет статус.'
-        c.execute('UPDATE bot_state SET step=?,payload=? WHERE telegram_id=?',(step+1,json.dumps(p,ensure_ascii=False),ident))
-        return FIELDS[step+1][1]
+        return 'Спросите о проекте обычными словами: когда, где, кто, что с техникой. Анкета: «Ещё», «Обо мне».'
 
 def _operator(ident,c):
     row=c.execute('SELECT id FROM specialist WHERE telegram_id=?',(ident,)).fetchone()
@@ -340,26 +295,6 @@ def shoot_callback(data,ident,c):
     except (ValueError,PermissionError) as e:return str(e)
     return 'Кнопка недоступна.'
 
-LABELS={**core.ROLE_LABELS, **core.RATE_UNITS, **{'interview': 'Интервью', 'multicam': 'Мультикамера', 'color': 'Цвет', 'editing': 'Монтаж', 'generation': 'AI-генерация', 'coordination': 'Координация', 'shoot': 'Съёмка', 'edit': 'Монтаж', 'generate': 'Генерация', 'city': 'В своём городе', 'travel': 'Готов к выездам', 'remote': 'Удалённо', 'none': 'Без своей техники', 'camera_audio': 'Камера и звук', 'studio': 'Студия', 'ru': 'Русский', 'en': 'Английский', 'es': 'Испанский', 'ka': 'Грузинский', 'ДА': 'Согласен'}}
-MULTI={'roles','skills','tasks','languages'}
-def choices(field):
-    return {'rate_unit':list(core.RATE_UNITS),'roles':core.ROLES,'skills':core.SKILLS,'tasks':core.TASKS,'languages':['ru','en','es','ka'],'mobility':['city','travel','remote'],'equipment':['none','camera','camera_audio','studio'],'currency':['RUB','EUR','USD'],'timezone':['Europe/Moscow','Europe/Madrid','Asia/Tbilisi','America/New_York','UTC'],'consent':['ДА']}.get(field,[])
-def prompt(ident,connection):
-    st=connection.execute('SELECT * FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-    if not st:return None
-    p=json.loads(st['payload']);field=FIELDS[st['step']][0];xs=choices(field)
-    if not xs:return None
-    if '_ui_nonce' not in p:
-        p['_ui_nonce']=secrets.token_hex(6);p['_ui_step']=st['step'];p['_selected']=[]
-        connection.execute('UPDATE bot_state SET payload=? WHERE telegram_id=?',(json.dumps(p,ensure_ascii=False),ident))
-    nonce=p['_ui_nonce'];selected=p.get('_selected',[])
-    keyboard=[[{'text':('✓ ' if x in selected else '')+('Камера' if field=='equipment' and x=='camera' else LABELS.get(x,x)), 'callback_data':nonce+':'+str(i)}] for i,x in enumerate(xs)]
-    # One row: back on the left, forward on the right (multi-select only).
-    nav=[{'text':'⬅️ Назад','callback_data':nonce+':back'}]
-    if field in MULTI:nav.append({'text':'✅ Далее ➡️','callback_data':nonce+':done'})
-    keyboard.append(nav)
-    title={'consent':CONSENT_TEXT,'rate_unit':'Как оплачивается работа?','roles':'Выберите ваши роли','skills':'Выберите навыки','tasks':'Какие задачи берёте?','languages':'На каких языках работаете?','mobility':'Где готовы работать?','equipment':'Какая техника есть?','currency':'Выберите валюту','timezone':'Ваш часовой пояс'}[field]
-    return {'text':title+(' · можно выбрать несколько' if field in MULTI else ''),'reply_markup':{'inline_keyboard':keyboard},**({'parse_mode':'HTML'} if field=='consent' else {})}
 def callback(query,c):
     sender=query.get('from',{});msg=query.get('message',{});ident=sender.get('id')
     if not ident or sender.get('is_bot') or msg.get('chat',{}).get('type')!='private' or msg['chat'].get('id')!=ident:return 'Кнопка недоступна.'
@@ -393,31 +328,7 @@ def callback(query,c):
             if 'уже откликнулись' in str(e):return str(e)
             return 'Предложение недоступно или условия изменились. Обновите список кнопкой «Предложения».'
         return 'Отклик принят.' if result['status']!='declined' else 'Предложение отклонено.'
-    st=c.execute('SELECT * FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-    if not st:return 'Анкета уже завершена. Кнопка «Профиль» покажет статус.'
-    p=json.loads(st['payload']);parts=query.get('data','').split(':');field=FIELDS[st['step']][0];xs=choices(field)
-    if len(parts)!=2 or not secrets.compare_digest(parts[0],p.get('_ui_nonce','')) or p.get('_ui_step')!=st['step']:return 'Эта кнопка устарела. Ответьте на текущий вопрос.'
-    action=parts[1]
-    if action=='cancel':return handle({'chat':msg['chat'],'from':sender,'text':'/cancel'},c)
-    if action=='back':
-        if st['step']==0:return 'Это первый вопрос.'
-        c.execute('UPDATE bot_state SET step=? WHERE telegram_id=?',(st['step']-1,ident))
-        return FIELDS[st['step']-1][1]
-    if field in MULTI and action!='done':
-        try:value=xs[int(action)] if action.isdigit() else None
-        except (IndexError,ValueError):value=None
-        if value is None:return 'Неизвестный вариант.'
-        selected=p.setdefault('_selected',[])
-        if value in selected:selected.remove(value)
-        else:selected.append(value)
-        c.execute('UPDATE bot_state SET payload=? WHERE telegram_id=?',(json.dumps(p,ensure_ascii=False),ident));return 'Выберите варианты и нажмите «Готово».'
-    if action=='done':
-        if field not in MULTI or not p.get('_selected'):return 'Выберите хотя бы один вариант.'
-        text=','.join(p['_selected'])
-    else:
-        if not action.isdigit() or int(action)>=len(xs):return 'Неизвестный вариант.'
-        text=xs[int(action)]
-    return handle({'chat':msg['chat'],'from':sender,'text':text},c)
+    return 'Эта кнопка из старой анкеты. Новая: «Ещё», «Обо мне».'
 def group_update(update):
     """True for anything that happened in a group, including buttons under our cards there."""
     query=update.get('callback_query')
@@ -453,7 +364,6 @@ def process_update(update):
                 return 'Приглашение уже принято. Пароль показан один раз: попросите сброс временного пароля у владельца.'
             return again
         query=update.get('callback_query');msg=update.get('message',{});ident=(query or msg).get('from',{}).get('id')
-        before=c.execute('SELECT step FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
         if query and str(query.get('data','')).startswith(('ag:','gl:')):
             import chats
             reply={'answer':chats._callback(c,query)}
@@ -478,16 +388,13 @@ def process_update(update):
         elif query and str(query.get('data','')).startswith('tm:'):
             import team
             reply={'answer':team.press(c,query)}
+        elif query and str(query.get('data','')).startswith('fm:'):
+            import form
+            reply={'answer':form.press(c,query)}
         elif query and str(query.get('data','')).startswith('pr:'):
             import people
             reply={'answer':people.press(c,query)}
         else:reply=callback(query,c) if query else handle(msg,c)
-        after=c.execute('SELECT * FROM bot_state WHERE telegram_id=?',(ident,)).fetchone()
-        if after and (not before or before['step']!=after['step'] or msg.get('text','').split(' ')[0]=='/form'):
-            p=json.loads(after['payload'])
-            for key in ['_ui_nonce','_ui_step','_selected']:p.pop(key,None)
-            c.execute('UPDATE bot_state SET payload=? WHERE telegram_id=?',(json.dumps(p,ensure_ascii=False),ident))
-        prompt(ident,c)
         c.execute('INSERT INTO command VALUES(?,?)',(event,json.dumps({'text':'[скрыто]'} if isinstance(reply,dict) and reply.get('_secret') else reply,ensure_ascii=False)));c.commit()
         if query and query.get('data','').startswith('offer:') and reply=='Предложение отклонено.':
             offer_id=query['data'].split(':')[1]
@@ -535,20 +442,15 @@ def main():
                 if quiet:offset=saved_offset(u);continue
                 import brand
                 if not query and msg.get('chat',{}).get('type')=='private':brand.greet(msg)
-                with core.connect() as c:ui=prompt(ident,c)
-                if msg.get('text') in BUTTONS and not query:ui=None  # a button of the menu works in the middle of the questionnaire too
                 if reply and msg.get('chat',{}).get('type')=='private' and msg['chat'].get('id')==ident:
-                    payload={'chat_id':msg['chat']['id'],**(reply if isinstance(reply,dict) else ui or {'text':reply})}
+                    payload={'chat_id':msg['chat']['id'],**(reply if isinstance(reply,dict) else {'text':reply})}
                     import topics
                     with core.connect() as c:here=topics.thread(c,ident,topics.FORM) if msg.get('text') in ('Анкета','Профиль','/profile') else None
                     here=here or (msg.get('message_thread_id') if msg.get('is_topic_message') else None)
-                    if here and not (query and ui):payload['message_thread_id']=here
+                    if here:payload['message_thread_id']=here
                     import home
                     with core.connect() as c:payload.setdefault('reply_markup',home.menu(c,ident));(payload.update({'protect_content':True}) if payload.pop('_secret',None) else None)
-                    if query and ui:
-                        payload['message_id']=msg['message_id']
-                        call('editMessageText',payload)
-                    else:call('sendMessage',payload)
+                    call('sendMessage',payload)
                 offset=saved_offset(u)
         except KeyboardInterrupt:break
         except Exception:print('Polling transport failure; retrying without sensitive details',flush=True);time.sleep(5)

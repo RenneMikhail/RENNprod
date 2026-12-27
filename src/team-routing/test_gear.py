@@ -23,7 +23,7 @@ class GearTests(Base):
         with patch.object(ai, 'ask_json', return_value={'kinds': list(answer)}) as ask:self.assertTrue(worker.gear_next())
         worker.flush();return ask
 
-    def keys(self):return [b['callback_data'] for _, p in self.sent if p.get('chat_id') == 2 and 'список техники' in p.get('text', '') for r in p['reply_markup']['inline_keyboard'] for b in r]
+    def keys(self):return [b['callback_data'] for _, p in self.sent if p.get('chat_id') == 2 and 'список техники' in p.get('text', '') for r in p['reply_markup'].get('inline_keyboard', []) for b in r]
 
     def files(self):return [p for m, p in self.sent if m == 'file']
 

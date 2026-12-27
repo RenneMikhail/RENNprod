@@ -33,7 +33,7 @@ class TopicTests(Base):
     def test_words_in_a_topic_belong_to_its_project(self):
         self.bind();self.go();self.assertIsNone(self.private('Снимаем в понедельник в 12', self.topic('Подкаст')))
         m = self.rows('SELECT * FROM tg_message')[-1];self.assertEqual((m['order_id'], m['private'], m['thread_id'], m['chat_id']), (self.oid, 1, 0, GROUP))
-        self.private('/form', self.topic('Анкета'));self.assertIsNone(self.private('Созвон завтра', self.topic('Подкаст')));self.assertEqual(self.rows('SELECT step FROM bot_state')[0]['step'], 0)  # not an answer to the questionnaire
+        self.private('/form', self.topic('Анкета'));self.assertIsNone(self.private('Созвон завтра', self.topic('Подкаст')));self.assertEqual(self.rows('SELECT step FROM person_form WHERE tg_id=2')[0]['step'], 'story')  # not an answer to the questionnaire
         self.assertIn('вопросов к вам нет', self.private('привет', self.topic('Подкаст', 3), 3) or 'вопросов к вам нет')
 
     def test_a_role_of_its_own_in_each_project(self):

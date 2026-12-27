@@ -11,7 +11,7 @@ COMMANDS = {'Мои съёмки': 'shoots', 'Съёмки': 'shoots', '/shoots'
             'Когда я занят': 'busy', 'Занятость': 'busy', 'Мой заказ': 'order', 'Написать менеджеру': 'write', 'Заказать съёмку': 'client', 'Я из команды': 'crew', 'Анкета': 'me', 'Профиль': 'me', 'Обо мне': 'me'}
 HINTS = {'boss': 'Спросите: кто не ответил, что с техникой', 'crew': 'Спросите: когда, где, кто, какая техника', 'editor': 'Спросите: где материал, когда сдавать', 'rental': 'Спросите: когда съёмка, где выдача', 'client': 'Напишите менеджеру', 'guest': 'Напишите, что хотите снять'}
 CLIENT_WORDS = re.compile(r'\b(?:хочу|хотим|нужн[оаы]?|нужен|закаж\w*|заказать|интересует|снимите|можете снять)\b.*\b(?:ролик\w*|рилс\w*|видео\w*|съ[её]мк\w*|фильм\w*|клип\w*|реклам\w*|подкаст\w*|монтаж\w*|снять)|сколько\b.*\b(?:сто[ия]т|будет стоить)|\bя (?:клиент|заказчик)\b|хочу снять', re.I)
-STEPS = {'client': ('idea', 'where', 'when', 'budget'), 'crew': ('role', 'city', 'rate')}
+STEPS = {'client': ('idea', 'where', 'when', 'budget')}
 CITIES = ('Москва', 'Санкт-Петербург', 'Барселона')
 
 
@@ -58,14 +58,14 @@ def start_client(c, ident, idea=''):
     if idea:_put(c, ident, 'client', 'where', {'idea': idea[:2000]});return 'Понял, записал. Цену назовёт менеджер, ему нужны ещё три ответа.\n\nВ каком городе снимаем?'
     _put(c, ident, 'client', 'idea', {});return 'Что хотите снять? Напишите одним сообщением: ролик, интервью, рилсы, для чего и сколько штук.'
 
-def start_crew(c, ident):
-    _put(c, ident, 'crew', 'role', {});people._ask(c, ident, [])
+def start_crew(c, ident, roles=()):
+    import form
+    _put(c, ident, 'crew', '', {});form.begin(c, ident, roles)
 
 def role_known(c, ident):
-    """The role is agreed. Those who came by themselves answer two more questions; the invited ones can do it later under «Обо мне»."""
-    v = _visitor(c, ident)
-    if not v or v['kind'] != 'crew' or v['step'] != 'role':return
-    _put(c, ident, 'crew', 'city', {});chats.queue(c, ident, 'text', text='В каком городе работаете?', _order='', **_keys([(x, 'hm:c:' + str(i)) for i, x in enumerate(CITIES)]))
+    """The role is agreed after an invitation: the rest of the questionnaire can wait, one tap opens it."""
+    s = c.execute('SELECT profile FROM specialist WHERE telegram_id=?', (ident,)).fetchone()
+    if not s or not json.loads(s['profile']).get('grid'):chats.queue(c, ident, 'text', text='Чтобы мне было проще подбирать вам работу, расскажите о себе подробнее: навыки, город, ставка.', _order='', **_keys([('Рассказать о себе', 'fm:go')]))
 
 def _specialist(c, ident, name=''):
     s = c.execute('SELECT id,name,profile FROM specialist WHERE telegram_id=?', (ident,)).fetchone()
@@ -74,23 +74,11 @@ def _specialist(c, ident, name=''):
         s = c.execute('SELECT id,name,profile FROM specialist WHERE telegram_id=?', (ident,)).fetchone()
     return s
 
-def _save(c, ident, values, name=''):
-    """The short questionnaire. What was not asked gets the usual value and can be changed on the site."""
-    s = _specialist(c, ident, name);p = json.loads(s['profile']);roles = people.roles(c, ident);old = [x for x in (knowledge.load(f'roles/{r}')['legacy'] for r in roles) if x]
-    usual = {'currency': 'RUB', 'rate_unit': 'shift12', 'mobility': 'city', 'timezone': 'Europe/Moscow', 'languages': ['ru'], 'tasks': sorted({'edit' if r == 'editor' else 'generate' if r in ('generative', 'cg') else 'event' if r == 'event' else 'shoot' for r in old})}
-    p = {**{k: v for k, v in usual.items() if v}, **p, **values}
-    if old:p['roles'] = list(dict.fromkeys(old));p['role_words'] = people.names(c, ident)
-    c.execute('UPDATE specialist SET profile=? WHERE id=?', (json.dumps(p, ensure_ascii=False), s['id']))
-
 def _rate(text):
     m = re.search(r'\d[\d \u00a0.,]*', text)
     if not m:return None
     n = float(re.sub(r'[ \u00a0]', '', m[0]).strip('.,').replace(',', '.') or 0);n *= 1000 if re.search(r'\d\s*(?:т\b|тыс|к\b|k\b)', text, re.I) or 0 < n < 200 else 1
     return int(n) if 0 < n < 10_000_000 else None
-
-def _finish_crew(c, ident, data, name):
-    _save(c, ident, data, name);_put(c, ident, 'crew', '', {})
-    return 'Готово, анкета сохранена. Её видит только студия.\n\nКогда появится работа по вашей части, я напишу. Портфолио и остальное можно добавить потом: «Ещё», «Обо мне».'
 
 def _ask_client(step):
     return {'where': 'В каком городе снимаем?', 'when': 'К какому числу нужно? Можно примерно.', 'budget': _reply('На какой бюджет рассчитываете? Если не знаете, так и скажите, менеджер предложит варианты.', [('Пока не знаю', 'hm:nobudget')])}[step]
@@ -98,14 +86,9 @@ def _ask_client(step):
 def step(c, ident, text, message):
     """The next answer of the short questionnaire, or None when nothing is asked. Left for an hour it no longer catches the words."""
     v = _visitor(c, ident)
-    if not v or not v['step'] or v['step'] == 'role' or v['at'] < (datetime.now(timezone.utc) - timedelta(hours=1 if v['kind'] == 'crew' else 72)).isoformat():return None
+    if not v or not v['step'] or v['kind'] != 'client' or v['at'] < (datetime.now(timezone.utc) - timedelta(hours=72)).isoformat():return None
     data = json.loads(v['data']);who = message.get('from') or {};name = ' '.join(x for x in (who.get('first_name'), who.get('last_name')) if x)[:120]
     if v['step'] == 'write':_put(c, ident, 'client', '', data);return _pass(c, ident, text, name)
-    if v['kind'] == 'crew':
-        if v['step'] == 'city':_put(c, ident, 'crew', 'rate', {'city': text[:80]});return _reply('Сколько берёте за смену? Напишите сумму в рублях.\n\nОтветом вы разрешаете студии хранить анкету.', [('Договоримся', 'hm:norate')])
-        rate = _rate(text)
-        if rate is None:return _reply('Не понял сумму. Напишите числом, например 25000.', [('Договоримся', 'hm:norate')])
-        return _finish_crew(c, ident, {**data, 'rate': rate}, name)
     if answers.is_question(text) and '?' in text and v['step'] != 'idea':return 'На это ответит менеджер, я передам вместе с заявкой. ' + (lambda a:a if isinstance(a, str) else a['text'])(_ask_client(v['step']))
     data[v['step']] = text[:2000];after = STEPS['client'][STEPS['client'].index(v['step']) + 1:]
     if after:_put(c, ident, 'client', after[0], data);return _ask_client(after[0])
@@ -184,13 +167,6 @@ def _taken(c, sid):
         while d <= (b - timedelta(minutes=1)).date():out.setdefault(d, []).append(r['id']);d += timedelta(days=1)
     return out
 
-def about_me(c, ident):
-    s = c.execute('SELECT name,profile,verified FROM specialist WHERE telegram_id=?', (ident,)).fetchone();p = json.loads(s['profile']) if s else {};role = people.names(c, ident)
-    if not s and not role:return 'Анкеты ещё нет. Чем вы занимаетесь?', None
-    lines = [s['name'] if s else '', 'Профессия: ' + (role or 'не указана'), 'Город: ' + (p.get('city') or 'не указан'), 'Ставка: ' + (f"{int(float(p['rate'])):,} ₽ за смену".replace(',', ' ') if p.get('rate') else 'договорная')]
-    if s:lines.append('Анкета проверена студией.' if s['verified'] else 'Анкету ещё не проверили.')
-    return '\n'.join(x for x in lines if x), _keys([('Профессия', 'hm:role'), ('Город', 'hm:city'), ('Ставка', 'hm:rate')], [('Подробная анкета', 'hm:full')])
-
 def decide(c, ident, order=None):
     """Everything that waits for this person: the open cards come again, the questions are listed."""
     orders = [o for o in answers._orders(c, ident, order) if chats.can_confirm(c, ident, o)];n = 0;lines = []
@@ -208,7 +184,6 @@ def open_screen(c, ident, what, message, order=None):
     """One button of the menu -> the reply for bot.py."""
     schema(c);who = message.get('from') or {};name = ' '.join(x for x in (who.get('first_name'), who.get('last_name')) if x)[:120]
     v = _visitor(c, ident)
-    if v and v['kind'] == 'crew' and v['step'] in ('city', 'rate') and what not in ('crew',):_put(c, ident, 'crew', '', {})  # another button: the unfinished questionnaire lets go
     if what == 'shoots':
         rows = _shoots(c, ident, order);import bot
         old = bot.shoot_list(ident, c);old = '' if old.startswith('Назначенных') else old
@@ -225,13 +200,11 @@ def open_screen(c, ident, what, message, order=None):
     if what == 'write':
         if kind(c, ident) != 'client':return {'text': 'Напишите вопрос в топик проекта, я передам менеджеру.'}
         _put(c, ident, 'client', 'write', json.loads(v['data']) if v else {});return {'text': 'Напишите сообщение, передам менеджеру.'}
-    if what == 'crew':
-        if people.names(c, ident):what = 'me'
-        else:start_crew(c, ident);return None
-    if what == 'me':
-        text, keys = about_me(c, ident)
-        if not keys:start_crew(c, ident);return None
-        return {'text': text, **keys}
+    if what in ('crew', 'me'):
+        import form
+        found = form.about(c, ident)
+        if found:return found
+        start_crew(c, ident);return None
     k = kind(c, ident);rows = [[('Обо мне', 'hm:me'), ('Работа для меня', 'hm:offers')]]
     if k == 'boss':
         import team
@@ -250,14 +223,12 @@ def press(c, query):
         if kind(c, ident) != 'guest' and not (v and v['kind'] == 'client'):return 'Вы уже в команде.'
         say(start_client(c, ident));return ''
     if what in ('crew', 'rental'):
-        if people.names(c, ident):say({'text': about_me(c, ident)[0], **about_me(c, ident)[1]});return ''
-        if what == 'rental':_put(c, ident, 'crew', 'role', {});people._ask(c, ident, ['rental'])
-        else:start_crew(c, ident)
+        import form
+        found = form.about(c, ident)
+        if found:say(found)
+        else:start_crew(c, ident, ['rental'] if what == 'rental' else ())
         return ''
     if what == 'nobudget' and v and v['kind'] == 'client' and v['step'] == 'budget':say(_finish_client(c, ident, {**data, 'budget': 'пока не знает'}, user));return ''
-    if what == 'c' and v and v['step'] == 'city' and len(parts) == 3 and parts[2] in '012':
-        say(step(c, ident, CITIES[int(parts[2])], {'from': user}));return CITIES[int(parts[2])]
-    if what == 'norate' and v and v['step'] == 'rate':say(_finish_crew(c, ident, {**data, 'rate': 0}, name));return ''
     if what == 'b' and len(parts) == 3:
         try:day = date.fromisoformat(parts[2])
         except ValueError:return 'Кнопка недоступна.'
@@ -268,11 +239,7 @@ def press(c, query):
             if core.busy(c, s['id'], a, b):return 'В этот день у вас подтверждённая съёмка.'
             c.execute('INSERT INTO availability(id,specialist_id,start,end,timezone,active) VALUES(?,?,?,?,?,1)', (core.uid(), s['id'], a, b, 'Europe/Moscow'))
         chats.queue(c, ident, 'replace', str(message.get('message_id')), **busy(c, ident));return 'Свободен' if taken else 'Занят'
-    if what == 'role':people.start(c, ident);return ''
-    if what == 'city':_put(c, ident, 'crew', 'city', {});say(_reply('В каком городе работаете?', [(x, f'hm:c:{i}') for i, x in enumerate(CITIES)]));return ''
-    if what == 'rate':_put(c, ident, 'crew', 'rate', {});say(_reply('Сколько берёте за смену? Напишите сумму в рублях.', [('Договоримся', 'hm:norate')]));return ''
-    if what == 'full':say(bot.handle({'chat': {'id': ident, 'type': 'private'}, 'from': user, 'text': '/form'}, c));return ''
-    if what == 'me':t, k = about_me(c, ident);say({'text': t, **(k or {})});return ''
+    if what == 'me':say(open_screen(c, ident, 'me', {'from': user}));return ''
     if what == 'offers':say(bot.handle({'chat': {'id': ident, 'type': 'private'}, 'from': user, 'text': '/offers'}, c));return ''
     if what == 'answers':say(asks.summary(c, ident));return ''
     if what == 'look':say('Чтобы бот выглядел как сайт, отправьте /look: пришлю тему и фон.');return ''

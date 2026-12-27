@@ -104,7 +104,9 @@ def _hello(c, tg_id, order_id):
     if order_id == FORM:
         chats.queue(c, tg_id, 'text', text='Здесь ваша анкета и всё, что не про один проект. Профессия, город и ставка: кнопки «Ещё», «Обо мне». Для каждого проекта будет свой топик.', _order=FORM)
         people.schema(c)
-        if not c.execute("SELECT 1 FROM person_role WHERE telegram_id=? AND order_id=''", (tg_id,)).fetchone():people.start(c, tg_id)
+        if not c.execute("SELECT 1 FROM person_role WHERE telegram_id=? AND order_id=''", (tg_id,)).fetchone():
+            import form
+            if not form.state(c, tg_id)[0]:form.begin(c, tg_id)
         return
     import team
     level = projects.access_level(c, chats._principal(c, tg_id), order_id);does = people.names(c, tg_id, order_id)

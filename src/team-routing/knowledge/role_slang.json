@@ -6,7 +6,7 @@
   "водила": ["driver"], "=шофер": ["driver"], "=вожу": ["driver"],
   "монтирую": ["editor"], "монтажка": ["editor"], "режу": ["editor"], "=реж": ["director"], "рилсмейкер": ["camera", "editor"], "мобилограф": ["camera", "editor"], "делаю рилсы": ["camera", "editor"], "рилсы": ["camera", "editor"],
   "фокус": ["ac1"], "светотехник": ["lighting"], "ставлю свет": ["gaffer"], "свет ставлю": ["gaffer"], "светом": ["gaffer"],
-  "цвет делаю": ["colorist"], "крашу": ["colorist"], "=цвет": ["colorist"],
+  "цвет делаю": ["colorist"], "учусь красить": ["colorist"], "красить видео": ["colorist"], "красить материал": ["colorist"], "крашу": ["colorist"], "=цвет": ["colorist"],
   "прическ": ["makeup"], "=грим": ["makeup"], "=мейк": ["makeup"], "мейкап": ["makeup"], "волосы": ["makeup"],
   "соцсет": ["publisher"], "=продакшн": ["producer"], "=линейка": ["line_producer"], "=второй": ["ad1"], "нейронк": ["generative"], "коптер": ["fpv"], "квадрик": ["fpv"], "=скаут": ["location"], "еду на площадк": ["catering"], "площадку ищу": ["location"]
  },
