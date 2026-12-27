@@ -91,7 +91,7 @@ def step(c, now=None):
         if topics.archived(c, chat['order_id']):continue
         if not HOURS[0] <= local.hour < HOURS[1]:continue
         for e in c.execute("SELECT * FROM calendar_event WHERE order_id=? AND kind='shoot' AND status='confirmed' AND day>=? AND day<=? ORDER BY day,start_time", (chat['order_id'], (today - timedelta(days=PAST)).isoformat(), (today + timedelta(days=DAYS)).isoformat())).fetchall():
-            left, clock = (datetime.fromisoformat(e['day']).date() - today).days, local.strftime('%H:%M');over = left < 0 or left == 0 and bool(e['end_time']) and e['end_time'] <= clock
+            left, clock = (datetime.fromisoformat(e['day']).date() - today).days, local.strftime('%H:%M');over = left < 0 or left == 0 and e['start_time'] < e['end_time'] <= clock
             if not over and left == 0 and e['start_time'] and e['start_time'] <= clock:continue  # shooting now: nobody reads questions
             crew, boss = _crew(c, chat);asked = {r['question'] for r in c.execute('SELECT question FROM shoot_ask WHERE event_id=?', (e['id'],))}
             stages = [s for s, days in AFTER.items() if -left >= days] if over else ['prep', 'confirm'] if left <= 2 else ['prep']

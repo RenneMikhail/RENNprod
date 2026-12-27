@@ -133,8 +133,9 @@ CLOCK = r'(\d{1,2}(?:[:.]\d\d)?|часу|час|' + '|'.join(sorted((w for w in 
 def spoken_times(text):
     """(start, end) that a message names in plain words: «начинаем в десять», «дали до часу». None where it does not, or names two."""
     t = re.sub(r'\bне (?=(?:в|до|с|к) )[^,]*,? а ', ' ', re.sub(r',? а не [^,.;]+', '', _norm(text)))  # «в десять, а не в девять»
-    starts = {m[1] for m in re.finditer(r'\b(?:начина\w+|начн\w+|начало|стартуем|старт|мотор|заезд|заезжаем|камера мотор)(?: съемк\w+)?(?: теперь| уже)? (?:в|с|на) ' + CLOCK, t)}
-    ends = {m[1] for m in re.finditer(r'(?<!не раньше )\b(?:до|по) ' + CLOCK, t)} | {m[1] for m in re.finditer(r'\b(?:законч\w+|заканчив\w+|финиш\w*|конец|стоп)(?: съемк\w+)? (?:в|к|около) ' + CLOCK, t)}
+    starts = {m[1] for m in re.finditer(r'\b(?:начина\w+|начн\w+|начало|стартуем|старт|мотор|заезд|сбор|заезжаем|камера мотор)(?: съемк\w+)?(?: теперь| уже)?(?: (?:в|с|на|к))? ' + CLOCK, t)}
+    ends = {m[1] for m in re.finditer(r'(?<!не раньше )\b(?:до|по) ' + CLOCK, t)} | {m[1] for m in re.finditer(r'\b(?:законч\w+|заканчив\w+|финиш\w*|конец(?: съемки)?|стоп)(?: съемк\w+)? (?:в|к|около) ' + CLOCK, t)}
+    if len(starts) == 2 and 'сбор' in t:starts = {m[1] for m in re.finditer(r'\b(?:мотор|начал\w*|начина\w+|начн\w+) (?:в|с) ' + CLOCK, t)}  # gathering first, then the shoot itself
     start = resolve_time('в ' + starts.pop())[0] if len(starts) == 1 else None
     end = None
     if len(ends) == 1:

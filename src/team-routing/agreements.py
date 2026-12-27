@@ -88,6 +88,7 @@ def _week_ahead(words, text):
 
 def readable(text):
     """A map link carries the address inside in an encoded form: write it in words. Other links say nothing to the model."""
+    for english, russian in ((r'\bcall ?time\b', 'сбор'), (r'\bwrap\b', 'конец съёмки'), (r'\bshoot(?:ing)? day\b', 'съёмочный день')):text = re.sub(english, russian, text, flags=re.I)  # the small model takes «call time» for a phone call
     def words(m):
         try:
             u = urlsplit(m[0]);found = [v for k, v in parse_qsl(u.query) if k in ('text', 'q', 'query', 'daddr', 'destination')]
@@ -214,6 +215,10 @@ def read(job):
         elif action == 'update' and source is not said and dates_ru.resolve_date(day_words, date.today()) and not _said(day_words, said['text']):source, day_words = said, ''  # the day stands in an older message: only the rest has changed
         event_id = job['cards'].get(source['id']) or refs.get(str(item.get('ref', '')).strip())
         event = events.get(event_id)
+        if action == 'update' and event and LEAVES.search(source['text']):said = source
+        if action == 'update' and event and LEAVES.search(said['text']):
+            out.append({'do': 'arrive', 'event_id': event_id, 'quote': ' '.join(said['text'].split())[:220], 'source': [said['id']], 'values': {'title': event['title'], 'start_time': '', 'leaves': True}});continue
+        if action == 'update' and source is not said and len(said['text'].split()) <= 3 and _other_visit(source['text'], event):said = source  # the model pointed at the «отлично» under it
         other = _other_event(said['text'], event) if action != 'cancel' else None
         visit = _other_visit(said['text'], event) if action == 'update' and not job['cards'].get(said['id']) else None
         if visit and not other:other = 'call' if visit == 'Созвон' else 'meeting'
@@ -239,11 +244,11 @@ def read(job):
             day, at = _pieces(job, zone)
             if at:start = at
         told_start, told_end = dates_ru.spoken_times(said['text'])  # what the message says in plain words is worth more than the model's retelling
-        if source is said and (told_start or told_end and (start or event and event['start_time'])):
+        if source is said and not (end and _night(start, end)) and (told_start or told_end and (start or event and event['start_time'])):
             start, end = told_start or start, told_end or (end if not told_start or end and end > told_start else None)
-            if end and end <= (start or event and event['start_time'] or ''):end = None
+            if end and end <= (start or event and event['start_time'] or '') and not _night(start, end):end = None
         start = dates_ru.before_noon(said['text'], start)
-        if end and start and end <= start:end = None
+        if end and start and end <= start and not _night(start, end):end = None
         if start and not end and source is said and (hours := dates_ru.duration(said['text'])):end = dates_ru._shift(start, hours * 60)
         if not start and action == 'create':  # the model glued «без четверти два» to the date
             lost = re.search(r'\bбез \w+(?: минут)? \w+(?: утра| дня| вечера| ночи)?', source['text'].lower())
@@ -308,6 +313,10 @@ def _one_each(out):
 
 STREET = re.compile(r'(?:\b(?:ул|пр-т|пер|наб|ш)\.? ?|\b(?:улица|проспект|переулок|набережная|бульвар|шоссе|площадь) )?\b(?!Январ|Феврал|Март|Апрел|Июн|Июл|Август|Сентябр|Октябр|Ноябр|Декабр)[А-ЯЁ][а-яё-]{3,}(?: [А-ЯЁ]?[а-яё-]{3,})?,? ?(?:д\.? ?|дом )?\d{1,3}(?:[кс/]\d+)?(?![\d:.]\d| ?(?:январ|феврал|март|апрел|ма[яй]|июн|июл|август|сентябр|октябр|ноябр|декабр|числ|час|мин|шт|тыс|руб|₽|%|челов|-?го\b|-?е\b))')
 STREET_NEAR = re.compile(r'\b(?:адрес|студи|ул\.|улиц|просп|пер\.|переул|наб\.|набереж|подъезд|корпус|вход|павильон|этаж|площадк)', re.I)
+
+def _night(start, end):return bool(start) and start >= '18:00' and end <= '08:00'  # «с 22 до 4»
+
+LEAVES = re.compile(r'\bя\b[^.,!?]{0,15}\b(?:могу|смогу|буду|свободен|свободна)\b[^.,!?]{0,12}\bдо (?!конца)|\b(?:мне|я)\b[^.,!?]{0,20}\b(?:уйти|уехать|убежать|уезжаю|ухожу|убегаю)\b', re.I)  # until when one person can stay is not the end of the shoot
 
 def _pieces(job, zone):
     """A date settled bit by bit: «20-го», «могу с 11», «ну давайте с 11». The last day and the last hour that are not questions, or None each."""
@@ -380,6 +389,8 @@ def save(c, job, changes):
                 made += 1;continue
             if ch['do'] == 'arrive':
                 event = chats._event(c, ch['event_id']);touched.add(event['id']);m = next(x for x in job['old'] + job['new'] if x['id'] == ch['source'][0])
+                if v.get('leaves'):
+                    chats.tell(c, chat['chat_id'], chat['order_id'], f"{m['author_name']} может быть не до конца. {event['title']}: {chats.when(event)}, время не меняю. Решите, нужна ли замена." + _heard(m), event['id']);made += 1;continue
                 chats.tell(c, chat['chat_id'], chat['order_id'], f"{m['author_name']}: время приезда {v['start_time']}. {event['title']} остаётся в {event['start_time']}, время не меняю. Если переносите для всех, напишите: «переносим на {v['start_time']}»." + _heard(m), event['id'])
                 made += 1;continue
             if ch['do'] == 'create':

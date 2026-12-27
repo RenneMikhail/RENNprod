@@ -38,6 +38,13 @@ class Missed(unittest.TestCase):
         self.assertEqual(tuple(map(str, agreements._pieces({'new': new}, ZoneInfo('Europe/Moscow')))), ('2027-01-20', '11:00'))
     def test_a_promise_without_until(self):
         got = read('пилот отдам через неделю после съёмки, 1 февраля');self.assertEqual([(o['values']['kind'], o['values']['day'][5:]) for o in got], [('deadline', '02-01')]);self.assertEqual(read('технику сдам 1 февраля'), [])
+    def test_night_call_time_and_who_leaves_early(self):
+        item = {'action': 'create', 'ref': '', 'kind': 'shoot', 'title': 'Ночная съёмка', 'day_words': '28 января', 'time_words': 'с 22 до 4 утра', 'place': '', 'format': '', 'agreed': True, 'message': 1}
+        got = read('Ночная съёмка 28 января, с 22 до 4 утра, парк', [], [item])[0]['values'];self.assertEqual((got['start_time'], got['end_time']), ('22:00', '04:00'))
+        self.assertEqual(dates_ru.spoken_times(agreements.readable('shoot day 2 февраля, call time 8:00, wrap в 18:00')), ('08:00', '18:00'))
+        change = {**item, 'action': 'update', 'ref': 'E1', 'day_words': '', 'time_words': 'до шести'}
+        self.assertEqual([o['do'] for o in read('Оль, я могу только до шести, потом у меня концерт', items=[change])], ['arrive'])
+        self.assertNotEqual([o['do'] for o in read('снимаем только до шести', items=[change])], ['arrive'])
     def test_question_without_a_mark(self):
         for text in ('Слушай, а адрес какой, я забыла', 'а во сколько съёмка', 'в какой день снимаем-то в итоге'):self.assertTrue(answers.is_question(text), text)
         for text in ('две камеры, на общий и крупный', 'свет ставит тот, кто приехал', 'это герой, не я. спрошу у него'):self.assertFalse(answers.is_question(text), text)

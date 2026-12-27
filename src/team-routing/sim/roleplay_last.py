@@ -43,7 +43,7 @@ def ad():
     OLYA.press('Подтвердить');OLYA.press('Москва')
     OLYA.say(AD, 'павильон 3 на Заводской 21, пропуск на машину скину');work();OLYA.press('Изменить');check('Адрес павильона', any('аводск' in e['place'] for e in of(AD)), brief(events()))
     RITA.say(AD, 'примерка у меня в мастерской во вторник в 13:00, актриса придёт');OLYA.say(AD, 'отлично');work();OLYA.press('Подтвердить', 'рим');check('Примерка 12.01 или 19.01 в 13:00 отдельно', len([e for e in of(AD, None) if e['kind'] != 'shoot' and e['start_time'] == '13:00']) == 1 and len(of(AD)) == 1, brief(events()))
-    KOSTYA.voice(AD, 'Оль, я могу только до шести, потом у меня концерт, найдёте замену на вечер?');work();check('«Я могу до шести» не сократило смену', not any(e['end_time'] == '18:00' for e in of(AD)), brief(events()))
+    n = len(LOG);KOSTYA.voice(AD, 'Оль, я могу только до шести, потом у меня концерт, найдёте замену на вечер?');work();check('«Я могу до шести» не сократило смену', not any(e['end_time'] == '18:00' for e in of(AD)) and not told(OLYA, 'Станет', n), brief(events()))
     n = len(LOG);SENYA.say(AD, 'за две ходки возьму 9 тысяч');OLYA.say(AD, 'хорошо');work();check('9 тысяч водителю на карточке', told(OLYA, r'деньгах.*\b9\b', n), bot_said(n))
     n = len(LOG);ARTEM.say(AD, 'поменяйте пожалуйста Cooke S4 на Zeiss Supreme');OLYA.say(AD, 'сделаем, да');work();check('Замена оптики замечена', told(OLYA, 'Zeiss', n), bot_said(n))
     n = len(LOG);OLYA.say(AD, 'Ребят, четверг отпал, двигаем на пятницу 29-е, время то же');ARTEM.say(AD, 'ок');work();OLYA.press('Изменить');check('Перенос на 29.01, время прежнее', one(AD, '2027-01-29', '08:00'), brief(events()))
